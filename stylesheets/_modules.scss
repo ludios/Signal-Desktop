@@ -1024,10 +1024,10 @@ $message-padding-horizontal: 12px;
   user-select: text;
 
   @include mixins.light-theme {
-    color: variables.$color-white-alpha-90;
+    color: variables.$color-white-alpha-80;
   }
   @include mixins.dark-theme {
-    color: variables.$color-white-alpha-90;
+    color: variables.$color-white-alpha-80;
   }
 
   a {
@@ -1037,18 +1037,18 @@ $message-padding-horizontal: 12px;
     word-break: break-all;
 
     @include mixins.light-theme {
-      color: variables.$color-white-alpha-90;
+      color: variables.$color-white-alpha-80;
 
       &:focus-visible {
-        outline: 1px solid variables.$color-gray-90;
+        outline: 1px solid variables.$color-gray-80;
       }
     }
 
     @include mixins.dark-theme {
-      color: variables.$color-white-alpha-90;
+      color: variables.$color-white-alpha-80;
 
       &:focus-visible {
-        outline: 1px solid variables.$color-white-alpha-90;
+        outline: 1px solid variables.$color-white-alpha-80;
       }
     }
   }
@@ -1056,17 +1056,17 @@ $message-padding-horizontal: 12px;
 
 .module-message__text--incoming {
   @include mixins.light-theme {
-    color: variables.$color-gray-90;
+    color: variables.$color-gray-80;
   }
   @include mixins.dark-theme {
-    color: variables.$color-gray-05;
+    color: variables.$color-gray-15;
   }
 
   a {
     text-decoration: underline;
 
     @include mixins.light-theme {
-      color: variables.$color-gray-90;
+      color: variables.$color-gray-80;
 
       &:focus-visible {
         outline: 1px solid variables.$color-gray-90;
@@ -1074,10 +1074,10 @@ $message-padding-horizontal: 12px;
     }
 
     @include mixins.dark-theme {
-      color: variables.$color-gray-05;
+      color: variables.$color-gray-15;
 
       &:focus-visible {
-        outline: 1px solid variables.$color-gray-05;
+        outline: 1px solid variables.$color-gray-15;
       }
     }
   }
