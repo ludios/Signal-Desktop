@@ -1146,11 +1146,6 @@ async function startApp(): Promise<void> {
     // message_attachments, so we can safely clear them at app start
     await DataWriter.resetProtectedAttachmentPaths();
 
-    if (newVersion || itemStorage.get('needOrphanedAttachmentCheck')) {
-      await itemStorage.remove('needOrphanedAttachmentCheck');
-      await DataWriter.cleanupOrphanedAttachments();
-    }
-
     if (
       newVersion &&
       lastVersion &&
