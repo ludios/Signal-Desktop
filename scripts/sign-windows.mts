@@ -7,6 +7,8 @@ import type { CustomWindowsSignTaskConfiguration } from 'electron-builder';
 export async function sign(
   configuration: CustomWindowsSignTaskConfiguration
 ): Promise<void> {
+  return;
+
   // In CI, we remove certificate information from package.json to disable signing
   if (
     !configuration.options.signtoolOptions ||
