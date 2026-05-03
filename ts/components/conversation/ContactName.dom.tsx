@@ -101,7 +101,7 @@ export function ContactName({
     >
       <UserText text={text} />
 
-      {(isSignalConversation || isMe) && (
+      {isSignalConversation && (
         <>
           &nbsp;
           <OfficialChatInlineBadge />
