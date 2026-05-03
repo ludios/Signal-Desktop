@@ -5,6 +5,7 @@ import * as semver from 'semver';
 
 import { parseIntWithFallback } from '../../util/parseIntWithFallback.std.ts';
 import { ThemeType } from '../../types/Util.std.ts';
+import { NavTab } from '../../types/Nav.std.ts';
 import { Environment } from '../../environment.std.ts';
 import { createLogger } from '../../logging/log.std.ts';
 import * as Errors from '../../types/errors.std.ts';
@@ -32,7 +33,27 @@ window.RETRY_DELAY = false;
 
 window.ConversationController = new ConversationController();
 window.platform = process.platform;
-window.getTitle = () => title;
+window.getTitle = () => {
+  const selectedLocation = window.reduxStore?.getState().nav.selectedLocation;
+  if (selectedLocation?.tab !== NavTab.Chats) {
+    return title;
+  }
+
+  const selectedConversationId = selectedLocation.details.conversationId;
+  if (!selectedConversationId) {
+    return title;
+  }
+
+  const conversationTitle = window.reduxStore
+    .getState()
+    .conversations.conversationLookup[selectedConversationId]?.title?.trim();
+
+  if (!conversationTitle) {
+    return title;
+  }
+
+  return `${conversationTitle} - ${title}`;
+};
 window.getAppInstance = () => config.appInstance;
 window.getVersion = () => config.version;
 window.getBuildCreation = () => parseIntWithFallback(config.buildCreation, 0);

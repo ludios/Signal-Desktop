@@ -53,6 +53,20 @@ export function initializeRedux(data: ReduxInitData): void {
   const store = createStore(initialState);
   window.reduxStore = store;
 
+  let lastWindowTitle: string | undefined;
+  const updateWindowTitle = () => {
+    const nextWindowTitle = window.getTitle();
+    if (nextWindowTitle === lastWindowTitle) {
+      return;
+    }
+
+    lastWindowTitle = nextWindowTitle;
+    window.ConversationController.queueUnreadCountUpdate();
+  };
+
+  updateWindowTitle();
+  store.subscribe(updateWindowTitle);
+
   // Binding these actions to our redux store and exposing them allows us to update
   //   redux when things change in the rest of the app.
   window.reduxActions = {

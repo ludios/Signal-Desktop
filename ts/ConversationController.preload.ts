@@ -433,7 +433,7 @@ export class ConversationController {
     window.IPC.setBadgeCount(total);
     window.IPC.updateTrayIcon(total);
     window.document.title =
-      total > 0 ? `${window.getTitle()} (${total})` : window.getTitle();
+      total > 0 ? `(${total}) ${window.getTitle()}` : window.getTitle();
   }
 
   onEmpty(): void {
