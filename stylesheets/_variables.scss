@@ -3,14 +3,14 @@
 
 // Note: Add language-specific fallbacks in @localized-fonts mixin
 $inter:
-  Inter, 'Source Sans Pro', 'Source Han Sans', 'Signal Emoji Large',
-  'Signal Emoji Small', -apple-system, system-ui, 'Segoe UI', 'Noto Sans',
-  'Helvetica Neue', Helvetica, Arial, sans-serif;
+  'Inter Display', Inter, 'Source Sans Pro', 'Source Han Sans',
+  'Signal Emoji Large', 'Signal Emoji Small', -apple-system, system-ui,
+  'Segoe UI', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
 // Note: This font-family is checked for in matchMonospace, to support paste scenarios
 $monospace:
-  'PragmataPro Mono', 'SF Mono', SFMono-Regular, ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas,
-  monospace;
+  'PragmataPro Mono', 'SF Mono', SFMono-Regular, ui-monospace,
+  'DejaVu Sans Mono', Menlo, Consolas, monospace;
 
 // -- V3 Colors
 

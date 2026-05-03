@@ -54,9 +54,9 @@
 }
 
 $inter:
-  Inter, 'Source Sans Pro', 'Source Han Sans', 'Signal Emoji Large',
-  -apple-system, system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue',
-  Helvetica, Arial, sans-serif;
+  'Inter Display', Inter, 'Source Sans Pro', 'Source Han Sans',
+  'Signal Emoji Large', -apple-system, system-ui, 'Segoe UI', 'Noto Sans',
+  'Helvetica Neue', Helvetica, Arial, sans-serif;
 
 @mixin font-family {
   font-family: $inter;

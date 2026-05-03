@@ -12,17 +12,17 @@
   /* Japanese */
   &:lang(ja) {
     font-family:
-      Inter, 'SF Pro', 'SF Pro JP', 'BIZ UDGothic', 'Hiragino Kaku Gothic Pro',
-      'ヒラギノ角ゴ Pro W3', メイリオ, Meiryo, 'ＭＳ Ｐゴシック',
-      'Helvetica Neue', Helvetica, Arial, 'Signal Emoji Large',
-      'Signal Emoji Small', sans-serif;
+      'Inter Display', Inter, 'SF Pro', 'SF Pro JP', 'BIZ UDGothic',
+      'Hiragino Kaku Gothic Pro', 'ヒラギノ角ゴ Pro W3', メイリオ, Meiryo,
+      'ＭＳ Ｐゴシック', 'Helvetica Neue', Helvetica, Arial,
+      'Signal Emoji Large', 'Signal Emoji Small', sans-serif;
   }
   /* Farsi (Persian) */
   &:lang(fa) {
     font-family:
-      'Vazirmatn', Inter, 'Noto Sans Arabic', 'Signal Emoji Large',
-      'Signal Emoji Small', -apple-system, system-ui, BlinkMacSystemFont,
-      'Segoe UI', Tahoma, Helvetica, Arial, sans-serif;
+      'Vazirmatn', 'Inter Display', Inter, 'Noto Sans Arabic',
+      'Signal Emoji Large', 'Signal Emoji Small', -apple-system, system-ui,
+      BlinkMacSystemFont, 'Segoe UI', Tahoma, Helvetica, Arial, sans-serif;
   }
   /* Urdu */
   &:lang(ur) {
