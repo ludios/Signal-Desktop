@@ -1867,44 +1867,20 @@ function getSQLKey(): string {
     }
   } else if (typeof legacyKeyValue === 'string') {
     key = legacyKeyValue;
-    update = isEncryptionAvailable;
-    if (update) {
-      log.info('getSQLKey: migrating key');
-    } else {
-      log.info('getSQLKey: using legacy key');
-    }
   } else {
     log.warn("getSQLKey: got key from config, but it wasn't a string");
     key = generateSQLKey();
-    update = true;
   }
 
-  if (!update) {
-    return key;
+  // Our hacked-up Signal-Desktop: we may have encryptedKey instead of key. Always downgrade
+  // key from encrypted to plaintext, so we don't lose data if moving to another OS install.
+  log.info('getSQLKey: updating plaintext key in the config');
+  
+  if (!key) {
+    throw new Error("expected key");
   }
-
-  if (isEncryptionAvailable) {
-    log.info('getSQLKey: updating encrypted key in the config');
-    const encrypted = safeStorage.encryptString(key).toString('hex');
-    userConfig.set('encryptedKey', encrypted);
-
-    if (OS.isFlatpak()) {
-      log.info(
-        'getSQLKey: updating plaintext key in the config, will confirm decryption on next start'
-      );
-      userConfig.set('key', key);
-    } else {
-      userConfig.set('key', undefined);
-    }
-
-    if (isLinux && safeStorageBackend) {
-      log.info(`getSQLKey: saving safeStorageBackend: ${safeStorageBackend}`);
-      userConfig.set('safeStorageBackend', safeStorageBackend);
-    }
-  } else {
-    log.info('getSQLKey: updating plaintext key in the config');
-    userConfig.set('key', key);
-  }
+  userConfig.set('key', key);
+  userConfig.set('encryptedKey', undefined);
 
   return key;
 }
