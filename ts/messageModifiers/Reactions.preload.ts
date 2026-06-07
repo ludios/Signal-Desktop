@@ -47,6 +47,7 @@ import {
   conversationJobQueue,
   conversationQueueJobEnum,
 } from '../jobs/conversationJobQueue.preload.ts';
+import { readSyncJobQueue } from '../jobs/readSyncJobQueue.preload.ts';
 import { maybeNotify } from '../messages/maybeNotify.preload.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 import type { Emoji } from '@signalapp/emoji';
@@ -325,6 +326,45 @@ export async function onReaction(
   );
 }
 
+function shouldAutoAcknowledgeReaction(
+  message: ReadonlyMessageAttributesType,
+  reaction: ReactionAttributesType
+): boolean {
+  return (
+    reaction.source === ReactionSource.FromSomeoneElse &&
+    isOutgoing(message)
+  );
+}
+
+function maybeSyncAutoAcknowledgedReaction({
+  message,
+  reaction,
+}: {
+  message: ReadonlyMessageAttributesType;
+  reaction: ReactionAttributesType;
+}): void {
+  strictAssert(
+    shouldAutoAcknowledgeReaction(message, reaction),
+    'Expected reaction to be auto-acknowledgeable'
+  );
+
+  if (!window.ConversationController.doWeHaveOtherDevices()) {
+    return;
+  }
+
+  drop(
+    readSyncJobQueue.add({
+      readSyncs: [
+        {
+          messageId: message.id,
+          senderAci: reaction.targetAuthorAci,
+          timestamp: reaction.targetTimestamp,
+        },
+      ],
+    })
+  );
+}
+
 export async function handleReaction(
   message: MessageModel,
   reaction: ReactionAttributesType,
@@ -551,6 +591,11 @@ export async function handleReaction(
         targetTimestamp: reaction.targetTimestamp,
       });
     } else {
+      const shouldAutoAcknowledge = shouldAutoAcknowledgeReaction(
+        message.attributes,
+        reaction
+      );
+
       await DataWriter.addReaction(
         {
           conversationId: message.get('conversationId'),
@@ -563,11 +608,18 @@ export async function handleReaction(
           timestamp: reaction.timestamp,
         },
         {
-          readStatus: isFromThisDevice
+          readStatus: isFromThisDevice || shouldAutoAcknowledge
             ? ReactionReadStatus.Read
             : ReactionReadStatus.Unread,
         }
       );
+
+      if (shouldAutoAcknowledge) {
+        maybeSyncAutoAcknowledgedReaction({
+          message: message.attributes,
+          reaction,
+        });
+      }
     }
 
     const currentLength = (message.get('reactions') || []).length;

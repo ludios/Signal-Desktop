@@ -23,7 +23,6 @@ import {
   PollSource,
 } from '../messageModifiers/Polls.preload.ts';
 import { shouldStoryReplyNotifyUser } from '../util/shouldStoryReplyNotifyUser.dom.ts';
-import { ReactionSource } from '../reactions/ReactionSource.std.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { missingCaseError } from '../util/missingCaseError.std.ts';
 import { strictAssert } from '../util/assert.std.ts';
@@ -240,18 +239,13 @@ export async function maybeNotify(args: MaybeNotifyArgs): Promise<void> {
   });
 }
 
-function doesReactionWarrantNotification({
-  reaction,
-  targetMessage,
-}: {
+function doesReactionWarrantNotification(_args: {
   targetMessage: MessageAttributesType;
   reaction: ReactionAttributesType;
 }): boolean {
-  return (
-    itemStorage.get('reaction-notification', true) &&
-    reaction.source === ReactionSource.FromSomeoneElse &&
-    isOutgoing(targetMessage)
-  );
+  // Reactions still update message state, but they should not create OS
+  // notifications, sounds, or taskbar attention requests.
+  return false;
 }
 
 function doesPollVoteWarrantNotification({
