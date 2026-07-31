@@ -47,27 +47,23 @@
   font-weight: 600;
   font-size: 26px;
   line-height: 32px;
-  letter-spacing: -0.56px;
 }
 
 @mixin font-title-2 {
   font-weight: 600;
   font-size: 20px;
   line-height: 26px;
-  letter-spacing: -0.34px;
 }
 
 @mixin font-title-medium {
   font-weight: 600;
   font-size: 18px;
   line-height: 25px;
-  letter-spacing: -0.25px;
 }
 
 @mixin font-body-1 {
   font-size: 15px;
   line-height: 23px;
-  letter-spacing: -0.08px;
 }
 @mixin font-body-1-bold {
   @include font-body-1;
@@ -86,7 +82,6 @@
 @mixin font-body-2 {
   font-size: 13px;
   line-height: 18px;
-  letter-spacing: -0.03px;
 }
 @mixin font-body-2-bold {
   @include font-body-2;
@@ -109,7 +104,6 @@
 @mixin font-body-small {
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0px;
 }
 @mixin font-body-small-bold {
   @include font-body-small;
@@ -119,7 +113,6 @@
 @mixin font-subtitle {
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0;
 }
 @mixin font-subtitle-bold {
   @include font-subtitle;
@@ -131,7 +124,6 @@
 @mixin font-caption {
   font-size: 11px;
   line-height: 14px;
-  letter-spacing: 0.06px;
 }
 @mixin font-caption-bold {
   @include font-caption;

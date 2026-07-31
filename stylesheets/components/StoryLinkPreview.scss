@@ -33,7 +33,6 @@
     overflow: hidden;
     font-size: 28px;
     line-height: 40px;
-    letter-spacing: -0.16px;
   }
 
   &__description {
@@ -44,7 +43,6 @@
     overflow: hidden;
     font-size: 26px;
     line-height: 36px;
-    letter-spacing: -0.06px;
   }
 
   &__location {
@@ -52,7 +50,6 @@
     color: variables.$color-gray-45;
     font-size: 22px;
     line-height: 28px;
-    letter-spacing: 0.12px;
   }
 
   &__no-image {
