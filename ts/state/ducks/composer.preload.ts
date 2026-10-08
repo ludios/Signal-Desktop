@@ -1,6 +1,5 @@
 // Copyright 2021 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
-// Model-output: Claude Fable 5.1
 
 import { filename } from 'pathe/utils';
 import lodash from 'lodash';
@@ -45,10 +44,7 @@ import {
   ADD_PREVIEW as ADD_LINK_PREVIEW,
   REMOVE_PREVIEW as REMOVE_LINK_PREVIEW,
 } from './linkPreviews.preload.ts';
-import {
-  LinkPreviewSourceType,
-  findLinks,
-} from '../../types/LinkPreview.std.ts';
+import { LinkPreviewSourceType } from '../../types/LinkPreview.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { completeRecording, getIsRecording } from './audioRecorder.preload.ts';
 import { SHOW_TOAST, showToast } from './toast.dom.ts';
@@ -1334,14 +1330,12 @@ function onEditorStateChange({
 
     debouncedSaveDraft(conversationId, messageText, bodyRanges);
 
-    const { draftEditMessage } = conversation.attributes;
-
     // If we have attachments, don't add link preview
     if (
       hasDraftAttachments(conversation.attributes.draftAttachments, {
         includePending: true,
       }) ||
-      Boolean(draftEditMessage?.attachmentThumbnail)
+      Boolean(conversation.attributes.draftEditMessage?.attachmentThumbnail)
     ) {
       return;
     }
@@ -1349,13 +1343,6 @@ function onEditorStateChange({
     maybeGrabLinkPreview(messageText, LinkPreviewSourceType.Composer, {
       caretLocation,
       conversationId,
-      // Editing must not bring back a preview the message was sent without,
-      // e.g. because it was removed before sending.
-      excludeUrls: draftEditMessage
-        ? findLinks(draftEditMessage.body).filter(
-            url => url !== draftEditMessage.preview?.url
-          )
-        : undefined,
     });
 
     dispatch(noopAction('onEditorStateChange'));

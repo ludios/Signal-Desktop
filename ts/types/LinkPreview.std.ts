@@ -1,6 +1,5 @@
 // Copyright 2019 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
-// Model-output: Claude Fable 5.1
 
 import lodash from 'lodash';
 // This file gets imported into renderer that does not have access to Node.js
@@ -48,9 +47,6 @@ export enum LinkPreviewSourceType {
 export type MaybeGrabLinkPreviewOptionsType = Readonly<{
   caretLocation?: number;
   conversationId?: string;
-  // Links that must not get a preview, e.g. ones the message being edited was
-  // sent without
-  excludeUrls?: ReadonlyArray<string>;
   mode?: 'conversation' | 'story';
 }>;
 

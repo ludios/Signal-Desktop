@@ -1,5 +1,6 @@
 // Copyright 2019 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
+// Model-output: Claude Fable 5.1
 
 import lodash from 'lodash';
 import { type PhoneNumber } from 'google-libphonenumber';
@@ -168,7 +169,10 @@ import { areWeAdmin } from '../../util/areWeAdmin.dom.ts';
 import { canRetrySendDeleteForEveryone } from '../../util/canDeleteForEveryone.dom.ts';
 import { isNotNil } from '../../util/isNotNil.std.ts';
 import { getMessageSentTimestamp } from '../../util/getMessageSentTimestamp.std.ts';
-import { removeLinkPreview } from '../../services/LinkPreview.preload.ts';
+import {
+  removeLinkPreview,
+  suspendLinkPreviews,
+} from '../../services/LinkPreview.preload.ts';
 import type {
   ReplaceAttachmentsActionType,
   ResetComposerActionType,
@@ -2084,6 +2088,15 @@ function setMessageToEdit(
         conversationSelector: getConversationSelector(getState()),
       }
     );
+
+    // Start from the link preview state the message was sent in: nothing
+    // loaded, and if it was sent without a preview (e.g. the user closed it),
+    // none offered during the edit either, exactly as closing it does.
+    removeLinkPreview(conversationId);
+    if (!message.preview?.length) {
+      suspendLinkPreviews();
+    }
+
     conversation.set({
       draftEditMessage: {
         body: message.body,
