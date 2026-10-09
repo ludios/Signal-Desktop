@@ -154,21 +154,25 @@ export function removeLinkPreview(conversationId?: string): void {
 }
 
 // Shows a message's own preview, e.g. when editing it, so that it's sent along
-// as is rather than fetched again. Does nothing on failure, in which case the
-// usual fetch happens.
+// as is rather than fetched again. Falls back to fetching it on failure.
 export async function restoreLinkPreview(
   preview: LinkPreviewType,
   conversationId: string
 ): Promise<void> {
-  removeLinkPreview(conversationId);
+  resetLinkPreview(conversationId);
+  maybeGrabLinkPreview.cancel();
 
   if (!getLinkPreviewSetting()) {
     return;
   }
 
-  let image: LinkPreviewDraftImageType | undefined;
+  // Claimed before reading the image so that no fetch starts meanwhile, and so
+  // that anything clearing the preview in the meantime (another edit, leaving
+  // the conversation) cancels this restore, as it would a fetch.
+  currentlyMatchedLink = preview.url;
+
   try {
-    image = preview.image && {
+    const image: LinkPreviewDraftImageType | undefined = preview.image && {
       // The hash finds the stored file and upload again when sending
       ...pick(preview.image, [
         'contentType',
@@ -182,28 +186,37 @@ export async function restoreLinkPreview(
       clientUuid: generateUuid(),
       data: await readAttachmentData(preview.image),
     };
+    if (currentlyMatchedLink !== preview.url) {
+      return;
+    }
+
+    const draft = hydrateLinkPreview({
+      title: preview.title,
+      url: preview.url,
+      image,
+      description: preview.description,
+      date: preview.date,
+    });
+    linkPreviewResult = [draft];
+    window.reduxActions.linkPreviews.addLinkPreview(
+      draft,
+      LinkPreviewSourceType.Composer,
+      conversationId
+    );
   } catch (error) {
     log.warn(
-      'restoreLinkPreview: failed to load image, fetching instead',
+      'restoreLinkPreview: failed, fetching instead',
       Errors.toLogFormat(error)
     );
-    return;
+    if (currentlyMatchedLink === preview.url) {
+      removeLinkPreview(conversationId);
+      drop(
+        addLinkPreview(preview.url, LinkPreviewSourceType.Composer, {
+          conversationId,
+        })
+      );
+    }
   }
-  const draft = hydrateLinkPreview({
-    title: preview.title,
-    url: preview.url,
-    image,
-    description: preview.description,
-    date: preview.date,
-  });
-
-  currentlyMatchedLink = preview.url;
-  linkPreviewResult = [draft];
-  window.reduxActions.linkPreviews.addLinkPreview(
-    draft,
-    LinkPreviewSourceType.Composer,
-    conversationId
-  );
 }
 
 async function addLinkPreview(
@@ -264,22 +277,19 @@ async function addLinkPreview(
       result = await getPreview(url, thisRequestAbortController.signal);
     }
 
-    if (!result) {
-      log.info(
-        'addLinkPreview: failed to load preview (not necessarily a problem)'
-      );
+    if (linkPreviewAbortController !== thisRequestAbortController) {
+      // Superseded meanwhile, e.g. the user changed the link or a message's own
+      // preview was restored; whatever took over owns the state now.
+      return;
+    }
 
-      // This helps us disambiguate between two kinds of failure:
-      //
-      // 1. We failed to fetch the preview because of (1) a network failure (2) an
-      //    invalid response (3) a timeout
-      // 2. We failed to fetch the preview because we aborted the request because the
-      //    user changed the link (e.g., by continuing to type the URL)
-      const failedToFetch = currentlyMatchedLink === url;
-      if (failedToFetch) {
-        excludedPreviewUrls.push(url);
-        removeLinkPreview(conversationId);
-      }
+    if (!result) {
+      log.info('addLinkPreview: failed to load preview');
+
+      // A network failure, an invalid response or a timeout: don't retry this
+      // link for this draft.
+      excludedPreviewUrls.push(url);
+      removeLinkPreview(conversationId);
       return;
     }
 

@@ -2092,10 +2092,11 @@ function setMessageToEdit(
 
     // Start from the link preview state the message was sent in: its own
     // preview, shown without fetching it again, or none at all if it was sent
-    // without one (e.g. the user closed it), exactly as closing it does.
+    // without one (e.g. the user closed it), exactly as closing it does. A
+    // preview can't be sent along with attachments, so it isn't restored then.
     const [preview] = message.preview ?? [];
-    if (preview) {
-      await restoreLinkPreview(preview, conversationId);
+    if (preview && !message.attachments?.length) {
+      drop(restoreLinkPreview(preview, conversationId));
     } else {
       removeLinkPreview(conversationId);
       suspendLinkPreviews();
