@@ -171,6 +171,7 @@ import { isNotNil } from '../../util/isNotNil.std.ts';
 import { getMessageSentTimestamp } from '../../util/getMessageSentTimestamp.std.ts';
 import {
   removeLinkPreview,
+  restoreLinkPreview,
   suspendLinkPreviews,
 } from '../../services/LinkPreview.preload.ts';
 import type {
@@ -2089,11 +2090,14 @@ function setMessageToEdit(
       }
     );
 
-    // Start from the link preview state the message was sent in: nothing
-    // loaded, and if it was sent without a preview (e.g. the user closed it),
-    // none offered during the edit either, exactly as closing it does.
-    removeLinkPreview(conversationId);
-    if (!message.preview?.length) {
+    // Start from the link preview state the message was sent in: its own
+    // preview, shown without fetching it again, or none at all if it was sent
+    // without one (e.g. the user closed it), exactly as closing it does.
+    const [preview] = message.preview ?? [];
+    if (preview) {
+      await restoreLinkPreview(preview, conversationId);
+    } else {
+      removeLinkPreview(conversationId);
       suspendLinkPreviews();
     }
 
@@ -2103,7 +2107,7 @@ function setMessageToEdit(
         bodyRanges: draftBodyRanges,
         editHistoryLength: message.editHistory?.length ?? 0,
         attachmentThumbnail,
-        preview: message.preview ? message.preview[0] : undefined,
+        preview,
         targetMessageId: messageId,
         quote: message.quote,
       },

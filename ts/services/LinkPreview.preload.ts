@@ -1,5 +1,6 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
+// Model-output: Claude Fable 5.1
 
 import lodash from 'lodash';
 import { v4 as generateUuid } from 'uuid';
@@ -9,10 +10,10 @@ import type { LinkPreviewType } from '../types/message/LinkPreviews.std.ts';
 import type {
   LinkPreviewDraftImageType,
   LinkPreviewDraftType,
-  LinkPreviewSourceType,
   MaybeGrabLinkPreviewOptionsType,
   AddLinkPreviewOptionsType,
 } from '../types/LinkPreview.std.ts';
+import { LinkPreviewSourceType } from '../types/LinkPreview.std.ts';
 import type { LinkPreviewImage as LinkPreviewFetchImage } from '../linkPreviews/linkPreviewFetch.dom.ts';
 import * as Errors from '../types/errors.std.ts';
 import type { StickerPackType as StickerPackDBType } from '../sql/Interface.std.ts';
@@ -22,6 +23,7 @@ import { sha256 } from '../Crypto.node.ts';
 import * as LinkPreview from '../types/LinkPreview.std.ts';
 import { getLinkPreviewSetting } from '../util/Settings.dom.ts';
 import {
+  readAttachmentData,
   readTempData,
   readStickerData,
   writeNewAttachmentData,
@@ -60,7 +62,7 @@ type UnhydratedLinkPreviewDraftType = Pick<
   'title' | 'url' | 'image' | 'description' | 'date'
 >;
 
-const { debounce } = lodash;
+const { debounce, pick } = lodash;
 
 const log = createLogger('LinkPreview');
 const { i18n } = window.SignalContext;
@@ -149,6 +151,59 @@ export function removeLinkPreview(conversationId?: string): void {
   linkPreviewAbortController = undefined;
 
   window.reduxActions.linkPreviews.removeLinkPreview(conversationId);
+}
+
+// Shows a message's own preview, e.g. when editing it, so that it's sent along
+// as is rather than fetched again. Does nothing on failure, in which case the
+// usual fetch happens.
+export async function restoreLinkPreview(
+  preview: LinkPreviewType,
+  conversationId: string
+): Promise<void> {
+  removeLinkPreview(conversationId);
+
+  if (!getLinkPreviewSetting()) {
+    return;
+  }
+
+  let image: LinkPreviewDraftImageType | undefined;
+  try {
+    image = preview.image && {
+      // The hash finds the stored file and upload again when sending
+      ...pick(preview.image, [
+        'contentType',
+        'size',
+        'width',
+        'height',
+        'blurHash',
+        'plaintextHash',
+      ]),
+      pending: false,
+      clientUuid: generateUuid(),
+      data: await readAttachmentData(preview.image),
+    };
+  } catch (error) {
+    log.warn(
+      'restoreLinkPreview: failed to load image, fetching instead',
+      Errors.toLogFormat(error)
+    );
+    return;
+  }
+  const draft = hydrateLinkPreview({
+    title: preview.title,
+    url: preview.url,
+    image,
+    description: preview.description,
+    date: preview.date,
+  });
+
+  currentlyMatchedLink = preview.url;
+  linkPreviewResult = [draft];
+  window.reduxActions.linkPreviews.addLinkPreview(
+    draft,
+    LinkPreviewSourceType.Composer,
+    conversationId
+  );
 }
 
 async function addLinkPreview(
