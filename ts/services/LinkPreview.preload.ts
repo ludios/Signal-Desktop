@@ -1,6 +1,5 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
-// Model-output: Claude Fable 5.1
 
 import lodash from 'lodash';
 import { v4 as generateUuid } from 'uuid';
