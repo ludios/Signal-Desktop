@@ -73,6 +73,7 @@ let disableLinkPreviews = false;
 let excludedPreviewUrls: Array<string> = [];
 let linkPreviewAbortController: AbortController | undefined;
 let linkPreviewResult: Array<LinkPreviewDraftType> | undefined;
+let linkPreviewRestore: Promise<void> | undefined;
 
 export function suspendLinkPreviews(): void {
   disableLinkPreviews = true;
@@ -156,7 +157,15 @@ export function removeLinkPreview(conversationId?: string): void {
 
 // Shows a message's own preview, e.g. when editing it, so that it's sent along
 // as is rather than fetched again. Falls back to fetching it on failure.
-export async function restoreLinkPreview(
+export function restoreLinkPreview(
+  preview: LinkPreviewType,
+  conversationId: string
+): Promise<void> {
+  linkPreviewRestore = _restoreLinkPreview(preview, conversationId);
+  return linkPreviewRestore;
+}
+
+async function _restoreLinkPreview(
   preview: LinkPreviewType,
   conversationId: string
 ): Promise<void> {
@@ -335,6 +344,10 @@ export async function getLinkPreviewsForSend(
   if (!itemStorage.get('linkPreviews', false)) {
     return [];
   }
+
+  // Sending an edit while its stored preview is still being read would
+  // otherwise drop the preview
+  await linkPreviewRestore;
 
   if (!linkPreviewResult) {
     return [];
