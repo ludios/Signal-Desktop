@@ -169,6 +169,7 @@ import { canRetrySendDeleteForEveryone } from '../../util/canDeleteForEveryone.d
 import { isNotNil } from '../../util/isNotNil.std.ts';
 import { getMessageSentTimestamp } from '../../util/getMessageSentTimestamp.std.ts';
 import {
+  maybeGrabLinkPreview,
   removeLinkPreview,
   restoreLinkPreview,
   suspendLinkPreviews,
@@ -2099,6 +2100,9 @@ function setMessageToEdit(
     } else {
       removeLinkPreview(conversationId);
       suspendLinkPreviews();
+      // A pending detection on the discarded draft's emptied text would undo
+      // this
+      maybeGrabLinkPreview.cancel();
     }
 
     conversation.set({

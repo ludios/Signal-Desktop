@@ -77,8 +77,6 @@ let linkPreviewRestore: Promise<void> | undefined;
 
 export function suspendLinkPreviews(): void {
   disableLinkPreviews = true;
-  // A pending detection on emptied text would undo this
-  maybeGrabLinkPreview.cancel();
 }
 
 export function hasLinkPreviewLoaded(): boolean {
