@@ -184,7 +184,8 @@ async function _restoreLinkPreview(
 
   try {
     const image: LinkPreviewDraftImageType | undefined = preview.image && {
-      // The hash finds the stored file and upload again when sending
+      // When sending, plaintextHash finds the stored file and any recent
+      // upload of it
       ...pick(preview.image, [
         'contentType',
         'size',
