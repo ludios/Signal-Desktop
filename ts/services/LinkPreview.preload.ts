@@ -10,10 +10,10 @@ import type { LinkPreviewType } from '../types/message/LinkPreviews.std.ts';
 import type {
   LinkPreviewDraftImageType,
   LinkPreviewDraftType,
+  LinkPreviewSourceType,
   MaybeGrabLinkPreviewOptionsType,
   AddLinkPreviewOptionsType,
 } from '../types/LinkPreview.std.ts';
-import { LinkPreviewSourceType } from '../types/LinkPreview.std.ts';
 import type { LinkPreviewImage as LinkPreviewFetchImage } from '../linkPreviews/linkPreviewFetch.dom.ts';
 import * as Errors from '../types/errors.std.ts';
 import type { StickerPackType as StickerPackDBType } from '../sql/Interface.std.ts';
@@ -77,6 +77,8 @@ let linkPreviewResult: Array<LinkPreviewDraftType> | undefined;
 
 export function suspendLinkPreviews(): void {
   disableLinkPreviews = true;
+  // A pending detection on emptied text would undo this
+  maybeGrabLinkPreview.cancel();
 }
 
 export function hasLinkPreviewLoaded(): boolean {
@@ -166,10 +168,13 @@ export async function restoreLinkPreview(
     return;
   }
 
-  // Claimed before reading the image so that no fetch starts meanwhile, and so
-  // that anything clearing the preview in the meantime (another edit, leaving
-  // the conversation) cancels this restore, as it would a fetch.
+  // The claimed link keeps a fetch from starting meanwhile, and the controller
+  // identifies this restore: anything clearing or replacing the preview in the
+  // meantime (another edit, leaving the conversation) cancels it, as it would
+  // a fetch.
   currentlyMatchedLink = preview.url;
+  const thisRestoreController = new AbortController();
+  linkPreviewAbortController = thisRestoreController;
 
   try {
     const image: LinkPreviewDraftImageType | undefined = preview.image && {
@@ -186,7 +191,7 @@ export async function restoreLinkPreview(
       clientUuid: generateUuid(),
       data: await readAttachmentData(preview.image),
     };
-    if (currentlyMatchedLink !== preview.url) {
+    if (linkPreviewAbortController !== thisRestoreController) {
       return;
     }
 
@@ -200,22 +205,23 @@ export async function restoreLinkPreview(
     linkPreviewResult = [draft];
     window.reduxActions.linkPreviews.addLinkPreview(
       draft,
-      LinkPreviewSourceType.Composer,
+      LinkPreview.LinkPreviewSourceType.Composer,
       conversationId
     );
   } catch (error) {
+    if (linkPreviewAbortController !== thisRestoreController) {
+      return;
+    }
     log.warn(
       'restoreLinkPreview: failed, fetching instead',
       Errors.toLogFormat(error)
     );
-    if (currentlyMatchedLink === preview.url) {
-      removeLinkPreview(conversationId);
-      drop(
-        addLinkPreview(preview.url, LinkPreviewSourceType.Composer, {
-          conversationId,
-        })
-      );
-    }
+    removeLinkPreview(conversationId);
+    drop(
+      addLinkPreview(preview.url, LinkPreview.LinkPreviewSourceType.Composer, {
+        conversationId,
+      })
+    );
   }
 }
 
@@ -309,6 +315,9 @@ async function addLinkPreview(
     );
     linkPreviewResult = [hydrated];
   } catch (error) {
+    if (linkPreviewAbortController !== thisRequestAbortController) {
+      return;
+    }
     log.error(
       'Problem loading link preview, disabling.',
       Errors.toLogFormat(error)
