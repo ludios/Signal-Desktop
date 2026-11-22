@@ -22,7 +22,7 @@ Behavioral changes:
 - "High" image quality aims for 4096px and 8 MiB, and PNGs stay PNG when possible.
     - Optionally, for reduced size: support for sending screenshots as 256-color via pngquant (installed separately).
 - Scrolling loads 120 messages instead of 30, starts fetching early, and keeps up to 10,000 rows loaded.
-- Attachments auto-download even above the server's size limit. A sweep at startup and once a day picks up missed ones, and asks your phone to re-upload any the server no longer has.
+- Attachments auto-download even above the server's size limit (200 MiB). A sweep at startup and once a day picks up missed ones, and asks your phone to re-upload any the server no longer has.
 - No notifications for reactions sent to you.
 - No update checks.
 - No build expiry.
