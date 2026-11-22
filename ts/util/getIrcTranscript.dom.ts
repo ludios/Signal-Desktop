@@ -1,6 +1,8 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { bidiStrip } from './unicodeBidi.std.ts';
+
 const MESSAGE = '.module-message--irc';
 const EVENT = '.module-irc-notification';
 const DAY = '[data-irc-day]';
@@ -92,7 +94,8 @@ function getLine(
   const time = getText(TIME);
   const content = getText(CONTENT);
   if (row.matches(MESSAGE)) {
-    const author = getText(AUTHOR);
+    // Without the invisible isolates around it, as in `<\u2068Alice\u2069>`
+    const author = bidiStrip(getText(AUTHOR));
     // A name alone is copied as it is rather than as a sender
     const sender = author && (time || content) ? `<${author}>` : author;
     return [time, sender, content].filter(Boolean);

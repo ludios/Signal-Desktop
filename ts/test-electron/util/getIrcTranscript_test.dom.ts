@@ -92,7 +92,12 @@ describe('getIrcTranscript', () => {
       'test-timeline',
       day('Friday, November 20, 2026', 'Today'),
       element('div', 'test-unread', '3 unread messages'),
-      message('19:48:12', 'Alice', text('Anyone up for the gym tomorrow?')),
+      // Names have isolates around them, which tests otherwise turn off
+      message(
+        '19:48:12',
+        '\u2068Alice\u2069',
+        text('Anyone up for the gym tomorrow?')
+      ),
       message(
         '19:48:52',
         'Sam',
