@@ -29,6 +29,16 @@ $irc-gap: 8px;
   padding-inline: 8px 16px;
   font-size: $irc-font-size;
   line-height: $irc-line-height;
+  // For our own name, which has no color of its own
+  color: var(--axo-color-label-primary);
+
+  // Text on a dark background is dimmer than Signal's primary label (90%
+  // white, about #e7e7e7 on the timeline): 75% white, about #c4c4c4
+  @include mixins.dark-theme {
+    @media not (prefers-contrast: more) {
+      --axo-color-label-primary: rgb(255 255 255 / 75%);
+    }
+  }
 }
 
 .module-message__irc-time {
