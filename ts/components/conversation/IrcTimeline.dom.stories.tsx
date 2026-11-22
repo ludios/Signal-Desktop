@@ -11,6 +11,7 @@ import { action } from '@storybook/addon-actions';
 import type { Meta } from '@storybook/react';
 import type { TimelineItemType } from './TimelineItem.dom.tsx';
 import { TimelineItem } from './TimelineItem.dom.tsx';
+import { ReactionPicker } from './ReactionPicker.dom.tsx';
 import type { PropsData as TimelineMessageProps } from './TimelineMessage.dom.tsx';
 import { MessageInteractivity, TextDirection } from './Message.dom.tsx';
 import { StorybookThemeContext } from '../../../.storybook/StorybookThemeContext.std.ts';
@@ -35,6 +36,7 @@ import { WidthBreakpoint } from '../_util.std.ts';
 import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
 import { Emoji } from '@signalapp/emoji';
 import { FakeEmoji } from '../../test-helpers/fakeEmoji.std.ts';
+import { getDefaultPreferredReactionEmojis } from '../../reactions/preferredReactionEmoji.std.ts';
 import type { ConversationType } from '../../state/ducks/conversations.preload.ts';
 import type { ContactNameColorType } from '../../types/ContactNameColor.std.ts';
 
@@ -506,7 +508,15 @@ function IrcTimeline({
                   renderAudioAttachment={() => <div>*AudioAttachment*</div>}
                   renderContact={() => <div>*ContactName*</div>}
                   renderItem={() => <div />}
-                  renderReactionPicker={() => <div />}
+                  renderReactionPicker={props => (
+                    <ReactionPicker
+                      i18n={i18n}
+                      preferredReactionEmoji={getDefaultPreferredReactionEmojis(
+                        Emoji.SkinTone.None
+                      )}
+                      {...props}
+                    />
+                  )}
                   renderUniversalTimerNotification={() => (
                     <div>*UniversalTimerNotification*</div>
                   )}
