@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { ContactName, GroupMemberLabel } from './ContactName.dom.tsx';
+import { Time } from '../Time.dom.tsx';
 import {
   formatTimestamp,
   getDateTimeFormatter,
@@ -41,14 +42,15 @@ export function IrcTime({
     return <span className={className} />;
   }
 
+  // Time bounds an out-of-range timestamp, which formatTimestamp also handles
   return (
-    <time
+    <Time
       className={className}
-      dateTime={new Date(timestamp).toISOString()}
+      timestamp={timestamp}
       title={formatTimestamp(timestamp, FULL_DATE_OPTIONS)}
     >
       {formatTimestamp(timestamp, TIME_OPTIONS)}
-    </time>
+    </Time>
   );
 }
 
