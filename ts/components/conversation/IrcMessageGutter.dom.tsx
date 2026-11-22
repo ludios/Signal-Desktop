@@ -193,8 +193,8 @@ export function IrcNotificationRow({
 }
 
 /**
- * Attachments as text, like `[Photo]`, which only copies of the timeline have
- * (see getIrcTranscript). After text, it starts with a space.
+ * Attachments as text, like `[Photo]`, which only copies of the timeline have,
+ * as getIrcTranscript adds them to their message's line
  */
 export function IrcAttachmentsText({
   attachments,
@@ -205,15 +205,20 @@ export function IrcAttachmentsText({
   i18n: LocalizerType;
   isSticker: boolean | undefined;
 }>): JSX.Element | null {
-  if (attachments == null || attachments.length === 0) {
+  // A sticker can be without its attachment, when its data is missing
+  let labels: ReadonlyArray<string>;
+  if (isSticker) {
+    labels = [i18n('icu:message--getNotificationText--stickers')];
+  } else if (attachments != null && attachments.length > 0) {
+    labels = attachments.map(attachment =>
+      getAttachmentLabel(i18n, attachment)
+    );
+  } else {
     return null;
   }
-  const labels = isSticker
-    ? [i18n('icu:message--getNotificationText--stickers')]
-    : attachments.map(attachment => getAttachmentLabel(i18n, attachment));
   return (
     <span className="module-message__irc-copy-only" aria-hidden>
-      {labels.map(label => ` [${label}]`).join('')}
+      {labels.map(label => `[${label}]`).join(' ')}
     </span>
   );
 }
@@ -239,5 +244,7 @@ function getAttachmentLabel(
     return i18n('icu:message--getNotificationText--audio-message');
   }
   const file = i18n('icu:message--getNotificationText--file');
-  return attachment.fileName ? `${file}: ${attachment.fileName}` : file;
+  // On one line, as on screen, so a line break can't look like another row
+  const fileName = attachment.fileName?.replace(/\s+/g, ' ').trim();
+  return fileName ? `${file}: ${fileName}` : file;
 }

@@ -12,6 +12,7 @@ const AUTHOR = ':scope > .module-message__irc-author';
 const CONTENT =
   ':scope > :is(.module-message__container-outer, .module-irc-notification__contents)';
 const TEXT = '.module-message__text';
+const ATTACHMENTS = '.module-message__irc-copy-only';
 
 /**
  * What a copy of rows of the IRC-style timeline puts on the clipboard: a line
@@ -96,9 +97,22 @@ function getLine(
   if (row.matches(MESSAGE)) {
     // Without the invisible isolates around it, as in `<\u2068Alice\u2069>`
     const author = bidiStrip(getText(AUTHOR));
+    // Attachments, which aren't text, are whole labels like `[Photo]` with
+    // the message's sender or content: a drag that ends on an image ends at
+    // the end of the sender, the nearest text before it
+    const attachments = [AUTHOR, CONTENT].some(column => {
+      const element = row.querySelector(column);
+      return element != null && range.intersectsNode(element);
+    })
+      ? Array.from(
+          row.querySelectorAll(ATTACHMENTS),
+          label => label.textContent
+        )
+      : [];
+    const rest = [content, ...attachments].filter(Boolean);
     // A name alone is copied as it is rather than as a sender
-    const sender = author && (time || content) ? `<${author}>` : author;
-    return [time, sender, content].filter(Boolean);
+    const sender = author && (time || rest.length > 0) ? `<${author}>` : author;
+    return [time, sender, ...rest].filter(Boolean);
   }
 
   // Events have stars in the sender column, like TheLounge's status lines.

@@ -6,8 +6,9 @@ import { assert } from 'chai';
 import { getIrcTranscript } from '../../util/getIrcTranscript.dom.ts';
 
 // What getIrcTranscript relies on from the app's styles: rows and day headers
-// are selectable, the sender's name for screen readers, quotes and buttons in
-// events aren't, and text keeps its line breaks
+// are selectable, but not the sender's name for screen readers, the parts of
+// a message's content besides its text, or buttons in events, and text keeps
+// its line breaks
 const STYLES = `
   .test-timeline { user-select: none; }
   [data-irc-day] { user-select: text; }
@@ -17,9 +18,13 @@ const STYLES = `
   }
   .module-message__text { white-space: pre-wrap; }
   .module-message__author,
-  .test-quote,
+  .module-message__container > div > :not(.module-message__text),
   .module-irc-notification button:not(.module-contact-name) {
     user-select: none;
+  }
+  .module-message__irc-copy-only {
+    position: absolute;
+    font-size: 0;
   }
 `;
 
@@ -118,7 +123,21 @@ describe('getIrcTranscript', () => {
       ),
       // Like the button of collapsed events
       event('', element('button', '', '3 events')),
-      message('19:49:15', 'Chen', text('Me too\nbut later'))
+      message('19:49:15', 'Chen', text('Me too\nbut later')),
+      message(
+        '19:50:00',
+        'Sam',
+        text('Here is the lighthouse'),
+        element('div', '', 'Edited'),
+        element('div', 'test-image'),
+        element('span', 'module-message__irc-copy-only', '[Photo]')
+      ),
+      message(
+        '19:50:30',
+        'Chen',
+        element('div', 'test-image'),
+        element('span', 'module-message__irc-copy-only', '[Photo] [Photo]')
+      )
     );
     document.head.append(style);
     document.body.append(timeline);
@@ -171,6 +190,8 @@ describe('getIrcTranscript', () => {
         "Group name is now 'Climbing'.",
         '19:49:15 <Chen> Me too',
         'but later',
+        '19:50:00 <Sam> Here is the lighthouse [Photo]',
+        '19:50:30 <Chen> [Photo] [Photo]',
       ].join('\n')
     );
   });
@@ -202,6 +223,31 @@ describe('getIrcTranscript', () => {
         "Group name is now 'Climbing'.",
         '19:49:15 <Chen> Me',
       ].join('\n')
+    );
+  });
+
+  it("takes attachments whole with their message's sender or content", () => {
+    const lastContent = timeline.querySelectorAll(
+      '.module-message__container-outer'
+    )[4];
+    assert.isDefined(lastContent);
+    const expected = [
+      'the lighthouse [Photo]',
+      '19:50:30 <Chen> [Photo] [Photo]',
+    ].join('\n');
+    assert.strictEqual(
+      getIrcTranscript(select(textNode(3), 8, lastContent, 0)),
+      expected
+    );
+
+    // A drag that ends on an image ends at the end of the sender
+    const lastName = timeline.querySelectorAll(
+      '.module-message__irc-author span'
+    )[4]?.firstChild;
+    assert.instanceOf(lastName, Text);
+    assert.strictEqual(
+      getIrcTranscript(select(textNode(3), 8, lastName, lastName.length)),
+      expected
     );
   });
 
