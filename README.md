@@ -3,38 +3,27 @@
 
 A personal fork of [Signal-Desktop](https://github.com/signalapp/Signal-Desktop).
 
+![IRC-like message layout](README.messages.png)
+
+![New settings for sendind images](README.256color.png)
+
+![Setting for time format](README.time-format.png)
+
 UI changes:
 
 - Message bubbles are replaced with IRC-like rendering: `HH:MM:SS  sender | message`.
     - Selecting and copying rows gives plain text like `17:42:09 <Ada> see you there`.
     - Delivered/read checkmarks show only on the newest message that has one, or on a focused row.
-
-![IRC-like message layout](README.messages.png)
-
 - The window title includes the open chat's name.
-
-![window title showing "Signal - Ivan"](README.title.png)
-
-- Removed badge on Note to Self. 
-
-![no annoying badge](README.no-badge.png)
-
+- Removed badge in sidebar for Note to Self. 
 - Prefers Inter Display, and PragmataPro Mono for monospace, if installed.
 - No hover toolbar; right-click a message for actions and emoji reactions.
 - Removed URL-refetching jank when editing a message; it keeps the existing preview or no-preview.
 - Chat header
     - No call buttons (Join still appears for an ongoing call)
     - Moved 'search' and '...' close to the name.
-
-![Buttons near name](README.buttons-near-name.png)
-
 - Time format setting: system, 12-hour, or 24-hour.
-
-![Setting for time format](README.time-format.png)
-
 - No keyboard shortcuts that start calls.
-
-![New settings for sendind images](README.256color.png)
 
 Behavioral changes:
 
