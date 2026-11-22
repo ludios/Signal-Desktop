@@ -472,19 +472,30 @@ $irc-gap: 8px;
   }
 }
 
-// Reactions are pills under the message, not overlapping its corner
+// Reactions are filled boxes under the message, not overlapping its corner,
+// and with room above them, so that they don't read as a line of text. Ours
+// get an accent border and tint (like Discord's).
 .module-message--irc .module-message__reactions {
   align-self: flex-start;
   height: auto;
-  margin-block: 2px 1px;
+  margin-block: 4px 2px;
   margin-inline: 0;
   padding: 0;
   gap: 4px;
 }
 
 .module-message--irc .module-message__reactions__reaction {
+  min-width: 32px;
   margin: 0;
+  padding-inline: 5px;
   border-color: transparent;
+  border-radius: 6px;
+  background: var(--axo-color-fill-secondary);
+}
+
+.module-message--irc .module-message__reactions__reaction--is-me {
+  border-color: var(--axo-color-fill-accent);
+  background: var(--axo-color-fill-accent-tint);
 }
 
 // The bubble layout's error icon beside the bubble. For our messages, the
