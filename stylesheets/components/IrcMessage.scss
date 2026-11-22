@@ -31,10 +31,6 @@ $irc-row-gap: 1px;
   padding-inline: 8px 16px;
   font-size: $irc-font-size;
   line-height: $irc-line-height;
-
-  &:hover {
-    background: var(--axo-color-fill-secondary);
-  }
 }
 
 .module-message__irc-time {
@@ -409,10 +405,6 @@ $irc-row-gap: 1px;
   padding-inline: 8px 16px;
   line-height: $irc-line-height;
 
-  &:hover {
-    background: var(--axo-color-fill-secondary);
-  }
-
   .SystemMessage {
     align-items: flex-start;
     padding: 0;
@@ -556,7 +548,7 @@ $irc-row-gap: 1px;
 // only times the flash: Message ends it on the container's animationend.
 // Like that one, the row's runs only while the container is targeted, so
 // that a flash cut short by a change of target can play again later. With no
-// 0% and 100%, it starts from and returns to the row's own (hover) background.
+// 0% and 100%, it starts from and returns to the row's own background.
 @keyframes module-message__irc-highlight {
   33%,
   66% {
