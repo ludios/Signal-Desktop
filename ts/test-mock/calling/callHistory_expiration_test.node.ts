@@ -611,6 +611,12 @@ describe('calling/callHistoryExpiration', function (this: Mocha.Suite) {
 
       debug('minimizing call');
       await page.getByRole('button', { name: 'Minimize call' }).click();
+
+      debug('going back from the conversation details to the timeline');
+      await page
+        .locator('.Inbox__conversation-stack')
+        .getByRole('button', { name: 'Go back' })
+        .click();
       await expect($youStartedCall(page)).toBeVisible();
 
       debug('wait to make sure message does not expire before call is over');
