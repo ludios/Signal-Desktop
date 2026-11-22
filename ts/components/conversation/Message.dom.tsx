@@ -3159,8 +3159,9 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
-  // Text comes first so that it starts on the line with the time and sender, and
-  // the metadata (status, edited, timer) follows the text when there is some.
+  // Text comes before attachments and link previews, so that it starts on the
+  // line with the time and sender (unless there's a quote above it), and the
+  // metadata (status, edited, timer) follows the text when there is some.
   #renderIrcContents(): ReactNode {
     const { deletedForEveryone, giftBadge, isTapToView } = this.props;
     const label = this.#renderIrcLabel();

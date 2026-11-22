@@ -1,9 +1,12 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// IRC-style message rows: [time] [sender] [content], all left-aligned, no
-// bubbles. Everything is scoped under .module-message--irc so that the bubble
-// styles in _modules.scss still apply where messages keep the bubble layout.
+// IRC-style timeline rows: [time] [sender] | [content]. Every row starts at
+// the same edge, whoever sent it, and there are no bubbles, except for small
+// bubble-like cards around widgets made for a bubble. Message styles are
+// scoped under .module-message--irc so that the bubble styles in
+// _modules.scss still apply where messages keep bubbles (story replies, the
+// official Signal chat); the other selectors are for classes of this file.
 
 @use '../mixins';
 @use '../variables';
