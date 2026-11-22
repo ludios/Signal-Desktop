@@ -2357,6 +2357,21 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
+  // The member label starts the first message of a run, beside the name
+  #renderIrcLabel(): ReactNode {
+    const { contactLabel, contactNameColor, shouldCollapseAbove } = this.props;
+    if (!contactLabel || shouldCollapseAbove) {
+      return null;
+    }
+    return (
+      <IrcMemberLabel
+        contactLabel={contactLabel}
+        contactNameColor={contactNameColor}
+        onClick={this.#getIrcAuthorClickHandler()}
+      />
+    );
+  }
+
   // Edit history and the member label preview are static
   #getIrcAuthorClickHandler(): (() => void) | undefined {
     const { author, conversationId, interactivity, showContactModal } =
@@ -3098,12 +3113,7 @@ export class Message extends PureComponent<Props, State> {
   #renderContents(): ReactNode {
     const { deletedForEveryone, giftBadge, isTapToView } = this.props;
 
-    if (
-      this.#isIrcLayout() &&
-      !deletedForEveryone &&
-      !giftBadge &&
-      !isTapToView
-    ) {
+    if (this.#isIrcLayout()) {
       return this.#renderIrcContents();
     }
 
@@ -3150,7 +3160,37 @@ export class Message extends PureComponent<Props, State> {
   // Text comes first so that it starts on the line with the time and sender, and
   // the metadata (status, edited, timer) follows the text when there is some.
   #renderIrcContents(): ReactNode {
-    const { contactLabel, contactNameColor, shouldCollapseAbove } = this.props;
+    const { deletedForEveryone, giftBadge, isTapToView } = this.props;
+    const label = this.#renderIrcLabel();
+
+    // These three are as in the bubble layout
+    if (deletedForEveryone) {
+      return (
+        <>
+          {label}
+          {this.#renderText()}
+          {this.#renderMetadata()}
+        </>
+      );
+    }
+    if (giftBadge) {
+      return (
+        <>
+          {label}
+          {this.#renderGiftBadge()}
+        </>
+      );
+    }
+    if (isTapToView) {
+      return (
+        <>
+          {label}
+          {this.#renderTapToView()}
+          {this.#renderMetadata()}
+        </>
+      );
+    }
+
     const text = this.#renderText();
     // An empty body ('' rather than undefined) still renders an empty element
     const hasText = text != null && this.props.text !== '';
@@ -3158,12 +3198,7 @@ export class Message extends PureComponent<Props, State> {
       <>
         {this.#renderQuote()}
         {this.#renderStoryReplyContext()}
-        {contactLabel && !shouldCollapseAbove && (
-          <IrcMemberLabel
-            contactLabel={contactLabel}
-            contactNameColor={contactNameColor}
-          />
-        )}
+        {label}
         {text}
         {hasText && this.#renderMetadata()}
         {this.#renderAttachment()}

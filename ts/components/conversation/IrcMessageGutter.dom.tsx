@@ -112,18 +112,36 @@ export function IrcMessageGutter({
 export function IrcMemberLabel({
   contactLabel,
   contactNameColor,
+  onClick,
 }: Readonly<{
   contactLabel: MemberLabelType;
   contactNameColor?: ContactNameColorType;
+  /** Opens the sender's contact, like the name */
+  onClick: (() => void) | undefined;
 }>): JSX.Element {
+  const label = (
+    <GroupMemberLabel
+      contactLabel={contactLabel}
+      contactNameColor={contactNameColor}
+      context="bubble"
+    />
+  );
+  if (!onClick) {
+    return <span className="module-message__irc-label">{label}</span>;
+  }
   return (
-    <span className="module-message__irc-label">
-      <GroupMemberLabel
-        contactLabel={contactLabel}
-        contactNameColor={contactNameColor}
-        context="bubble"
-      />
-    </span>
+    <button
+      type="button"
+      className="module-message__irc-label"
+      onClick={event => {
+        // Not the message's own click, which opens an attachment
+        event.stopPropagation();
+        onClick();
+      }}
+      onKeyDown={stopActivationKeys}
+    >
+      {label}
+    </button>
   );
 }
 
