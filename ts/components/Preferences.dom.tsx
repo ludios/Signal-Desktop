@@ -115,6 +115,8 @@ import { AxoSelectItem } from '@signalapp/axo/AxoSelectItem';
 import { AxoClickableItem } from '@signalapp/axo/AxoClickableItem';
 import { AxoTextItem } from '@signalapp/axo/AxoTextItem';
 import { AxoPanel } from '@signalapp/axo/AxoPanel';
+import { AxoFieldList } from '@signalapp/axo/AxoFieldList';
+import { AxoTextField } from '@signalapp/axo/AxoTextField';
 import { PinLearnMoreLink } from './standaloneRegistration/util/StepComponents.dom.tsx';
 import { CallingDeviceSelectionItems } from './CallingDeviceSelectionItems.dom.tsx';
 import { PreferencesList } from './preferences/PreferencesList.dom.tsx';
@@ -189,6 +191,8 @@ export type PropsDataType = {
   notificationContent: NotificationSettingType;
   notifyWhileMuted: NotifyWhileMuted;
   osName: 'linux' | 'macos' | 'windows' | undefined;
+  pngquantPath: string;
+  pngquantScreenshots: boolean;
   sentMediaQualitySetting: SentMediaQualitySettingType;
   themeSetting: ThemeSettingType | undefined;
   universalExpireTimer: DurationInSeconds;
@@ -378,6 +382,8 @@ type PropsFunctionType = {
   onSelectedCameraChange: SelectChangeHandlerType<string>;
   onSelectedMicrophoneChange: SelectChangeHandlerType<AudioDevicePref>;
   onSelectedSpeakerChange: SelectChangeHandlerType<AudioDevicePref>;
+  onPngquantPathChange: (value: string) => unknown;
+  onPngquantScreenshotsChange: CheckboxChangeHandlerType;
   onSentMediaQualityChange: SelectChangeHandlerType<SentMediaQualityType>;
   onSpellCheckChange: CheckboxChangeHandlerType;
   onTextFormattingChange: CheckboxChangeHandlerType;
@@ -581,6 +587,8 @@ export function Preferences({
   onSelectedCameraChange,
   onSelectedMicrophoneChange,
   onSelectedSpeakerChange,
+  onPngquantPathChange,
+  onPngquantScreenshotsChange,
   onSentMediaQualityChange,
   onSpellCheckChange,
   onTextFormattingChange,
@@ -624,6 +632,8 @@ export function Preferences({
   selectedCamera,
   selectedMicrophone,
   selectedSpeaker,
+  pngquantPath,
+  pngquantScreenshots,
   sentMediaQualitySetting,
   setGlobalDefaultBubbleColor,
   setSettingsLocation,
@@ -2055,7 +2065,34 @@ export function Preferences({
               },
             ]}
           />
+          <AxoSwitchItem.Root
+            label={i18n('icu:Preferences__pngquant-screenshots')}
+            description={i18n(
+              'icu:Preferences__pngquant-screenshots__description'
+            )}
+            checked={pngquantScreenshots}
+            onCheckedChange={onPngquantScreenshotsChange}
+          />
         </PreferencesList>
+        {pngquantScreenshots && (
+          <AxoFieldList.Root
+            title={i18n('icu:Preferences__pngquant-path')}
+            footerDescription={i18n(
+              'icu:Preferences__pngquant-path__description'
+            )}
+          >
+            <AxoFieldList.Item>
+              <AxoTextField.Root
+                value={pngquantPath}
+                onValueChange={onPngquantPathChange}
+                maxGraphemes={1024}
+                maxBytes={4096}
+              >
+                <AxoTextField.Input placeholder="pngquant" />
+              </AxoTextField.Root>
+            </AxoFieldList.Item>
+          </AxoFieldList.Root>
+        )}
       </AxoList.Group>
     );
     content = (

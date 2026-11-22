@@ -922,6 +922,14 @@ export function SmartPreferences(): JSX.Element | null {
     'sent-media-quality',
     'standard'
   );
+  const [pngquantScreenshots, onPngquantScreenshotsChange] = createItemsAccess(
+    'pngquant-screenshots',
+    false
+  );
+  const [pngquantPath, onPngquantPathChange] = createItemsAccess(
+    'pngquant-path',
+    ''
+  );
 
   const [whoCanFindMe, onWhoCanFindMeChange] = createItemsAccess(
     'phoneNumberDiscoverability',
@@ -1184,6 +1192,8 @@ export function SmartPreferences(): JSX.Element | null {
         onSelectedCameraChange={onSelectedCameraChange}
         onSelectedMicrophoneChange={onSelectedMicrophoneChange}
         onSelectedSpeakerChange={onSelectedSpeakerChange}
+        onPngquantPathChange={onPngquantPathChange}
+        onPngquantScreenshotsChange={onPngquantScreenshotsChange}
         onSentMediaQualityChange={onSentMediaQualityChange}
         onSpellCheckChange={onSpellCheckChange}
         onTextFormattingChange={onTextFormattingChange}
@@ -1233,6 +1243,8 @@ export function SmartPreferences(): JSX.Element | null {
         selectedCamera={selectedCamera ?? null}
         selectedMicrophone={selectedMicrophone}
         selectedSpeaker={selectedSpeaker}
+        pngquantPath={pngquantPath}
+        pngquantScreenshots={pngquantScreenshots}
         sentMediaQualitySetting={sentMediaQualitySetting}
         setGlobalDefaultBubbleColor={setGlobalDefaultBubbleColor}
         setSettingsLocation={setSettingsLocation}

@@ -585,6 +585,8 @@ export default {
       // oxlint-disable-next-line typescript/no-non-null-assertion
       device: availableSpeakers.devices[1]!,
     },
+    pngquantPath: '',
+    pngquantScreenshots: false,
     sentMediaQualitySetting: 'standard',
     shouldShowUpdateDialog: false,
     themeSetting: 'system',
@@ -694,6 +696,8 @@ export default {
     onSelectedCameraChange: action('onSelectedCameraChange'),
     onSelectedMicrophoneChange: action('onSelectedMicrophoneChange'),
     onSelectedSpeakerChange: action('onSelectedSpeakerChange'),
+    onPngquantPathChange: action('onPngquantPathChange'),
+    onPngquantScreenshotsChange: action('onPngquantScreenshotsChange'),
     onSentMediaQualityChange: action('onSentMediaQualityChange'),
     onSpellCheckChange: action('onSpellCheckChange'),
     onStartUpdate: action('onStartUpdate'),
@@ -874,6 +878,12 @@ Privacy.args = {
 export const DataUsage = Template.bind({});
 DataUsage.args = {
   settingsLocation: { page: SettingsPage.DataUsage },
+};
+export const DataUsageWithPngquant = Template.bind({});
+DataUsageWithPngquant.args = {
+  settingsLocation: { page: SettingsPage.DataUsage },
+  pngquantScreenshots: true,
+  pngquantPath: 'C:\\Tools\\pngquant\\pngquant.exe',
 };
 export const Donations = Template.bind({});
 Donations.args = {

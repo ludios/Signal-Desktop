@@ -159,6 +159,22 @@
     "messageformat": "Sending high quality media will use more data.",
     "description": "Additional detail about the sent media quality setting"
   },
+  "icu:Preferences__pngquant-screenshots": {
+    "messageformat": "Detect screenshots and pngquant",
+    "description": "Title for the setting that runs screenshots through pngquant before sending"
+  },
+  "icu:Preferences__pngquant-screenshots__description": {
+    "messageformat": "Sends screenshots as 256-color PNGs made with pngquant, which must be installed separately.",
+    "description": "Additional detail about the pngquant screenshots setting"
+  },
+  "icu:Preferences__pngquant-path": {
+    "messageformat": "pngquant location",
+    "description": "Title for the text field with the path to the pngquant executable"
+  },
+  "icu:Preferences__pngquant-path__description": {
+    "messageformat": "The full path to pngquant, such as C:\\Tools\\pngquant.exe. If empty, pngquant is looked up on PATH.",
+    "description": "Explains the text field with the path to the pngquant executable"
+  },
   "icu:Preferences__DonateTitle": {
     "messageformat": "Donate to Signal",
     "description": "The title of the preferences pane for donating to signal"
