@@ -29,16 +29,21 @@ const FULL_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 /** The time column at the start of IRC-style timeline rows */
 export function IrcTime({
   timestamp,
-}: Readonly<{ timestamp: number }>): JSX.Element {
+}: Readonly<{ timestamp: number | undefined }>): JSX.Element {
   const { hourCycle } = getDateTimeFormatter(TIME_OPTIONS).resolvedOptions();
   const is12Hour = hourCycle === 'h11' || hourCycle === 'h12';
+  const className = classNames(
+    'module-message__irc-time',
+    is12Hour && 'module-message__irc-time--12-hour'
+  );
+
+  if (timestamp == null) {
+    return <span className={className} />;
+  }
 
   return (
     <time
-      className={classNames(
-        'module-message__irc-time',
-        is12Hour && 'module-message__irc-time--12-hour'
-      )}
+      className={className}
       dateTime={new Date(timestamp).toISOString()}
       title={formatTimestamp(timestamp, FULL_DATE_OPTIONS)}
     >
@@ -110,11 +115,17 @@ export function IrcMemberLabel({
   );
 }
 
-/** An IRC-style row for a notification (group change, timer change, ...) */
+/**
+ * An IRC-style row for a notification (group change, timer change, ...) or
+ * for something else in the content column, with no time
+ */
 export function IrcNotificationRow({
   children,
   timestamp,
-}: Readonly<{ children: ReactNode; timestamp: number }>): JSX.Element {
+}: Readonly<{
+  children: ReactNode;
+  timestamp: number | undefined;
+}>): JSX.Element {
   return (
     <div className="module-irc-notification">
       <IrcTime timestamp={timestamp} />

@@ -11,7 +11,7 @@ import { format } from '../../util/expirationTimer.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import { missingCaseError } from '../../util/missingCaseError.std.ts';
 import type { AxoSymbol } from '@signalapp/axo/AxoSymbol';
-import { tw } from '@signalapp/axo/tw';
+import { IrcNotificationRow } from './IrcMessageGutter.dom.tsx';
 import { AxoButton } from '@signalapp/axo/AxoButton';
 import { MessageContextMenu } from './MessageContextMenu.dom.tsx';
 
@@ -159,7 +159,7 @@ export function CollapseSetViewer(props: Props): JSX.Element {
   return (
     <div>
       {shouldShowButton ? (
-        <div className={tw('my-2.5 text-center')}>
+        <IrcNotificationRow timestamp={undefined}>
           <CollapseSetButton
             {...props}
             count={collapsedCount}
@@ -186,7 +186,7 @@ export function CollapseSetViewer(props: Props): JSX.Element {
               });
             }}
           />
-        </div>
+        </IrcNotificationRow>
       ) : undefined}
       <div role="list" id={disclosureContentId}>
         <div
