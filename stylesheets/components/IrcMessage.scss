@@ -491,6 +491,8 @@ $irc-gap: 10px;
 // In select mode every row makes room for the checkbox; the bubble layout
 // only moved incoming bubbles, as the others were on the far side.
 .module-message__wrapper--select-mode .module-message.module-message--irc {
+  // Undo the bubble layout's shift of incoming rows
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list */
   translate: none;
   padding-inline-start: 46px;
 }
