@@ -378,6 +378,12 @@ $irc-row-gap: 1px;
   min-width: 0;
 }
 
+// Some notifications render nothing (a call with no call history, a disabled
+// universal timer), which must not leave a bare time
+.module-irc-notification:has(> .module-irc-notification__contents:empty) {
+  display: none;
+}
+
 // A thin rule separates the sender column from the content, unbroken from
 // row to row like in TheLounge: rows have no margins, and the spacing
 // between them is in their columns, which stretch to the row's height.
