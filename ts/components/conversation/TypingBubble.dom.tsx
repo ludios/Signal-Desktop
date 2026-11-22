@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import { animated, useSpring } from '@react-spring/web';
 
 import { TypingAnimation } from './TypingAnimation.dom.tsx';
+import { IrcTime } from './IrcMessageGutter.dom.tsx';
 import { Avatar } from '../Avatar.dom.tsx';
 
 import type { LocalizerType, ThemeType } from '../../types/Util.std.ts';
@@ -392,21 +393,28 @@ export function TypingBubble({
   return (
     <animated.div style={outerDivStyle}>
       <animated.div
-        className={classNames('module-message', 'module-message--incoming')}
+        className={classNames(
+          'module-message',
+          'module-message--incoming',
+          'module-message--irc-typing'
+        )}
         style={outerDivStyle}
       >
-        {isGroup && (
-          <TypingBubbleGroupAvatars
-            conversationId={conversationId}
-            typingContactIds={typingContactIds}
-            shouldAnimate={shouldAnimate}
-            getConversation={getConversation}
-            getPreferredBadge={getPreferredBadge}
-            showContactModal={showContactModal}
-            i18n={i18n}
-            theme={theme}
-          />
-        )}
+        <IrcTime timestamp={undefined} />
+        <div className="module-message__irc-author">
+          {isGroup && (
+            <TypingBubbleGroupAvatars
+              conversationId={conversationId}
+              typingContactIds={typingContactIds}
+              shouldAnimate={shouldAnimate}
+              getConversation={getConversation}
+              getPreferredBadge={getPreferredBadge}
+              showContactModal={showContactModal}
+              i18n={i18n}
+              theme={theme}
+            />
+          )}
+        </div>
         <div className="module-message__container-outer module-message__container-outer--typing-bubble">
           <animated.div
             className={classNames(

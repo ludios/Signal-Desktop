@@ -445,3 +445,20 @@ $irc-gap: 10px;
   margin-inline-end: 6px;
   vertical-align: 1px;
 }
+
+// The typing indicator lines up too: avatars in the sender column, the dots
+// where the content starts
+.module-message--irc-typing {
+  align-items: center;
+  padding-inline: 8px 16px;
+
+  .module-message__irc-author {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .module-message__author-avatar-container {
+    margin-inline-end: 0;
+    padding-bottom: 0;
+  }
+}
