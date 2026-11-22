@@ -213,6 +213,7 @@ export const SmartTimeline = memo(function SmartTimeline({
           ? ('incoming' as const)
           : ('outgoing' as const),
         status: getMessagePropStatus(message, ourConversationId),
+        timestamp: message.sent_at,
       };
     };
     return {

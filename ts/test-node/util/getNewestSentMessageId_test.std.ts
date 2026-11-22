@@ -9,10 +9,16 @@ type Message = {
   deletedForEveryone?: boolean;
   direction?: 'incoming' | 'outgoing';
   status?: LastMessageStatus;
+  timestamp?: number;
 };
 
+// Unless given, a message was sent in the order it arrived
 function newest(messages: Record<string, Message>): string | undefined {
-  return getNewestSentMessageId(Object.keys(messages), id => messages[id]);
+  const ids = Object.keys(messages);
+  return getNewestSentMessageId(ids, id => {
+    const message = messages[id];
+    return message && { timestamp: ids.indexOf(id), ...message };
+  });
 }
 
 describe('getNewestSentMessageId', () => {
@@ -33,7 +39,7 @@ describe('getNewestSentMessageId', () => {
 
   it('stops at a newer message with a receipt', () => {
     assert.isUndefined(
-      newest({ a: { status: 'sent' }, b: { status: 'read' } })
+      newest({ a: { status: 'sent' }, b: { status: 'viewed' } })
     );
     assert.isUndefined(
       newest({
@@ -42,12 +48,12 @@ describe('getNewestSentMessageId', () => {
       })
     );
     assert.strictEqual(
-      newest({ a: { status: 'viewed' }, b: { status: 'sent' } }),
+      newest({ a: { status: 'read' }, b: { status: 'sent' } }),
       'b'
     );
   });
 
-  it('stops at a newer message from someone else', () => {
+  it('stops at a message that someone else sent after it', () => {
     assert.isUndefined(
       newest({ a: { status: 'sent' }, b: { direction: 'incoming' } })
     );
@@ -66,10 +72,27 @@ describe('getNewestSentMessageId', () => {
     );
   });
 
+  it("doesn't stop at a message from someone else sent before it", () => {
+    assert.strictEqual(
+      newest({
+        a: { status: 'sent', timestamp: 2 },
+        b: { direction: 'incoming', timestamp: 1 },
+      }),
+      'a'
+    );
+    assert.isUndefined(
+      newest({
+        a: { status: 'sent', timestamp: 2 },
+        b: { direction: 'incoming', timestamp: 3 },
+        c: { direction: 'incoming', timestamp: 1 },
+      })
+    );
+  });
+
   it('skips ids it has no message for', () => {
     assert.strictEqual(
       getNewestSentMessageId(['a', 'b'], id =>
-        id === 'a' ? { status: 'sent' } : undefined
+        id === 'a' ? { status: 'sent', timestamp: 1 } : undefined
       ),
       'a'
     );

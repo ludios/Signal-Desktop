@@ -168,7 +168,7 @@ const groupItems: Array<TimelineItemType> = [
     author: me,
     timestamp: at(-DAY + 40 * SECOND),
     text: 'Yes, after work',
-    // Hidden at rest: Alice's reply shows that it got through
+    // Hidden at rest: Alice wrote after it, and later messages have receipts
     status: 'sent',
   }),
   message({
