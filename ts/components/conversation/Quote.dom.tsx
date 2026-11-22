@@ -464,11 +464,8 @@ export function Quote(props: Props): JSX.Element | null {
   }
 
   function renderAuthor() {
-    const title = isFromMe ? (
-      i18n('icu:you')
-    ) : (
-      <ContactName title={authorTitle} />
-    );
+    // The IRC layout names you on your own messages, so name you here too
+    const title = <ContactName title={authorTitle} />;
     const groupTitle = isQuotedGroupMissing
       ? i18n('icu:Quote__unknown-group')
       : quotedGroupTitle;
