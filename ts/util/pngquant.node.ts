@@ -12,7 +12,7 @@ const PNG_SIGNATURE = Buffer.from([
 
 // Attaching or sending a batch of screenshots quantizes them all at once,
 // and pngquant 3 peaks at about 230 MB for a 4K screenshot
-const queue = new PQueue({ concurrency: 2 });
+const queue = new PQueue({ concurrency: 4 });
 
 /**
  * Quantizes a PNG to at most 256 colors with an external pngquant
