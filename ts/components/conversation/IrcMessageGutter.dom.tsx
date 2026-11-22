@@ -64,6 +64,8 @@ export type PropsType = Readonly<{
   authorTitle: string;
   contactNameColor?: ContactNameColorType;
   isSelectMode: boolean;
+  /** Whether this is the first message of a run from its sender */
+  isRunStart: boolean;
   /** Only in interactive contexts; elsewhere the name is plain text */
   onAuthorClick: (() => void) | undefined;
   timestamp: number;
@@ -71,15 +73,19 @@ export type PropsType = Readonly<{
 
 /**
  * The time and sender columns at the start of an IRC-style message row. Like
- * in Discord and TheLounge, every message names its sender.
+ * in Discord's compact mode and The Lounge, every message names its sender.
  */
 export function IrcMessageGutter({
   authorTitle,
   contactNameColor,
+  isRunStart,
   isSelectMode,
   onAuthorClick,
   timestamp,
 }: PropsType): JSX.Element {
+  const name = (
+    <ContactName contactNameColor={contactNameColor} title={authorTitle} />
+  );
   return (
     <>
       <IrcTime timestamp={timestamp} />
@@ -91,11 +97,23 @@ export function IrcMessageGutter({
         onKeyDown={stopActivationKeys}
         role="presentation"
       >
-        <ContactName
-          contactNameColor={contactNameColor}
-          onClick={onAuthorClick}
-          title={authorTitle}
-        />
+        {onAuthorClick ? (
+          <button
+            type="button"
+            className="module-message__irc-author-button"
+            onClick={event => {
+              event.stopPropagation();
+              onAuthorClick();
+            }}
+            // One stop per run for the keyboard, like the bubble layout's
+            // avatars, but any of the names opens the contact on a click
+            tabIndex={isRunStart ? undefined : -1}
+          >
+            {name}
+          </button>
+        ) : (
+          name
+        )}
       </div>
     </>
   );

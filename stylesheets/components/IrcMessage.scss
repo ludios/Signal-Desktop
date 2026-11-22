@@ -77,16 +77,22 @@ $irc-row-gap: 1px;
     display: inline-flex;
     max-width: 100%;
     vertical-align: top;
-    border: none;
-    padding: 0;
-    background: none;
-    font: inherit;
-    cursor: pointer;
 
     > span[dir] {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+  }
+}
+
+.module-message__irc-author-button {
+  @include mixins.button-reset;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: top;
+
+  &:focus-visible {
+    @include mixins.axo-focus-ring;
   }
 }
 
