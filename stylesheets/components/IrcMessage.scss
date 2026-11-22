@@ -402,3 +402,35 @@ $irc-gap: 10px;
     max-width: 300px;
   }
 }
+
+// A message we jump to flashes its whole row. The container's own animation
+// only times the flash: Message ends it on the container's animationend.
+@keyframes module-message__irc-highlight {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  33%,
+  66% {
+    background-color: color-mix(
+      in srgb,
+      var(--axo-color-label-accent) 22%,
+      transparent
+    );
+  }
+}
+
+@keyframes module-message__irc-flash-timer {
+  to {
+    opacity: 1;
+  }
+}
+
+.module-message--irc.module-message--flashing {
+  animation: module-message__irc-highlight 1.2s cubic-bezier(0.17, 0.17, 0, 1);
+
+  .module-message__container--targeted,
+  .module-message__container--targeted-lighter {
+    animation-name: module-message__irc-flash-timer;
+  }
+}

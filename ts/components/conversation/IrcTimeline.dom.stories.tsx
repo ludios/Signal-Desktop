@@ -30,6 +30,7 @@ import {
 } from '../../util/timelineUtil.std.ts';
 import { isSameDay } from '../../util/timestamp.std.ts';
 import { WidthBreakpoint } from '../_util.std.ts';
+import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
 import { Emoji } from '@signalapp/emoji';
 import { FakeEmoji } from '../../test-helpers/fakeEmoji.std.ts';
 import type { ConversationType } from '../../state/ducks/conversations.preload.ts';
@@ -431,9 +432,11 @@ const actions = {
 function IrcTimeline({
   items,
   isGroup,
+  targetedIndex,
 }: {
   items: ReadonlyArray<TimelineItemType>;
   isGroup: boolean;
+  targetedIndex?: number;
 }): JSX.Element {
   const theme = useContext(StorybookThemeContext);
   return (
@@ -450,6 +453,18 @@ function IrcTimeline({
             const previous = items[index - 1];
             const next = items[index + 1];
             const isMessage = item.type === 'message';
+            const isTargeted = index === targetedIndex;
+            const renderedItem =
+              isTargeted && item.type === 'message'
+                ? {
+                    ...item,
+                    data: {
+                      ...item.data,
+                      isTargetedCounter: 1,
+                      isTargetedSource: TargetedMessageSource.NavigateToMessage,
+                    },
+                  }
+                : item;
             const shouldCollapseAbove =
               isMessage && areMessagesInSameGroup(previous, false, item);
             const shouldCollapseBelow =
@@ -475,8 +490,8 @@ function IrcTimeline({
                   isSelected={false}
                   isSelectMode={false}
                   isSignalConversation={false}
-                  isTargeted={false}
-                  item={item}
+                  isTargeted={isTargeted}
+                  item={renderedItem}
                   platform="linux"
                   renderAudioAttachment={() => <div>*AudioAttachment*</div>}
                   renderContact={() => <div>*ContactName*</div>}
@@ -517,6 +532,11 @@ function IrcTimeline({
 
 export function Group(): JSX.Element {
   return <IrcTimeline items={groupItems} isGroup />;
+}
+
+/** The message flashes like after clicking a quote of it */
+export function JumpedToMessage(): JSX.Element {
+  return <IrcTimeline items={groupItems} isGroup targetedIndex={2} />;
 }
 
 const directItems = groupItems
