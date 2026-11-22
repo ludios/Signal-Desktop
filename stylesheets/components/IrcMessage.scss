@@ -367,6 +367,7 @@ $irc-gap: 8px;
 
   .module-quote__primary__text,
   .module-quote__primary__type-label,
+  .module-quote__generic-file__text,
   .module-quote__reference-warning__text {
     display: block;
     font-size: $irc-font-size;
@@ -399,6 +400,27 @@ $irc-gap: 8px;
     height: 12px;
   }
 
+  // A quoted file is its name after a small icon
+  .module-quote__generic-file {
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .module-quote__generic-file__icon {
+    flex: none;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 2px;
+    color: var(--axo-color-label-secondary);
+    background-image: none;
+    @include mixins.color-svg('../images/file.svg', currentColor);
+  }
+
+  .module-quote__generic-file__text {
+    max-width: none;
+  }
+
   .module-quote__reference-warning {
     height: auto;
   }
@@ -428,6 +450,8 @@ $irc-gap: 8px;
 
   .module-quote__primary__text,
   .module-quote__primary__type-label,
+  .module-quote__generic-file__icon,
+  .module-quote__generic-file__text,
   .module-quote__reference-warning__icon,
   .module-quote__reference-warning__text {
     color: var(--axo-color-label-secondary-oncolor);
