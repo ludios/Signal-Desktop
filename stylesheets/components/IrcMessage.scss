@@ -515,11 +515,10 @@ $irc-row-gap: 1px;
 
 // A message we jump to flashes its whole row. The container's own animation
 // only times the flash: Message ends it on the container's animationend.
+// Like that one, the row's runs only while the container is targeted, so
+// that a flash cut short by a change of target can play again later. With no
+// 0% and 100%, it starts from and returns to the row's own (hover) background.
 @keyframes module-message__irc-highlight {
-  0%,
-  100% {
-    background-color: transparent;
-  }
   33%,
   66% {
     background-color: color-mix(
@@ -537,7 +536,12 @@ $irc-row-gap: 1px;
 }
 
 .module-message--irc.module-message--flashing {
-  animation: module-message__irc-highlight 1.2s cubic-bezier(0.17, 0.17, 0, 1);
+  &:has(
+    .module-message__container--targeted,
+    .module-message__container--targeted-lighter
+  ) {
+    animation: module-message__irc-highlight 1.2s cubic-bezier(0.17, 0.17, 0, 1);
+  }
 
   .module-message__container--targeted,
   .module-message__container--targeted-lighter {
