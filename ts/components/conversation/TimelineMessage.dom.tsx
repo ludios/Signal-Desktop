@@ -9,13 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type {
-  ReactNode,
-  ComponentProps,
-  JSX,
-  MouseEvent,
-  RefObject,
-} from 'react';
+import type { ReactNode, ComponentProps, JSX, RefObject } from 'react';
 import { Popover } from 'radix-ui';
 import { tinykeys } from 'tinykeys';
 import { isDownloaded } from '../../util/Attachment.std.ts';
@@ -193,48 +187,40 @@ export function TimelineMessage(props: Props): JSX.Element {
     },
   });
 
-  const openGenericAttachment = useCallback(
-    (event?: MouseEvent): void => {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+  const openGenericAttachment = useCallback((): void => {
+    if (!attachments || attachments.length === 0) {
+      return;
+    }
 
-      if (!attachments || attachments.length === 0) {
-        return;
-      }
+    let attachmentsInProgress = 0;
+    // check if any attachment needs to be downloaded from servers
+    for (const attachment of attachments) {
+      if (!isDownloaded(attachment)) {
+        kickOffAttachmentDownload({ messageId: id });
 
-      let attachmentsInProgress = 0;
-      // check if any attachment needs to be downloaded from servers
-      for (const attachment of attachments) {
-        if (!isDownloaded(attachment)) {
-          kickOffAttachmentDownload({ messageId: id });
-
-          attachmentsInProgress += 1;
-        }
+        attachmentsInProgress += 1;
       }
+    }
 
-      if (attachmentsInProgress !== 0) {
-        showAttachmentDownloadStillInProgressToast(attachmentsInProgress);
-      }
+    if (attachmentsInProgress !== 0) {
+      showAttachmentDownloadStillInProgressToast(attachmentsInProgress);
+    }
 
-      if (attachments.length !== 1) {
-        saveAttachments(attachments, timestamp);
-      } else {
-        // oxlint-disable-next-line typescript/no-non-null-assertion
-        saveAttachment(attachments[0]!, timestamp);
-      }
-    },
-    [
-      kickOffAttachmentDownload,
-      saveAttachments,
-      saveAttachment,
-      showAttachmentDownloadStillInProgressToast,
-      attachments,
-      id,
-      timestamp,
-    ]
-  );
+    if (attachments.length !== 1) {
+      saveAttachments(attachments, timestamp);
+    } else {
+      // oxlint-disable-next-line typescript/no-non-null-assertion
+      saveAttachment(attachments[0]!, timestamp);
+    }
+  }, [
+    kickOffAttachmentDownload,
+    saveAttachments,
+    saveAttachment,
+    showAttachmentDownloadStillInProgressToast,
+    attachments,
+    id,
+    timestamp,
+  ]);
 
   const canSelect = interactivity === MessageInteractivity.Normal;
 
