@@ -450,7 +450,7 @@ export const ConversationHeader = memo(function ConversationHeader({
                 />
               </AxoDropdownMenu.Root>
             </div>
-            <div className={tw(`ms-auto flex pe-4`)}>
+            <div className={tw(`ms-auto flex empty:hidden`)}>
               {!isSmsOnlyOrUnregistered &&
                 !isReservedConversation &&
                 !isTerminated && (
