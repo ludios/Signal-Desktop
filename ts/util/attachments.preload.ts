@@ -74,6 +74,7 @@ export const downscaleOutgoingAttachment = async (
       xcodedAttachment = {
         ...attachment,
         contentType,
+        plaintextHash,
         size: xcodedData.byteLength,
         ...existing,
       };
