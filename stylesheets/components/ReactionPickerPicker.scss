@@ -130,22 +130,18 @@
     z-index: variables.$z-index-above-base;
 
     #{$root-selector}__button {
-      // Like a cell in the full emoji picker (FunItem__Button)
-      &--emoji:not(#{$root-selector}__button--selected) {
+      // The fill that a cell of the full emoji picker (FunItem__Button) gets
+      // on hover
+      &--emoji {
         &:hover,
         &:focus-visible {
           background: var(--axo-color-fill-primary);
         }
       }
 
+      // A ring rather than a fill, which would hide the hover fill
       &--selected {
-        @include mixins.light-theme {
-          background: variables.$color-black-alpha-20;
-        }
-
-        @include mixins.dark-theme {
-          background: variables.$color-white-alpha-20;
-        }
+        border: 2px solid var(--axo-color-border-selected);
       }
     }
   }
