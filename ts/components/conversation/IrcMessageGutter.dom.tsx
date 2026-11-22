@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { ContactName } from './ContactName.dom.tsx';
@@ -88,5 +88,19 @@ export function IrcMessageGutter({
         )}
       </div>
     </>
+  );
+}
+
+/** An IRC-style row for a notification (group change, timer change, ...) */
+export function IrcNotificationRow({
+  children,
+  timestamp,
+}: Readonly<{ children: ReactNode; timestamp: number }>): JSX.Element {
+  return (
+    <div className="module-irc-notification">
+      <IrcTime timestamp={timestamp} />
+      <div className="module-message__irc-author" />
+      <div className="module-irc-notification__contents">{children}</div>
+    </div>
   );
 }

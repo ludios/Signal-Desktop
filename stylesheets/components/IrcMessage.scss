@@ -318,6 +318,41 @@ $irc-gap: 10px;
   font-style: italic;
 }
 
+// Notifications get the time column too
+.module-irc-notification {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  padding-block: 1px;
+  padding-inline: 8px 16px;
+  margin-top: 4px;
+  line-height: $irc-line-height;
+
+  &:hover {
+    background: var(--axo-color-fill-secondary);
+  }
+
+  .SystemMessage {
+    align-items: flex-start;
+    padding: 0;
+    line-height: $irc-line-height;
+  }
+
+  .SystemMessage__contents {
+    max-width: none;
+    text-align: start;
+  }
+
+  .SystemMessage__button-container {
+    margin-top: 2px;
+  }
+}
+
+.module-irc-notification__contents {
+  flex: 1;
+  min-width: 0;
+}
+
 // The hover buttons float over the top end of the row, like Discord's
 // toolbar, instead of taking space from the text.
 .module-message--irc .module-message__buttons {

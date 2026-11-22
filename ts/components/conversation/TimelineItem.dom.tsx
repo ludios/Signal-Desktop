@@ -8,6 +8,7 @@ import type { LocalizerType, ThemeType } from '../../types/Util.std.ts';
 import type { GetSharedGroupNamesType } from '../../util/sharedGroupNames.dom.ts';
 
 import { TimelineDateHeader } from './TimelineDateHeader.dom.tsx';
+import { IrcNotificationRow } from './IrcMessageGutter.dom.tsx';
 import type {
   Props as AllMessageProps,
   PropsData as TimelineMessageProps,
@@ -547,7 +548,9 @@ export const TimelineItem = memo(function TimelineItem({
         targetMessage={targetMessage}
         toggleSelectMessage={toggleSelectMessage}
       >
-        {notification}
+        <IrcNotificationRow timestamp={item.timestamp}>
+          {notification}
+        </IrcNotificationRow>
       </InlineNotificationWrapper>
     );
   }
