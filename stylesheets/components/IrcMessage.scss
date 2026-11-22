@@ -199,6 +199,24 @@ $irc-gap: 8px;
   }
 }
 
+// Once a receipt is in, checkmarks would be noise on every row: only our
+// newest message shows them, and others do while hovered or with their menu
+// open. They keep their space, so that nothing moves. Sending and sent
+// (no receipt yet) still show everywhere.
+.module-timeline__messages
+  > :not(
+    .module-timeline__messages--have-newest
+      > :nth-last-child(1 of :has(.module-message--outgoing))
+  )
+  .module-message--irc:not(:hover, :focus-visible, .module-message--popup-open)
+  :is(
+    .module-message__metadata__status-icon--delivered,
+    .module-message__metadata__status-icon--read,
+    .module-message__metadata__status-icon--viewed
+  ) {
+  visibility: hidden;
+}
+
 // Attachments, link previews and the like are blocks in the content column
 // instead of bleeding to the edges of a bubble.
 .module-message--irc {
