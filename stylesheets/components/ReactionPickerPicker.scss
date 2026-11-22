@@ -130,15 +130,11 @@
     z-index: variables.$z-index-above-base;
 
     #{$root-selector}__button {
-      &--emoji {
+      // Like a cell in the full emoji picker (FunItem__Button)
+      &--emoji:not(#{$root-selector}__button--selected) {
         &:hover,
         &:focus-visible {
-          .FunStaticEmoji {
-            transform: scale(
-                math.div($big-emoji-size, $emoji-size-from-component)
-              )
-              translateY(-16px);
-          }
+          background: var(--axo-color-fill-primary);
         }
       }
 
