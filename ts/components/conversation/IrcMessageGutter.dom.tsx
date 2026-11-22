@@ -66,20 +66,18 @@ export type PropsType = Readonly<{
   isSelectMode: boolean;
   /** Only in interactive contexts; elsewhere the name is plain text */
   onAuthorClick: (() => void) | undefined;
-  showAuthor: boolean;
   timestamp: number;
 }>;
 
 /**
- * The time and sender columns at the start of an IRC-style message row. The
- * sender is shown only on the first message of a run of messages from them.
+ * The time and sender columns at the start of an IRC-style message row. Like
+ * in Discord and TheLounge, every message names its sender.
  */
 export function IrcMessageGutter({
   authorTitle,
   contactNameColor,
   isSelectMode,
   onAuthorClick,
-  showAuthor,
   timestamp,
 }: PropsType): JSX.Element {
   return (
@@ -87,19 +85,17 @@ export function IrcMessageGutter({
       <IrcTime timestamp={timestamp} />
       <div
         className="module-message__irc-author"
-        title={showAuthor ? authorTitle : undefined}
+        title={authorTitle}
         inert={isSelectMode ? true : undefined}
         // Enter and Space on the name must not also open the message
         onKeyDown={stopActivationKeys}
         role="presentation"
       >
-        {showAuthor && (
-          <ContactName
-            contactNameColor={contactNameColor}
-            onClick={onAuthorClick}
-            title={authorTitle}
-          />
-        )}
+        <ContactName
+          contactNameColor={contactNameColor}
+          onClick={onAuthorClick}
+          title={authorTitle}
+        />
       </div>
     </>
   );

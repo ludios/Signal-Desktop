@@ -2359,7 +2359,8 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
-  // The member label starts the first message of a run, beside the name
+  // The member label starts the first message of a run (only, as it would push
+  // every line's text over), beside the name
   #renderIrcLabel(): ReactNode {
     const { contactLabel, contactNameColor, shouldCollapseAbove } = this.props;
     if (!contactLabel || shouldCollapseAbove) {
@@ -2387,13 +2388,7 @@ export class Message extends PureComponent<Props, State> {
   }
 
   #renderIrcGutter(): ReactNode {
-    const {
-      author,
-      contactNameColor,
-      isSelectMode,
-      shouldCollapseAbove,
-      timestamp,
-    } = this.props;
+    const { author, contactNameColor, isSelectMode, timestamp } = this.props;
 
     return (
       <IrcMessageGutter
@@ -2402,7 +2397,6 @@ export class Message extends PureComponent<Props, State> {
         contactNameColor={author.isMe ? undefined : contactNameColor}
         isSelectMode={isSelectMode}
         onAuthorClick={this.#getIrcAuthorClickHandler()}
-        showAuthor={!shouldCollapseAbove}
         timestamp={timestamp}
       />
     );
