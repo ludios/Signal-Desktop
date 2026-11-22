@@ -4,6 +4,7 @@
 import { isTestOrMockEnvironment } from '../environment.std.ts';
 import { createLogger } from '../logging/log.std.ts';
 import { drop } from './drop.std.ts';
+import { SECOND } from './durations/index.std.ts';
 import { missingCaseError } from './missingCaseError.std.ts';
 
 const log = createLogger('Sound');
@@ -31,8 +32,9 @@ export class Sound {
   private static context: AudioContext | undefined;
 
   // A running context wakes the CPU hundreds of times a second even while it
-  // plays nothing, so it's suspended whenever this is empty
+  // plays nothing, so it's suspended soon after this becomes empty
   private static readonly playing = new Set<AudioBufferSourceNode>();
+  private static suspendTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly #loop: boolean;
   #node?: AudioBufferSourceNode;
@@ -96,11 +98,19 @@ export class Sound {
 
   private static release(node: AudioBufferSourceNode): void {
     Sound.playing.delete(node);
-    if (Sound.playing.size === 0) {
-      // A play() that resumes the context after this still plays, as a
-      // context handles suspend() and resume() in the order they're called
-      drop(Sound.context?.suspend());
+    if (Sound.playing.size > 0) {
+      return;
     }
+    // Not right away: 'ended' comes before the output device has played the
+    // last of the sound, and sounds often come a few at a time
+    clearTimeout(Sound.suspendTimer);
+    Sound.suspendTimer = setTimeout(() => {
+      if (Sound.playing.size === 0) {
+        // A play() that resumes the context after this still plays, as a
+        // context handles suspend() and resume() in the order they're called
+        drop(Sound.context?.suspend());
+      }
+    }, SECOND);
   }
 
   get #context(): AudioContext {

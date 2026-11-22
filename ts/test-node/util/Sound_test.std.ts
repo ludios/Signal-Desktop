@@ -21,6 +21,7 @@ class FakeSource extends EventTarget {
 
 describe('Sound', () => {
   const sandbox = sinon.createSandbox();
+  let clock: sinon.SinonFakeTimers;
   let sources: Array<FakeSource>;
   let context: {
     createBufferSource: sinon.SinonStub;
@@ -40,6 +41,7 @@ describe('Sound', () => {
 
   beforeEach(() => {
     resetSharedState();
+    clock = sandbox.useFakeTimers();
     sources = [];
     context = {
       createBufferSource: sandbox.stub().callsFake(() => {
@@ -81,11 +83,14 @@ describe('Sound', () => {
     return result;
   }
 
-  it('suspends the context while nothing plays', async () => {
+  it('suspends the context a second after the last sound ends', async () => {
     await makeSound().play();
     sinon.assert.callOrder(context.suspend, context.resume, getSource(0).start);
 
     getSource(0).end();
+    clock.tick(999);
+    sinon.assert.calledOnce(context.suspend);
+    clock.tick(1);
     sinon.assert.calledTwice(context.suspend);
   });
 
@@ -94,8 +99,23 @@ describe('Sound', () => {
     await makeSound().play();
 
     getSource(0).end();
+    clock.tick(1000);
     sinon.assert.calledOnce(context.suspend);
     getSource(1).end();
+    clock.tick(1000);
+    sinon.assert.calledTwice(context.suspend);
+  });
+
+  it('waits a second again after a sound that plays during the wait', async () => {
+    await makeSound().play();
+    getSource(0).end();
+    clock.tick(500);
+    await makeSound().play();
+    getSource(1).end();
+
+    clock.tick(999);
+    sinon.assert.calledOnce(context.suspend);
+    clock.tick(1);
     sinon.assert.calledTwice(context.suspend);
   });
 
