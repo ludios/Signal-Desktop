@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type {
+  ComponentProps,
   DetailedHTMLProps,
   HTMLAttributes,
   ReactNode,
@@ -643,6 +644,17 @@ const MessageReactions = forwardRef<HTMLDivElement, MessageReactionsProps>(
     );
   }
 );
+
+// A message's row, which wrapWithContextMenu can make open the context menu
+function MessageRow({
+  wrapWithContextMenu,
+  ...props
+}: ComponentProps<'div'> & {
+  wrapWithContextMenu?: (row: ReactNode) => ReactNode;
+}): ReactNode {
+  const row = <div {...props} />;
+  return wrapWithContextMenu ? wrapWithContextMenu(row) : row;
+}
 
 // oxlint-disable-next-line react/prefer-function-component
 export class Message extends PureComponent<Props, State> {
@@ -3435,7 +3447,6 @@ export class Message extends PureComponent<Props, State> {
       isTapToView,
       quote,
       contentRef,
-      renderMessageContextMenu,
       text,
       textDirection,
     } = this.props;
@@ -3507,12 +3518,9 @@ export class Message extends PureComponent<Props, State> {
       });
     }
 
-    function maybeWrapWithContextMenu(children: ReactNode): ReactNode {
-      if (renderMessageContextMenu && !isSelectMode) {
-        return renderMessageContextMenu('AxoContextMenu', children);
-      }
-      return children;
-    }
+    // In the IRC layout, the whole row opens the context menu (see render)
+    const maybeWrapWithContextMenu = (children: ReactNode): ReactNode =>
+      isIrcLayout ? children : this.#maybeWrapWithContextMenu(children);
 
     return (
       <div className="module-message__container-outer">
@@ -3544,6 +3552,14 @@ export class Message extends PureComponent<Props, State> {
       </div>
     );
   }
+
+  readonly #maybeWrapWithContextMenu = (children: ReactNode): ReactNode => {
+    const { isSelectMode, renderMessageContextMenu } = this.props;
+    if (renderMessageContextMenu && !isSelectMode) {
+      return renderMessageContextMenu('AxoContextMenu', children);
+    }
+    return children;
+  };
 
   #renderAltAccessibilityTree(): ReactNode {
     const { id, i18n, author } = this.props;
@@ -3697,7 +3713,12 @@ export class Message extends PureComponent<Props, State> {
             {this.#renderAltAccessibilityTree()}
           </>
         )}
-        <div
+        <MessageRow
+          // The time, the sender and the space around content that's short
+          // or all link open the message's context menu too
+          wrapWithContextMenu={
+            this.#isIrcLayout() ? this.#maybeWrapWithContextMenu : undefined
+          }
           className={classNames(
             'module-message',
             direction === 'incoming' && 'module-message--incoming',
@@ -3722,7 +3743,7 @@ export class Message extends PureComponent<Props, State> {
           {this.#isIrcLayout() ? this.#renderIrcGutter() : this.#renderAvatar()}
           {this.#renderContainer()}
           {renderMenu?.()}
-        </div>
+        </MessageRow>
       </div>
     );
   }
