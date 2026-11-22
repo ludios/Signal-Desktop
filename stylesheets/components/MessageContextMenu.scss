@@ -1,13 +1,18 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+@use '../mixins';
+
 // The reactions above a message's context menu have the menu's glass and
 // shadow
 .MessageContextMenu__reactions > .module-ReactionPickerPicker {
-  border-color: transparent;
-  background: var(--axo-color-material-tertiary);
-  box-shadow: var(--shadow-elevation-3);
-  backdrop-filter: blur(var(--blur-regular));
+  // Over the picker's own colors for each theme
+  @include mixins.any-theme {
+    border-color: transparent;
+    background: var(--axo-color-material-tertiary);
+    box-shadow: var(--shadow-elevation-3);
+    backdrop-filter: blur(var(--blur-regular));
+  }
 }
 
 // While the full emoji picker is open from those reactions, the menu gives way
