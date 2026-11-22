@@ -49,7 +49,7 @@ export const downscaleOutgoingAttachment = async (
   const scaleTarget = getLocalAttachmentUrl(attachment);
 
   try {
-    const { blob: xcodedDataBlob } = await scaleImageToLevel({
+    const { blob: xcodedDataBlob, contentType } = await scaleImageToLevel({
       fileOrBlobOrURL: scaleTarget,
       contentType: attachment.contentType,
       size,
@@ -60,18 +60,20 @@ export const downscaleOutgoingAttachment = async (
 
     const existing = await getExistingAttachmentDataForReuse({
       plaintextHash,
-      contentType: attachment.contentType,
+      contentType,
     });
 
     let xcodedAttachment: AttachmentType;
     if (existing == null) {
       xcodedAttachment = {
         ...attachment,
+        contentType,
         ...(await writeNewAttachmentData(xcodedData)),
       };
     } else {
       xcodedAttachment = {
         ...attachment,
+        contentType,
         size: xcodedData.byteLength,
         ...existing,
       };
