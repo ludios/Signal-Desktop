@@ -385,7 +385,6 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       items,
       loadNewerMessages,
       loadOlderMessages,
-      messageLoadingState,
       setIsNearBottom,
     } = this.props;
 
@@ -473,6 +472,13 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
 
         setIsNearBottom(id, newIsNearBottom);
 
+        // Read the loading state from `this.props`, not from the props captured
+        //   above: this observer is only remade when items change, so they miss a
+        //   load that we started, and scrolling on during it would request it
+        //   again. And start one load at most, because `this.props` won't show it
+        //   until the next render.
+        let isLoading = Boolean(this.props.messageLoadingState);
+
         if (newestBottomVisibleMessageId) {
           this.#markNewestBottomVisibleMessageRead(
             newestBottomVisibleMessageId
@@ -482,7 +488,7 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
           const maxRowIndex = items.length - 1;
 
           if (
-            !messageLoadingState &&
+            !isLoading &&
             !haveNewest &&
             isNumber(rowIndex) &&
             maxRowIndex >= 0 &&
@@ -499,27 +505,24 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
             }
 
             loadNewerMessages(id, targetMessageId);
+            isLoading = true;
           }
         }
 
-        // Load well before the oldest message comes into view, so that scrolling up
-        //   doesn't have to stop and wait at the top. But not at the bottom, where
-        //   each change discards all but two screens of messages, and we'd load them
-        //   again.
-        //
-        // Read the loading state from `this.props`: the props captured above miss a
-        //   load that we started, because this observer is only remade when items
-        //   change, and scrolling on during that load would request it again.
+        // Load well before the oldest row comes into view, so that scrolling up
+        //   doesn't have to stop and wait at the top. At the bottom, though, wait
+        //   for that row: there, each change discards all but two screens of rows,
+        //   which would bring us back here.
         const oldestItemId = items[0]?.id;
         const isNearTop =
           containerEl.scrollTop <
           containerEl.clientHeight * LOAD_OLDER_THRESHOLD_SCREENS;
         if (
-          !this.props.messageLoadingState &&
+          !isLoading &&
           !haveOldest &&
           oldestItemId &&
           (oldestPartiallyVisibleMessageId === oldestItemId ||
-            (isNearTop && !newIsNearBottom))
+            (isNearTop && !this.#isAtBottom()))
         ) {
           loadOlderMessages(id, oldestItemId);
         }
