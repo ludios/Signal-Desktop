@@ -631,8 +631,10 @@ span.module-message__irc-label {
   padding-inline-start: 46px;
 }
 
-.module-inline-notification-wrapper:has(> .module-message__select-checkbox)
-  .module-irc-notification {
+// Notifications, the typing indicator and the button of collapsed
+// notifications aren't in a message wrapper, which knows about select mode
+.module-timeline__messages:has(.module-message__select-checkbox)
+  :is(.module-irc-notification, .module-message--irc-typing) {
   padding-inline-start: 46px;
 }
 
