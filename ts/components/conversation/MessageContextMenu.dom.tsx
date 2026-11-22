@@ -81,6 +81,8 @@ export function MessageContextMenu({
         onCloseAutoFocus={e => {
           if (!shouldReturnFocusToTrigger.current) {
             e.preventDefault();
+            // Only for the item that took focus elsewhere
+            shouldReturnFocusToTrigger.current = true;
           }
         }}
       >
