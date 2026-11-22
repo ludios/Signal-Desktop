@@ -43,8 +43,8 @@ const MEDIA_QUALITY_LEVEL_DATA = new Map([
     MediaQualityLevels.Three,
     {
       maxDimensions: 4096,
-      quality: 0.75,
-      size: MiB * 3,
+      quality: 0.9,
+      size: MiB * 8,
       thresholdSize: 0.4 * MiB,
     },
   ],
