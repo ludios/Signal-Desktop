@@ -440,12 +440,10 @@ const actions = {
 function IrcTimeline({
   items,
   isGroup,
-  isSelectMode = false,
   targetedIndex,
 }: {
   items: ReadonlyArray<TimelineItemType>;
   isGroup: boolean;
-  isSelectMode?: boolean;
   targetedIndex?: number;
 }): JSX.Element {
   const theme = useContext(StorybookThemeContext);
@@ -476,21 +474,14 @@ function IrcTimeline({
             const next = items[index + 1];
             const isMessage = item.type === 'message';
             const isTargeted = index === targetedIndex;
-            const isSelected = isSelectMode && index % 3 === 1;
-            // A message's data takes precedence over TimelineItem's props
             const renderedItem =
-              item.type === 'message'
+              isTargeted && item.type === 'message'
                 ? {
                     ...item,
                     data: {
                       ...item.data,
-                      isSelected,
-                      isSelectMode,
-                      ...(isTargeted && {
-                        isTargetedCounter: 1,
-                        isTargetedSource:
-                          TargetedMessageSource.NavigateToMessage,
-                      }),
+                      isTargetedCounter: 1,
+                      isTargetedSource: TargetedMessageSource.NavigateToMessage,
                     },
                   }
                 : item;
@@ -521,8 +512,8 @@ function IrcTimeline({
                   isBlocked={false}
                   isGroup={isGroup}
                   isNextItemCallingNotification={false}
-                  isSelected={isSelected}
-                  isSelectMode={isSelectMode}
+                  isSelected={false}
+                  isSelectMode={false}
                   isSignalConversation={false}
                   isTargeted={isTargeted}
                   item={renderedItem}
@@ -579,11 +570,6 @@ export function Group(): JSX.Element {
 /** The message flashes like after clicking a quote of it */
 export function JumpedToMessage(): JSX.Element {
   return <IrcTimeline items={groupItems} isGroup targetedIndex={2} />;
-}
-
-/** Choosing messages to forward or delete, some of them chosen */
-export function SelectMode(): JSX.Element {
-  return <IrcTimeline items={groupItems} isGroup isSelectMode />;
 }
 
 const directItems = groupItems
