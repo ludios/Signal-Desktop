@@ -27,7 +27,6 @@ import { TimelineFloatingHeader } from './TimelineFloatingHeader.dom.tsx';
 import {
   getScrollAnchorBeforeUpdate,
   getWidthBreakpoint,
-  OLDER_MESSAGES_LOAD_CHUNK_SIZE,
   ScrollAnchor,
   TimelineMessageLoadingState,
   UnreadIndicatorPlacement,
@@ -50,7 +49,7 @@ import type { CollapseSet } from '../../util/CollapseSet.std.ts';
 import { tw } from '@signalapp/axo/tw';
 import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
 
-const { first, isNumber, last, throttle } = lodash;
+const { first, isNumber, last, sumBy, throttle } = lodash;
 
 const AT_BOTTOM_THRESHOLD = 15;
 const AT_BOTTOM_DETECTOR_STYLE = { height: AT_BOTTOM_THRESHOLD };
@@ -61,6 +60,11 @@ const LOAD_NEWER_THRESHOLD = 5;
 const LOAD_OLDER_THRESHOLD_SCREENS = 3;
 
 const DELAY_BEFORE_MARKING_READ_AFTER_FOCUS = SECOND;
+
+// We discard rows, but the reducer counts messages, and a row can hold many
+function countMessages(items: ReadonlyArray<CollapseSet>): number {
+  return sumBy(items, item => item.messages?.length ?? 1);
+}
 
 const WIDTH_BREAKPOINTS: Record<WidthBreakpoint, string | null> = {
   [WidthBreakpoint.Narrow]: null,
@@ -865,13 +869,15 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       this.#updateIntersectionObserver();
 
       // This condition is somewhat arbitrary.
-      const numberToKeepAtBottom = this.#maxVisibleRows * 2;
+      const rowsToKeepAtBottom = this.#maxVisibleRows * 2;
       const shouldDiscardOlderMessages: boolean =
-        this.#isAtBottom() && newItems.length > numberToKeepAtBottom;
+        this.#isAtBottom() && newItems.length > rowsToKeepAtBottom;
       if (shouldDiscardOlderMessages) {
         discardMessages({
           conversationId: id,
-          numberToKeepAtBottom,
+          numberToKeepAtBottom: countMessages(
+            newItems.slice(-rowsToKeepAtBottom)
+          ),
         });
       }
 
@@ -881,21 +887,24 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
         !messageLoadingState && previousMessageLoadingState
           ? previousMessageLoadingState
           : undefined;
-      // Keep what was just loaded, and a few screens below it, so that we
-      //   don't discard the messages on screen
-      const numberToKeepAtTop =
-        OLDER_MESSAGES_LOAD_CHUNK_SIZE + this.#maxVisibleRows * 5;
+      // Keep the rows down to the bottom of the screen, and a few screens more:
+      //   the user may have scrolled anywhere while the older ones loaded
+      const newestVisibleIndex = newItems.findIndex(
+        item => item.id === this.state.newestBottomVisibleMessageId
+      );
+      const rowsToKeepAtTop = newestVisibleIndex + 1 + this.#maxVisibleRows * 5;
       const shouldDiscardNewerMessages: boolean =
         !this.#isAtBottom() &&
         oldestUnseenIndex == null &&
         loadingStateThatJustFinished ===
           TimelineMessageLoadingState.LoadingOlderMessages &&
-        newItems.length > numberToKeepAtTop;
+        newestVisibleIndex !== -1 &&
+        newItems.length > rowsToKeepAtTop;
 
       if (shouldDiscardNewerMessages) {
         discardMessages({
           conversationId: id,
-          numberToKeepAtTop,
+          numberToKeepAtTop: countMessages(newItems.slice(0, rowsToKeepAtTop)),
         });
       }
     }

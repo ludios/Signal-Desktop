@@ -193,10 +193,7 @@ import {
   sendContentMessageToGroup,
 } from '../util/sendToGroup.preload.ts';
 import { singleProtoJobQueue } from '../jobs/singleProtoJobQueue.preload.ts';
-import {
-  OLDER_MESSAGES_LOAD_CHUNK_SIZE,
-  TimelineMessageLoadingState,
-} from '../util/timelineUtil.std.ts';
+import { TimelineMessageLoadingState } from '../util/timelineUtil.std.ts';
 import { SeenStatus } from '../MessageSeenStatus.std.ts';
 import { getConversationIdForLogging } from '../util/idForLogging.dom.ts';
 import { getSendTarget } from '../util/getSendTarget.std.ts';
@@ -327,6 +324,8 @@ const JOB_REPORTING_THRESHOLD_MS = 25;
 const SEND_REPORTING_THRESHOLD_MS = 25;
 
 const MESSAGE_LOAD_CHUNK_SIZE = 30;
+// How many messages to load at once when scrolling up
+const OLDER_MESSAGES_LOAD_CHUNK_SIZE = 120;
 
 const MAX_EXPIRE_TIMER_VERSION = 0xffffffff;
 
