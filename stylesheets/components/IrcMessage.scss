@@ -487,3 +487,15 @@ $irc-gap: 10px;
     padding-bottom: 0;
   }
 }
+
+// In select mode every row makes room for the checkbox; the bubble layout
+// only moved incoming bubbles, as the others were on the far side.
+.module-message__wrapper--select-mode .module-message.module-message--irc {
+  translate: none;
+  padding-inline-start: 46px;
+}
+
+.module-inline-notification-wrapper:has(> .module-message__select-checkbox)
+  .module-irc-notification {
+  padding-inline-start: 46px;
+}
