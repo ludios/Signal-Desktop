@@ -42,7 +42,7 @@ import {
 import { createLogger } from '../logging/log.std.ts';
 import { Button, ButtonVariant } from './Button.dom.tsx';
 import { CompositionInput } from './CompositionInput.dom.tsx';
-import { IMAGE_PNG } from '../types/MIME.std.ts';
+import { IMAGE_JPEG } from '../types/MIME.std.ts';
 import { SizeObserver } from '../hooks/useSizeObserver.dom.tsx';
 import { Slider } from './Slider.dom.tsx';
 import { Theme } from '../util/theme.std.ts';
@@ -934,10 +934,10 @@ export function MediaEditor({
       renderFabricCanvas.setZoom(1);
       const renderedCanvas = renderFabricCanvas.toCanvasElement();
 
-      data = await canvasToBytes(renderedCanvas);
+      data = await canvasToBytes(renderedCanvas, IMAGE_JPEG);
 
       const blob = new Blob([data], {
-        type: IMAGE_PNG,
+        type: IMAGE_JPEG,
       });
 
       blurHash = await imageToBlurHash(blob);
@@ -950,7 +950,7 @@ export function MediaEditor({
     }
 
     onDone({
-      contentType: IMAGE_PNG,
+      contentType: IMAGE_JPEG,
       data,
       caption: caption !== '' ? caption : undefined,
       captionBodyRanges: captionBodyRanges ?? undefined,
