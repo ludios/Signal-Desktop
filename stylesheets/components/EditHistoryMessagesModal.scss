@@ -32,12 +32,6 @@
         background-color: variables.$color-gray-75;
       }
     }
-
-    &__container--incoming {
-      @include mixins.dark-theme {
-        background-color: variables.$color-gray-65;
-      }
-    }
   }
 }
 
