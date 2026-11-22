@@ -496,11 +496,13 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
             maxRowIndex >= 0 &&
             rowIndex >= maxRowIndex - LOAD_NEWER_THRESHOLD
           ) {
-            let targetMessageId = newestBottomVisibleMessageId;
-            const newestItem = items.find(
-              item => item.id === newestBottomVisibleMessageId
-            );
-            if (newestItem && newestItem.type !== 'none') {
+            // Load after the newest loaded message, not the newest visible one: up
+            //   to LOAD_NEWER_THRESHOLD rows of up to 50 messages each can follow
+            //   that, and we'd fetch those again, maybe nothing else
+            const newestItem = items[maxRowIndex];
+            strictAssert(newestItem, 'newestItem in items array');
+            let targetMessageId = newestItem.id;
+            if (newestItem.type !== 'none') {
               const lastItem = last(newestItem.messages);
               strictAssert(lastItem, 'lastItem in newestItem.messages array');
               targetMessageId = lastItem.id;
