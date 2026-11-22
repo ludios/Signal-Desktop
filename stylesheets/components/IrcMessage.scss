@@ -200,7 +200,7 @@ $irc-gap: 8px;
     display: none;
   }
 
-  // With nothing but the time, it would leave an empty line after an image
+  // With nothing but the time, it would leave blank space after an attachment
   &:not(:has(> :not(time.module-message__metadata__date))) {
     display: none;
   }
@@ -259,11 +259,14 @@ $irc-gap: 8px;
   }
 
   // Without text, the status, timer and so on follow an attachment on its
-  // last line instead of taking a line of their own
-  .module-message__attachment-container:has(+ .module-message__metadata),
-  .module-message__sticker-container:has(+ .module-message__metadata) {
-    display: inline-block;
-    vertical-align: bottom;
+  // last line instead of taking a line of their own. Not after a member
+  // label, which would then move down to that line too.
+  .module-message__attachment-container,
+  .module-message__sticker-container {
+    &:not(.module-message__irc-label + *):has(+ .module-message__metadata) {
+      display: inline-block;
+      vertical-align: bottom;
+    }
   }
 }
 

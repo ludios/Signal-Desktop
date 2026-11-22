@@ -1328,7 +1328,7 @@ export class Message extends PureComponent<Props, State> {
       }
 
       if (isSticker || isImage(attachments) || this.#isVideo(attachments)) {
-        // The gradient is for metadata on the image, which IRC rows put below
+        // The gradient is for metadata on the image, which IRC rows put beside
         const bottomOverlay =
           !isSticker && !collapseMetadata && !this.#isIrcLayout();
 
