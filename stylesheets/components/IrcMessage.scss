@@ -292,13 +292,14 @@ $irc-row-gap: 1px;
     border-inline-start: 2px solid var(--axo-color-label-secondary);
   }
 
+  // Set apart from the muted quoted text by its color, as it isn't bold. A
+  // block, as text-overflow doesn't apply to Quote.scss's inline-flex.
   .module-quote__primary__author {
-    flex: none;
-    max-width: 40%;
+    display: block;
+    flex-shrink: 0;
+    max-width: 16em;
     font-weight: normal;
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--axo-color-label-secondary);
+    color: var(--axo-color-label-primary);
   }
 
   .module-quote__primary__text,
@@ -332,6 +333,24 @@ $irc-row-gap: 1px;
   .module-quote__icon-container__icon {
     width: 12px;
     height: 12px;
+  }
+}
+
+// The quote in an outgoing card is on the bubble's color
+.module-message.module-message--irc
+  .module-message__container--irc-card.module-message__container--outgoing
+  .module-quote {
+  .module-quote__primary {
+    border-inline-start-color: var(--axo-color-label-secondary-oncolor);
+  }
+
+  .module-quote__primary__author {
+    color: var(--axo-color-label-primary-oncolor);
+  }
+
+  .module-quote__primary__text,
+  .module-quote__primary__type-label {
+    color: var(--axo-color-label-secondary-oncolor);
   }
 }
 
