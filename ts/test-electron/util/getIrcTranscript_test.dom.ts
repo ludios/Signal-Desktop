@@ -1,0 +1,170 @@
+// Copyright 2026 Signal Messenger, LLC
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { assert } from 'chai';
+
+import { getIrcTranscript } from '../../util/getIrcTranscript.dom.ts';
+
+// What getIrcTranscript relies on from the app's styles: rows are selectable,
+// the sender's name for screen readers and quotes aren't, and text keeps its
+// line breaks
+const STYLES = `
+  .test-timeline { user-select: none; }
+  .module-message--irc { display: flex; user-select: text; }
+  .module-message__text { white-space: pre-wrap; }
+  .module-message__author, .test-quote { user-select: none; }
+`;
+
+function element(
+  tagName: string,
+  className: string,
+  ...children: Array<Node | string>
+): HTMLElement {
+  const result = document.createElement(tagName);
+  result.className = className;
+  result.append(...children);
+  return result;
+}
+
+function message(
+  time: string,
+  author: string,
+  ...content: Array<Node | string>
+): HTMLElement {
+  return element(
+    'div',
+    'module-message module-message--irc',
+    element('span', 'module-message__irc-time', element('time', '', time)),
+    element(
+      'div',
+      'module-message__irc-author',
+      element('button', '', element('span', '', author))
+    ),
+    element(
+      'div',
+      'module-message__container-outer',
+      element(
+        'div',
+        'module-message__container',
+        element('div', 'module-message__author', author),
+        element('div', '', ...content)
+      )
+    )
+  );
+}
+
+function text(value: string): HTMLElement {
+  return element('div', 'module-message__text', value);
+}
+
+describe('getIrcTranscript', () => {
+  let style: HTMLStyleElement;
+  let timeline: HTMLElement;
+
+  beforeEach(() => {
+    style = element('style', '', STYLES) as HTMLStyleElement;
+    timeline = element(
+      'div',
+      'test-timeline',
+      element('div', 'test-date-header', 'Today'),
+      message('19:48:12', 'Alice', text('Anyone up for the gym tomorrow?')),
+      message(
+        '19:48:52',
+        'Sam',
+        element('div', 'test-quote', 'Alice: Anyone up for the gym tomorrow?'),
+        text('Yes, after work')
+      ),
+      message('19:49:15', 'Chen', text('Me too\nbut later'))
+    );
+    document.head.append(style);
+    document.body.append(timeline);
+  });
+
+  afterEach(() => {
+    window.getSelection()?.removeAllRanges();
+    timeline.remove();
+    style.remove();
+  });
+
+  function select(
+    anchorNode: Node,
+    anchorOffset: number,
+    focusNode: Node,
+    focusOffset: number
+  ): Selection {
+    const selection = window.getSelection();
+    if (selection == null) {
+      throw new Error('No selection');
+    }
+    selection.setBaseAndExtent(
+      anchorNode,
+      anchorOffset,
+      focusNode,
+      focusOffset
+    );
+    return selection;
+  }
+
+  function textNode(index: number): Text {
+    const node = timeline.querySelectorAll('.module-message__text')[index]
+      ?.firstChild;
+    if (!(node instanceof Text)) {
+      throw new Error(`No text ${index}`);
+    }
+    return node;
+  }
+
+  it('copies rows as lines like an IRC client', () => {
+    const selection = select(timeline, 0, timeline, timeline.childNodes.length);
+
+    assert.strictEqual(
+      getIrcTranscript(selection),
+      [
+        '19:48:12 <Alice> Anyone up for the gym tomorrow?',
+        '19:48:52 <Sam> Yes, after work',
+        '19:49:15 <Chen> Me too',
+        'but later',
+      ].join('\n')
+    );
+  });
+
+  it('starts and ends where the selection does', () => {
+    const selection = select(textNode(0), 7, textNode(2), 2);
+
+    assert.strictEqual(
+      getIrcTranscript(selection),
+      [
+        'up for the gym tomorrow?',
+        '19:48:52 <Sam> Yes, after work',
+        '19:49:15 <Chen> Me',
+      ].join('\n')
+    );
+  });
+
+  it('leaves the selection as it was, backward too', () => {
+    const selection = select(textNode(2), 2, textNode(0), 7);
+
+    getIrcTranscript(selection);
+
+    assert.strictEqual(selection.anchorNode, textNode(2));
+    assert.strictEqual(selection.anchorOffset, 2);
+    assert.strictEqual(selection.focusNode, textNode(0));
+    assert.strictEqual(selection.focusOffset, 7);
+  });
+
+  it('copies a selection within a column as usual', () => {
+    assert.isUndefined(
+      getIrcTranscript(select(textNode(1), 0, textNode(1), 3))
+    );
+
+    const name = timeline.querySelector('.module-message__irc-author span');
+    assert.isNotNull(name);
+    assert.isUndefined(getIrcTranscript(select(name, 0, name, 1)));
+  });
+
+  it('copies a selection outside the rows as usual', () => {
+    const header = timeline.firstChild;
+    assert.isNotNull(header);
+    assert.isUndefined(getIrcTranscript(select(header, 0, header, 1)));
+  });
+});

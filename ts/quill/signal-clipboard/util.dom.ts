@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { getFunEmojiElementValue } from '../../components/fun/FunEmoji.dom.tsx';
+import { getIrcTranscript } from '../../util/getIrcTranscript.dom.ts';
 
 const QUILL_EMBED_GUARD = '\uFEFF';
 
@@ -30,6 +31,15 @@ export function createEventHandler({
 
     const selection = window.getSelection();
     if (!selection) {
+      return;
+    }
+
+    // Only plain text: pasted in the composer, it's text like any other
+    const transcript = getIrcTranscript(selection);
+    if (transcript != null) {
+      event.clipboardData.setData('text/plain', transcript);
+      event.preventDefault();
+      event.stopPropagation();
       return;
     }
 
