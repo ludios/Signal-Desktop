@@ -115,6 +115,13 @@ $irc-row-gap: 1px;
   );
 }
 
+// The sender is in its column, but the content still names them (as in the
+// bubble layout) for screen readers, as the message's accessible name
+.module-message--irc
+  :is(.module-message__author, .module-message__author_with_sticker) {
+  @include mixins.sr-only;
+}
+
 // The content box hugs its content: it handles clicks (opening an attachment)
 // and double clicks, and right-to-left text starts at its edge.
 .module-message--irc .module-message__container {

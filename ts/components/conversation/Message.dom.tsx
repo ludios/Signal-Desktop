@@ -1180,9 +1180,13 @@ export class Message extends PureComponent<Props, State> {
           contactNameColor={contactNameColor}
           contactLabel={contactLabel}
           title={author.isMe ? i18n('icu:you') : author.title}
-          onClick={() => {
-            showConversation({ conversationId: author.id });
-          }}
+          // In the IRC layout, only screen readers see this name, and the one
+          // in the sender column is the button
+          onClick={
+            this.#isIrcLayout()
+              ? undefined
+              : () => showConversation({ conversationId: author.id })
+          }
         />
       </div>
     );
@@ -3476,7 +3480,7 @@ export class Message extends PureComponent<Props, State> {
             tabIndex={-1}
             inert={isSelectMode ? true : undefined}
           >
-            {!isIrcLayout && this.#renderAuthor()}
+            {this.#renderAuthor()}
             <div dir={TextDirectionToDirAttribute[textDirection]}>
               {this.#renderContents()}
             </div>
