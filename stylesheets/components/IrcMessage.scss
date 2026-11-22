@@ -208,13 +208,13 @@ $irc-gap: 8px;
 
 // Delivered, read and viewed checkmarks would be noise on every row. At
 // rest, only the newest message with one (as Timeline marks it) shows it;
-// other rows show theirs while hovered, focused with the keyboard, or with
-// their menu or reaction picker open. They keep their space, so that nothing
-// moves. Sending and sent (no receipt yet) show on every message.
+// other rows show theirs while focused with the keyboard or with their menu
+// or reaction picker open, but not on hover, where they flicker by as the
+// mouse crosses the timeline. They keep their space, so that nothing moves.
+// Sending and sent (no receipt yet) show on every message.
 .module-timeline__messages
   > :not(.module-timeline__newest-receipt)
   .module-message--irc:not(
-    :hover,
     :focus-visible,
     :has(:focus-visible),
     .module-message--popup-open
