@@ -371,6 +371,19 @@ $irc-row-gap: 1px;
   .SystemMessage__button-container {
     margin-top: 2px;
   }
+
+  // Chat session refreshed, delivery issue, conversation merge
+  .axo-chat-event {
+    align-items: flex-start;
+    gap: 2px;
+    padding-block: 0;
+    padding-inline: 0;
+  }
+
+  .axo-chat-event-body {
+    max-width: none;
+    text-align: start;
+  }
 }
 
 .module-irc-notification__contents {
