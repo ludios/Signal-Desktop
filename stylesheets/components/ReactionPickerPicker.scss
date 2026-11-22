@@ -9,7 +9,6 @@
 .module-ReactionPickerPicker {
   $button-size: 40px;
   $button-content-size: 28px;
-  $max-expected-buttons: 7;
 
   $emoji-size-from-component: 48px;
   $big-emoji-size: 42px;
@@ -28,13 +27,6 @@
   padding-block: 3px;
   padding-inline: 7px;
   position: relative;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation-name: module-ReactionPickerPicker__appear;
-    animation-duration: 400ms;
-    animation-timing-function: variables.$ease-out-expo;
-    animation-fill-mode: forwards;
-  }
 
   @include mixins.light-theme {
     background: variables.$color-white;
@@ -138,25 +130,6 @@
     z-index: variables.$z-index-above-base;
 
     #{$root-selector}__button {
-      @media (prefers-reduced-motion: no-preference) {
-        // Prevent animation jank
-        opacity: 0;
-
-        animation-name: module-ReactionPickerPicker__button-appear;
-        animation-duration: 400ms;
-        animation-timing-function: variables.$ease-out-expo;
-        animation-fill-mode: forwards;
-        // This delay is a fallback in case there are more than the expected number of
-        //   buttons.
-        animation-delay: #{$max-expected-buttons * 10ms};
-      }
-
-      @for $i from 0 through $max-expected-buttons {
-        &:nth-of-type(#{$i + 1}) {
-          animation-delay: #{$i * 10ms};
-        }
-      }
-
       &--emoji {
         &:hover,
         &:focus-visible {
@@ -218,30 +191,6 @@
         transform: scale(0.9);
       }
     }
-  }
-}
-
-@keyframes module-ReactionPickerPicker__appear {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes module-ReactionPickerPicker__button-appear {
-  from {
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list */
-    transform: translate3d(0, 24px, 0);
-    opacity: 0;
-  }
-
-  to {
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list */
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
   }
 }
 
