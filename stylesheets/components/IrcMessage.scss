@@ -533,7 +533,9 @@ $irc-gap: 8px;
 .module-message__irc-label {
   @include mixins.button-reset;
   margin-inline-end: 6px;
-  vertical-align: 1px;
+  // Raised without raising its line box, which vertical-align would grow
+  position: relative;
+  top: -1px;
   user-select: none;
 }
 
