@@ -4,7 +4,7 @@
 import type { JSX, ReactNode } from 'react';
 import classNames from 'classnames';
 
-import { ContactName } from './ContactName.dom.tsx';
+import { ContactName, GroupMemberLabel } from './ContactName.dom.tsx';
 import {
   formatTimestamp,
   getDateTimeFormatter,
@@ -49,7 +49,6 @@ export function IrcTime({
 
 export type PropsType = Readonly<{
   authorTitle: string;
-  contactLabel?: MemberLabelType;
   contactNameColor?: ContactNameColorType;
   isSelectMode: boolean;
   onAuthorClick: () => void;
@@ -63,7 +62,6 @@ export type PropsType = Readonly<{
  */
 export function IrcMessageGutter({
   authorTitle,
-  contactLabel,
   contactNameColor,
   isSelectMode,
   onAuthorClick,
@@ -80,7 +78,6 @@ export function IrcMessageGutter({
       >
         {showAuthor && (
           <ContactName
-            contactLabel={contactLabel}
             contactNameColor={contactNameColor}
             onClick={onAuthorClick}
             title={authorTitle}
@@ -88,6 +85,28 @@ export function IrcMessageGutter({
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * The sender's group member label, at the start of the content rather than in
+ * the sender column, where it would be truncated
+ */
+export function IrcMemberLabel({
+  contactLabel,
+  contactNameColor,
+}: Readonly<{
+  contactLabel: MemberLabelType;
+  contactNameColor?: ContactNameColorType;
+}>): JSX.Element {
+  return (
+    <span className="module-message__irc-label">
+      <GroupMemberLabel
+        contactLabel={contactLabel}
+        contactNameColor={contactNameColor}
+        context="bubble"
+      />
+    </span>
   );
 }
 

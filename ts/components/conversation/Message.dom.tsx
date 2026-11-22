@@ -42,7 +42,7 @@ import { ImageGrid } from './ImageGrid.dom.tsx';
 import { GIF } from './GIF.dom.tsx';
 import { CurveType, Image } from './Image.dom.tsx';
 import { ContactName } from './ContactName.dom.tsx';
-import { IrcMessageGutter } from './IrcMessageGutter.dom.tsx';
+import { IrcMemberLabel, IrcMessageGutter } from './IrcMessageGutter.dom.tsx';
 import { I18n } from '../I18n.dom.tsx';
 import type { QuotedAttachmentForUIType } from './Quote.dom.tsx';
 import { Quote } from './Quote.dom.tsx';
@@ -2350,7 +2350,6 @@ export class Message extends PureComponent<Props, State> {
   #renderIrcGutter(): ReactNode {
     const {
       author,
-      contactLabel,
       contactNameColor,
       conversationId,
       isSelectMode,
@@ -2362,7 +2361,6 @@ export class Message extends PureComponent<Props, State> {
     return (
       <IrcMessageGutter
         authorTitle={author.title}
-        contactLabel={contactLabel}
         // Our own name stands out by not being colored, like in IRC clients
         contactNameColor={author.isMe ? undefined : contactNameColor}
         isSelectMode={isSelectMode}
@@ -3134,11 +3132,18 @@ export class Message extends PureComponent<Props, State> {
   // Text comes first so that it starts on the line with the time and sender, and
   // the metadata (status, edited, timer) follows the text when there is some.
   #renderIrcContents(): ReactNode {
+    const { contactLabel, contactNameColor, shouldCollapseAbove } = this.props;
     const text = this.#renderText();
     return (
       <>
         {this.#renderQuote()}
         {this.#renderStoryReplyContext()}
+        {contactLabel && !shouldCollapseAbove && (
+          <IrcMemberLabel
+            contactLabel={contactLabel}
+            contactNameColor={contactNameColor}
+          />
+        )}
         {text}
         {text != null && this.#renderMetadata()}
         {this.#renderAttachment()}

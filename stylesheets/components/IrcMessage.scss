@@ -75,7 +75,6 @@ $irc-gap: 10px;
   font-weight: 600;
   line-height: $irc-line-height;
 
-  // The name truncates, the member label (if any) stays whole
   .module-contact-name {
     display: inline-flex;
     max-width: 100%;
@@ -90,14 +89,6 @@ $irc-gap: 10px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-  }
-
-  .module-contact-name--label-pill {
-    flex: none;
-    max-width: 50%;
-    margin-inline-start: 4px;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 
@@ -433,4 +424,9 @@ $irc-gap: 10px;
   .module-message__container--targeted-lighter {
     animation-name: module-message__irc-flash-timer;
   }
+}
+
+.module-message__irc-label {
+  margin-inline-end: 6px;
+  vertical-align: 1px;
 }
