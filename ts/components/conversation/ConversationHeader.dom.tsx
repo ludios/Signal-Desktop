@@ -985,7 +985,7 @@ function OutgoingCallButtons({
       return null;
     case OutgoingCallButtonStyle.JustVideo:
     case OutgoingCallButtonStyle.Both:
-      // Calls start from the conversation details
+      // The header offers to join a call, not to start one
       return null;
     case OutgoingCallButtonStyle.Join:
       return (
