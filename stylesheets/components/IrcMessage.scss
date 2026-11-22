@@ -342,6 +342,13 @@ $irc-gap: 8px;
     min-width: 0;
     min-height: 0;
     padding-block: 0;
+  }
+
+  // The warning that the quoted message (or its group) wasn't found
+  // continues the quote's rule on a line of its own, instead of Quote.scss's
+  // taller band with a wider bar
+  .module-quote__primary,
+  .module-quote__reference-warning {
     padding-inline: 8px 0;
     border-inline-start: 2px solid var(--axo-color-label-secondary);
   }
@@ -359,7 +366,8 @@ $irc-gap: 8px;
   }
 
   .module-quote__primary__text,
-  .module-quote__primary__type-label {
+  .module-quote__primary__type-label,
+  .module-quote__reference-warning__text {
     display: block;
     font-size: $irc-font-size;
     line-height: $irc-line-height;
@@ -391,22 +399,16 @@ $irc-gap: 8px;
     height: 12px;
   }
 
-  // "Original message not found" continues the quote's rule on a line of its
-  // own, instead of a taller band with a bar in the chat color
   .module-quote__reference-warning {
     height: auto;
-    padding-inline: 8px 0;
-    border-inline-start: 2px solid var(--axo-color-label-secondary);
   }
 
   .module-quote__reference-warning__icon {
-    background-color: var(--axo-color-label-secondary);
-  }
-
-  .module-quote__reference-warning__text {
-    font-size: $irc-font-size;
-    line-height: $irc-line-height;
-    color: var(--axo-color-label-secondary);
+    flex: none;
+    @include mixins.color-svg(
+      '../images/icons/v3/link/link-slash.svg',
+      var(--axo-color-label-secondary)
+    );
   }
 }
 
@@ -430,7 +432,10 @@ $irc-gap: 8px;
   }
 
   .module-quote__reference-warning__icon {
-    background-color: var(--axo-color-label-secondary-oncolor);
+    @include mixins.color-svg(
+      '../images/icons/v3/link/link-slash.svg',
+      var(--axo-color-label-secondary-oncolor)
+    );
   }
 }
 
