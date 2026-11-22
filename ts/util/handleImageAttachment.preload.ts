@@ -7,7 +7,11 @@ import { IMAGE_JPEG, isHeic, stringToMIMEType } from '../types/MIME.std.ts';
 import type { AttachmentDraftType } from '../types/Attachment.std.ts';
 import { canBeTranscoded } from './Attachment.std.ts';
 import { imageToBlurHash } from './imageToBlurHash.dom.ts';
-import { scaleImageToLevel } from './scaleImageToLevel.dom.ts';
+import { quantizeScreenshot } from './quantizeScreenshot.preload.ts';
+import {
+  scaleImageToLevel,
+  type OptimizePng,
+} from './scaleImageToLevel.dom.ts';
 import { writeNewDraftData } from './migrations.preload.ts';
 
 export async function handleImageAttachment(
@@ -31,6 +35,7 @@ export async function handleImageAttachment(
     file: processedFile,
     // We always store draft attachments as HQ
     highQuality: true,
+    optimizePng: quantizeScreenshot,
   });
 
   const data = await blobToArrayBuffer(resizedBlob);
@@ -49,10 +54,12 @@ export async function autoScale({
   contentType,
   file,
   highQuality,
+  optimizePng,
 }: {
   contentType: MIMEType;
   file: File | Blob;
   highQuality: boolean;
+  optimizePng?: OptimizePng;
 }): Promise<{
   contentType: MIMEType;
   file: Blob;
@@ -66,6 +73,7 @@ export async function autoScale({
     contentType,
     size: file.size,
     highQuality,
+    optimizePng,
   });
 
   return {

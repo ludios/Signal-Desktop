@@ -5,6 +5,7 @@ import { blobToArrayBuffer } from 'blob-util';
 import { Readable } from 'node:stream';
 
 import { createLogger } from '../logging/log.std.ts';
+import { quantizeScreenshot } from './quantizeScreenshot.preload.ts';
 import { scaleImageToLevel } from './scaleImageToLevel.dom.ts';
 import { dropNull } from './dropNull.std.ts';
 import { getLocalAttachmentUrl } from './getLocalAttachmentUrl.std.ts';
@@ -54,6 +55,7 @@ export const downscaleOutgoingAttachment = async (
       contentType: attachment.contentType,
       size,
       highQuality: false,
+      optimizePng: quantizeScreenshot,
     });
     const xcodedData = new Uint8Array(await blobToArrayBuffer(xcodedDataBlob));
     const plaintextHash = Bytes.toHex(sha256(xcodedData));

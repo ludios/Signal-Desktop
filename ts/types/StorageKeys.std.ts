@@ -87,6 +87,8 @@ export type StorageAccessType = {
   'incoming-call-notification': boolean;
   'notification-draw-attention': boolean;
   'notification-setting': NotificationSettingType;
+  'pngquant-path': string;
+  'pngquant-screenshots': boolean;
   'reaction-notification': boolean;
   'read-receipt-setting': boolean;
   'sent-media-quality': SentMediaQualitySettingType;
@@ -397,6 +399,8 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'notification-draw-attention',
   'notification-setting',
   'pinnedConversationIds',
+  'pngquant-path',
+  'pngquant-screenshots',
   'preferred-audio-input-device',
   'preferred-audio-output-device',
   'preferred-video-input-device',

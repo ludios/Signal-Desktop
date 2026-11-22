@@ -106,16 +106,24 @@ async function getScaledCanvasBlob(
   return canvasToBlob(canvas, mimeType, quality);
 }
 
+/** Returns a PNG to send instead of `png`. `canvas` has the unscaled image. */
+export type OptimizePng = (
+  png: Blob,
+  canvas: HTMLCanvasElement
+) => Promise<Blob>;
+
 export async function scaleImageToLevel({
   fileOrBlobOrURL,
   contentType,
   size,
   highQuality,
+  optimizePng = async png => png,
 }: {
   fileOrBlobOrURL: File | Blob | string;
   contentType: MIMEType;
   size: number;
   highQuality: boolean | null;
+  optimizePng?: OptimizePng;
 }): Promise<{
   blob: Blob;
   contentType: MIMEType;
@@ -148,7 +156,8 @@ export async function scaleImageToLevel({
     // Always encode through canvas as a temporary fix for a library bug
     const blob: Blob = await canvasToBlob(data.image, contentType);
     return {
-      blob,
+      blob:
+        contentType === IMAGE_PNG ? await optimizePng(blob, data.image) : blob,
       contentType,
     };
   }
@@ -161,12 +170,14 @@ export async function scaleImageToLevel({
     if (contentType === IMAGE_PNG) {
       // We need these operations to be in serial
       // oxlint-disable-next-line no-await-in-loop
-      const png = await getScaledCanvasBlob(
+      const scaled = await getScaledCanvasBlob(
         data.image,
         scalableDimensions,
         IMAGE_PNG,
         quality
       );
+      // oxlint-disable-next-line no-await-in-loop
+      const png = await optimizePng(scaled, data.image);
       if (png.size <= targetSize) {
         return { blob: png, contentType: IMAGE_PNG };
       }
