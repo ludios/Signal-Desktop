@@ -991,23 +991,6 @@ function OutgoingCallButtons({
     ? { label: getTooltipContent(i18n) }
     : true;
 
-  const videoElement = (
-    <div
-      className={
-        inAnotherCall || disabled ? tw('opacity-50 dark:opacity-40') : undefined
-      }
-    >
-      <AxoIconButton.Root
-        symbol="videocamera"
-        size="md"
-        onClick={onOutgoingVideoCall}
-        label={i18n('icu:makeOutgoingVideoCall')}
-        tooltip={callButtonTooltip}
-        variant="implied-secondary"
-      />
-    </div>
-  );
-
   const onStartOutgoingAudioCallShortcut = useEffectEvent(
     (event: KeyboardEvent) => {
       event.stopPropagation();
@@ -1041,34 +1024,10 @@ function OutgoingCallButtons({
 
   switch (outgoingCallButtonStyle) {
     case OutgoingCallButtonStyle.None:
-      return null;
     case OutgoingCallButtonStyle.JustVideo:
-      return videoElement;
     case OutgoingCallButtonStyle.Both:
-      // oxlint-disable-next-line no-case-declarations
-      const audioElement = (
-        <div
-          className={
-            inAnotherCall ? tw('opacity-50 dark:opacity-40') : undefined
-          }
-        >
-          <AxoIconButton.Root
-            symbol="phone"
-            size="md"
-            onClick={onOutgoingAudioCall}
-            label={i18n('icu:makeOutgoingCall')}
-            tooltip={callButtonTooltip}
-            variant="implied-secondary"
-          />
-        </div>
-      );
-
-      return (
-        <>
-          {videoElement}
-          {audioElement}
-        </>
-      );
+      // Calls start from the conversation details or the shortcuts above
+      return null;
     case OutgoingCallButtonStyle.Join:
       return (
         <>
