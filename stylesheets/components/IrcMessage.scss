@@ -405,9 +405,10 @@ $irc-gap: 8px;
 
   .module-quote__reference-warning__icon {
     flex: none;
+    color: var(--axo-color-label-secondary);
     @include mixins.color-svg(
       '../images/icons/v3/link/link-slash.svg',
-      var(--axo-color-label-secondary)
+      currentColor
     );
   }
 }
@@ -427,15 +428,9 @@ $irc-gap: 8px;
 
   .module-quote__primary__text,
   .module-quote__primary__type-label,
+  .module-quote__reference-warning__icon,
   .module-quote__reference-warning__text {
     color: var(--axo-color-label-secondary-oncolor);
-  }
-
-  .module-quote__reference-warning__icon {
-    @include mixins.color-svg(
-      '../images/icons/v3/link/link-slash.svg',
-      var(--axo-color-label-secondary-oncolor)
-    );
   }
 }
 
