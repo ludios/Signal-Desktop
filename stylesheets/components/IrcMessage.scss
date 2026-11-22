@@ -29,15 +29,20 @@ $irc-gap: 8px;
   padding-inline: 8px 16px;
   font-size: $irc-font-size;
   line-height: $irc-line-height;
-  // For our own name, which has no color of its own
-  color: var(--axo-color-label-primary);
+}
 
-  // Text on a dark background is dimmer than Signal's primary label (90%
-  // white, about #e7e7e7 on the timeline): 75% white, about #c4c4c4
-  @include mixins.dark-theme {
-    @media not (prefers-contrast: more) {
-      --axo-color-label-primary: rgb(255 255 255 / 75%);
-    }
+// In the dark theme, names and content on the row's background are dimmer
+// than Signal's primary label: 75% white rather than 90%, about #c4c4c4
+// rather than #e7e7e7 on the timeline. Cards keep Signal's colors, and so
+// does the time, which takes the primary label while a popup is open.
+@media not (prefers-contrast: more) {
+  .module-message__irc-author,
+  .module-message--irc
+    .module-message__container:not(.module-message__container--irc-card) {
+    --axo-color-label-primary: light-dark(
+      rgb(0 0 0 / 90%),
+      rgb(255 255 255 / 75%)
+    );
   }
 }
 
@@ -82,6 +87,8 @@ $irc-gap: 8px;
   white-space: nowrap;
   text-align: end;
   line-height: $irc-line-height;
+  // For our own name, which has no color of its own
+  color: var(--axo-color-label-primary);
 
   .module-contact-name {
     display: inline-flex;
@@ -488,7 +495,7 @@ $irc-gap: 8px;
 }
 
 // While its context menu or reaction picker is open, the row's time takes
-// the text color, to tell which message they act on
+// the primary label color, to tell which message they act on
 .module-message--irc.module-message--popup-open > .module-message__irc-time {
   color: var(--axo-color-label-primary);
 }
