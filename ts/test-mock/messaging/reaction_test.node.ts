@@ -32,7 +32,11 @@ async function getReactionsForMessage(page: Page, timestamp: number) {
   try {
     const message = getMessageInTimelineByTimestamp(page, timestamp);
 
-    await message.locator('.module-message__reactions').click();
+    // The row's middle can be the gap between two reactions
+    await message
+      .locator('.module-message__reactions__reaction')
+      .first()
+      .click();
 
     const reactionRows = await page
       .locator('.module-reaction-viewer__body__row')
@@ -426,7 +430,7 @@ describe('reactions', function (this: Mocha.Suite) {
 
     // Click the reaction button on that message
     const msg = getMessageInTimelineByTimestamp(window, ts);
-    await msg.locator('.module-message__reactions').click();
+    await msg.locator('.module-message__reactions__reaction').first().click();
 
     // Grab the header emoji in the overlay (next to the total count)
     const headerEmoji = window.locator(
