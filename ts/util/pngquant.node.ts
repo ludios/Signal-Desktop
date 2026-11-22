@@ -2,12 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { spawn } from 'node:child_process';
+import PQueue from 'p-queue';
 
 import { SECOND } from './durations/index.std.ts';
 
 const PNG_SIGNATURE = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 ]);
+
+// Attaching or sending a batch of screenshots quantizes them all at once,
+// and pngquant 3 peaks at about 230 MB for a 4K screenshot
+const queue = new PQueue({ concurrency: 2 });
 
 /**
  * Quantizes a PNG to at most 256 colors with an external pngquant
@@ -16,6 +21,13 @@ const PNG_SIGNATURE = Buffer.from([
  * @param executablePath A path, or a bare name to look up on PATH
  */
 export async function pngquant(
+  executablePath: string,
+  png: Uint8Array<ArrayBuffer>
+): Promise<Uint8Array<ArrayBuffer>> {
+  return queue.add(() => run(executablePath, png));
+}
+
+function run(
   executablePath: string,
   png: Uint8Array<ArrayBuffer>
 ): Promise<Uint8Array<ArrayBuffer>> {
