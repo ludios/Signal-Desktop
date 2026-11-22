@@ -46,7 +46,6 @@ export type MessageTimelineItemDataType = Readonly<{
   author: { id: string };
   deletedForEveryone?: boolean;
   isEditedMessage?: boolean;
-  reactions?: ReadonlyArray<unknown>;
   status?: LastMessageStatus;
   timestamp: number;
 }>;
@@ -131,7 +130,6 @@ export function areMessagesInSameGroup(
   }
 
   return (
-    !olderMessage.reactions?.length &&
     olderMessage.author.id === newerMessage.author.id &&
     (olderMessage.isEditedMessage ||
       newerMessage.timestamp >= olderMessage.timestamp) &&

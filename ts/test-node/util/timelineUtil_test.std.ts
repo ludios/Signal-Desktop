@@ -91,13 +91,13 @@ describe('<Timeline> utilities', () => {
       assert.isFalse(areMessagesInSameGroup(older, false, newer));
     });
 
-    it('returns false if the older item has reactions', () => {
+    it('returns true even if the older item has reactions', () => {
       const older = {
         ...defaultOlder,
         data: { ...defaultOlder.data, reactions: [{}] },
       };
 
-      assert.isFalse(areMessagesInSameGroup(older, false, defaultNewer));
+      assert.isTrue(areMessagesInSameGroup(older, false, defaultNewer));
     });
 
     it("returns false if there's an unread indicator in the middle", () => {
