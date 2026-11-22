@@ -23,7 +23,10 @@ import {
   getTheme,
   getUserConversationId,
 } from '../selectors/user.std.ts';
-import { getMessagePropStatus } from '../selectors/message.preload.ts';
+import {
+  getMessagePropStatus,
+  isNormalBubble,
+} from '../selectors/message.preload.ts';
 import { SmartContactSpoofingReviewDialog } from './ContactSpoofingReviewDialog.preload.tsx';
 import { SmartHeroRow } from './HeroRow.preload.tsx';
 import { SmartTimelineItem } from './TimelineItem.preload.tsx';
@@ -196,12 +199,14 @@ export const SmartTimeline = memo(function SmartTimeline({
       haveNewest
         ? getNewestReceiptMessageId(items, messageId => {
             const message = messages[messageId];
-            return (
-              message && {
-                deletedForEveryone: message.deletedForEveryone,
-                status: getMessagePropStatus(message, ourConversationId),
-              }
-            );
+            // Notifications show no status, even about an outgoing message
+            if (!message || !isNormalBubble(message)) {
+              return undefined;
+            }
+            return {
+              deletedForEveryone: message.deletedForEveryone,
+              status: getMessagePropStatus(message, ourConversationId),
+            };
           })
         : undefined,
     [haveNewest, items, messages, ourConversationId]

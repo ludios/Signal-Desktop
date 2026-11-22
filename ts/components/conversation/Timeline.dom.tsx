@@ -75,7 +75,7 @@ export type PropsDataType = {
   messageLoadingState: TimelineMessageLoadingState | null;
   isNearBottom: boolean | null;
   items: ReadonlyArray<CollapseSet>;
-  // Which row keeps its delivered/read checkmarks at rest in the IRC layout
+  // Which row keeps its delivered/read/viewed checkmark at rest (IRC layout)
   newestReceiptMessageId?: string;
   oldestUnseenIndex: number | null;
   scrollToIndex: number | null;
