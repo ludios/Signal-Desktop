@@ -847,7 +847,6 @@ export class Message extends PureComponent<Props, State> {
       isTapToViewError,
       isTapToViewExpired,
       readStatus,
-      shouldHideMetadata,
       status,
       text,
     }: Readonly<Props> = this.props
@@ -857,7 +856,7 @@ export class Message extends PureComponent<Props, State> {
       !expirationTimestamp &&
       !isPinned &&
       (!status || SENT_STATUSES.has(status)) &&
-      shouldHideMetadata
+      this.#shouldHideMetadata()
     ) {
       return MetadataPlacement.NotRendered;
     }
@@ -996,6 +995,13 @@ export class Message extends PureComponent<Props, State> {
     return (
       renderingContext !== 'StoryViewsNRepliesModal' && !isSignalConversation
     );
+  }
+
+  // The bubble layout leaves the status out of all but the last message of a
+  // run. The IRC layout has every message keep it, for its stylesheet to hide
+  // the checkmarks that would be noise, but not from a hovered row.
+  #shouldHideMetadata(): boolean {
+    return this.props.shouldHideMetadata && !this.#isIrcLayout();
   }
 
   // Widgets made for a bubble (polls, payments, voice messages, ...) get a
@@ -1234,7 +1240,6 @@ export class Message extends PureComponent<Props, State> {
       renderingContext,
       retryDeleteForEveryone,
       retryMessageSend,
-      shouldHideMetadata,
       shouldCollapseAbove,
       shouldCollapseBelow,
       showEditHistoryModal,
@@ -1400,7 +1405,7 @@ export class Message extends PureComponent<Props, State> {
       expirationLength ||
       expirationTimestamp ||
       isPinned ||
-      !shouldHideMetadata;
+      !this.#shouldHideMetadata();
 
     // Note: this has to be interactive for the case where text comes along with the
     // attachment. But we don't want the user to tab here unless that text exists.
