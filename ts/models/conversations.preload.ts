@@ -4507,7 +4507,7 @@ export class ConversationModel {
      * At this point, all attachments have been processed and written to disk as draft
      * attachments, via processAttachments. All transcodable images have been re-encoded
      * via canvas to remove EXIF data. Images above the high-quality threshold size have
-     * been scaled to high-quality JPEGs.
+     * been scaled to the high-quality level, which may have kept a PNG as PNG.
      *
      * If we choose to send images in standard quality, we need to scale them down
      * (potentially for the second time). When we do so, we also delete the current
