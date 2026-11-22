@@ -3657,6 +3657,12 @@ export class Message extends PureComponent<Props, State> {
               return;
             }
 
+            // Clicks in a portal (the message's menu, reaction picker) are
+            // not on the message
+            if (!event.currentTarget.contains(event.target as Node)) {
+              return;
+            }
+
             if (this.#hasSelectedText) {
               return;
             }
