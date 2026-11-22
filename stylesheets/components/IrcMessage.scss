@@ -162,6 +162,11 @@ $irc-gap: 10px;
   time.module-message__metadata__date {
     display: none;
   }
+
+  // With nothing but the time, it would leave an empty line after an image
+  &:not(:has(> :not(time.module-message__metadata__date))) {
+    display: none;
+  }
 }
 
 // Attachments, link previews and the like are blocks in the content column

@@ -1130,7 +1130,7 @@ export class Message extends PureComponent<Props, State> {
         isOutlineOnlyBubble={
           deletedForEveryone || (attachmentDroppedDueToSize && !text)
         }
-        isShowingImage={this.#isShowingImage()}
+        isShowingImage={!this.#isIrcLayout() && this.#isShowingImage()}
         isSticker={isStickerLike}
         isStickerReply={isStickerLike && Boolean(quote)}
         onWidthMeasured={isInline ? this.#updateMetadataWidth : undefined}
@@ -1292,7 +1292,9 @@ export class Message extends PureComponent<Props, State> {
       }
 
       if (isSticker || isImage(attachments) || this.#isVideo(attachments)) {
-        const bottomOverlay = !isSticker && !collapseMetadata;
+        // The gradient is for metadata on the image, which IRC rows put below
+        const bottomOverlay =
+          !isSticker && !collapseMetadata && !this.#isIrcLayout();
 
         return (
           <div className={containerClassName}>
@@ -3134,6 +3136,8 @@ export class Message extends PureComponent<Props, State> {
   #renderIrcContents(): ReactNode {
     const { contactLabel, contactNameColor, shouldCollapseAbove } = this.props;
     const text = this.#renderText();
+    // An empty body ('' rather than undefined) still renders an empty element
+    const hasText = text != null && this.props.text !== '';
     return (
       <>
         {this.#renderQuote()}
@@ -3145,7 +3149,7 @@ export class Message extends PureComponent<Props, State> {
           />
         )}
         {text}
-        {text != null && this.#renderMetadata()}
+        {hasText && this.#renderMetadata()}
         {this.#renderAttachment()}
         {this.#renderPreview()}
         {this.#renderAttachmentTooBig()}
@@ -3154,7 +3158,7 @@ export class Message extends PureComponent<Props, State> {
         {this.#renderEmbeddedContact()}
         {this.#renderUndownloadableTextAttachment()}
         {this.#renderAction()}
-        {text == null && this.#renderMetadata()}
+        {!hasText && this.#renderMetadata()}
       </>
     );
   }
