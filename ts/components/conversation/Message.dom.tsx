@@ -1844,11 +1844,12 @@ export class Message extends PureComponent<Props, State> {
     const willCollapseAbove = shouldCollapseAbove && !isContentAbove;
     const willCollapseBelow = shouldCollapseBelow && !isContentBelow;
 
-    const maybeSpacer = text
-      ? undefined
-      : this.#getMetadataPlacement() === MetadataPlacement.InlineWithText && (
-          <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
-        );
+    const maybeSpacer =
+      text || this.#isIrcLayout()
+        ? undefined
+        : this.#getMetadataPlacement() === MetadataPlacement.InlineWithText && (
+            <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
+          );
 
     const collapseAboveClassName =
       direction === 'incoming'
@@ -1940,10 +1941,11 @@ export class Message extends PureComponent<Props, State> {
               )}
             >
               {description}
-              {this.#getMetadataPlacement() ===
-                MetadataPlacement.InlineWithText && (
-                <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
-              )}
+              {!this.#isIrcLayout() &&
+                this.#getMetadataPlacement() ===
+                  MetadataPlacement.InlineWithText && (
+                  <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
+                )}
             </div>
             {this.#renderMetadata()}
           </div>
