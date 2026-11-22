@@ -204,6 +204,9 @@ $irc-gap: 8px;
   .module-message__attachment-container {
     width: fit-content;
     max-width: 100%;
+    // Matching the margin above it after text; without it, the next line's
+    // capitals come within 5px of its edge
+    margin-bottom: 4px;
     border-radius: 8px;
   }
 
