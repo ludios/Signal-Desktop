@@ -27,6 +27,7 @@ import { TimelineFloatingHeader } from './TimelineFloatingHeader.dom.tsx';
 import {
   getScrollAnchorBeforeUpdate,
   getWidthBreakpoint,
+  OLDER_MESSAGES_LOAD_CHUNK_SIZE,
   ScrollAnchor,
   TimelineMessageLoadingState,
   UnreadIndicatorPlacement,
@@ -865,7 +866,10 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
         !messageLoadingState && previousMessageLoadingState
           ? previousMessageLoadingState
           : undefined;
-      const numberToKeepAtTop = this.#maxVisibleRows * 5;
+      // Keep what was just loaded, and a few screens below it, so that we
+      //   don't discard the messages on screen
+      const numberToKeepAtTop =
+        OLDER_MESSAGES_LOAD_CHUNK_SIZE + this.#maxVisibleRows * 5;
       const shouldDiscardNewerMessages: boolean =
         !this.#isAtBottom() &&
         oldestUnseenIndex == null &&

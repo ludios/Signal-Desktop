@@ -193,7 +193,10 @@ import {
   sendContentMessageToGroup,
 } from '../util/sendToGroup.preload.ts';
 import { singleProtoJobQueue } from '../jobs/singleProtoJobQueue.preload.ts';
-import { TimelineMessageLoadingState } from '../util/timelineUtil.std.ts';
+import {
+  OLDER_MESSAGES_LOAD_CHUNK_SIZE,
+  TimelineMessageLoadingState,
+} from '../util/timelineUtil.std.ts';
 import { SeenStatus } from '../MessageSeenStatus.std.ts';
 import { getConversationIdForLogging } from '../util/idForLogging.dom.ts';
 import { getSendTarget } from '../util/getSendTarget.std.ts';
@@ -1978,7 +1981,7 @@ export class ConversationModel {
       const models = await getOlderMessagesByConversation({
         conversationId,
         includeStoryReplies: !isGroup(this.attributes),
-        limit: MESSAGE_LOAD_CHUNK_SIZE,
+        limit: OLDER_MESSAGES_LOAD_CHUNK_SIZE,
         messageId: oldestMessageId,
         receivedAt,
         sentAt,

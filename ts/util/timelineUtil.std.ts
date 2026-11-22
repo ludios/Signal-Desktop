@@ -21,6 +21,9 @@ const log = createLogger('timelineUtil');
 
 const COLLAPSE_WITHIN = 3 * MINUTE;
 
+// How many messages to load at once when scrolling up
+export const OLDER_MESSAGES_LOAD_CHUNK_SIZE = 120;
+
 export enum TimelineMessageLoadingState {
   // We start the enum at 1 because the default starting value of 0 is falsy.
   DoingInitialLoad = 1,
