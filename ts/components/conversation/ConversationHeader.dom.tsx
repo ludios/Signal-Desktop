@@ -1026,6 +1026,7 @@ function OutgoingCallButtons({
 
   switch (outgoingCallButtonStyle) {
     case OutgoingCallButtonStyle.None:
+      return null;
     case OutgoingCallButtonStyle.JustVideo:
     case OutgoingCallButtonStyle.Both:
       // Calls start from the conversation details or the shortcuts above
