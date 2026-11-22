@@ -210,6 +210,12 @@ export namespace AxoContextMenu {
           setDisableCurrentEvent(true);
         }
 
+        // A portal rendered inside the trigger, like a popover, isn't part
+        // of what the menu is for
+        if (target instanceof Node && !currentTarget.contains(target)) {
+          setDisableCurrentEvent(true);
+        }
+
         const selection = window.getSelection();
         if (
           selection != null &&
