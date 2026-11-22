@@ -68,7 +68,6 @@ $irc-gap: 10px;
   padding-inline: $irc-gap;
   white-space: nowrap;
   text-align: end;
-  font-weight: 600;
   line-height: $irc-line-height;
 
   .module-contact-name {
@@ -279,6 +278,7 @@ $irc-gap: 10px;
   .module-quote__primary__author {
     flex: none;
     max-width: 40%;
+    font-weight: normal;
     font-size: 13px;
     line-height: 18px;
     color: var(--axo-color-label-secondary);
