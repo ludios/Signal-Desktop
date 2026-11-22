@@ -160,12 +160,12 @@
     "description": "Additional detail about the sent media quality setting"
   },
   "icu:Preferences__pngquant-screenshots": {
-    "messageformat": "Send screenshots as 256-color PNG",
+    "messageformat": "Send most screenshots as 256-color PNG",
     "description": "Title for the setting that runs screenshots through pngquant before sending"
   },
   "icu:Preferences__pngquant-screenshots__description": {
-    "messageformat": "pngquant must be installed separately.",
-    "description": "Additional detail about the pngquant screenshots setting"
+    "messageformat": "Except screenshots that are almost all photo or video, aren't PNG files, were edited in Signal, or are still too big with 256 colors. pngquant must be installed separately.",
+    "description": "Additional detail about the pngquant screenshots setting: which screenshots it leaves alone, and that pngquant is a separate program"
   },
   "icu:Preferences__pngquant-path": {
     "messageformat": "pngquant location",
