@@ -390,7 +390,6 @@ function CollapseSetButton(
       onEdit={null}
       onReplyToMessage={null}
       onReplyPrivately={null}
-      onReact={null}
       onEndPoll={null}
       onRetryMessageSend={null}
       onRetryDeleteForEveryone={null}

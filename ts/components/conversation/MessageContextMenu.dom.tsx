@@ -2,21 +2,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useRef, type ReactNode, type JSX } from 'react';
+import classNames from 'classnames';
+import { Popover } from 'radix-ui';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import { AxoMenuBuilder } from '@signalapp/axo/AxoMenuBuilder';
+import { tw } from '@signalapp/axo/tw';
 import { isInternalFeaturesEnabled } from '../../util/isInternalFeaturesEnabled.std.ts';
 
 type MessageContextMenuProps = Readonly<{
   i18n: LocalizerType;
   renderer: AxoMenuBuilder.Renderer;
+  open?: boolean;
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
+  // Shown above the menu, while it's open
+  reactionPicker?: ReactNode;
+  // Hides the menu, leaving the reaction picker
+  isHidden?: boolean;
   onDebugMessage: (() => void) | null;
   onDownload: (() => void) | null;
   onEdit: (() => void) | null;
   onReplyToMessage: (() => void) | null;
   onReplyPrivately: (() => void) | null;
-  onReact: (() => void) | null;
   onEndPoll: (() => void) | null;
   onRetryMessageSend: (() => void) | null;
   onRetryDeleteForEveryone: (() => void) | null;
@@ -35,8 +42,11 @@ type MessageContextMenuProps = Readonly<{
 export function MessageContextMenu({
   i18n,
   renderer,
+  open,
   onOpenChange,
   disabled,
+  reactionPicker,
+  isHidden,
   onDebugMessage,
   onDownload,
   onEdit,
@@ -44,7 +54,6 @@ export function MessageContextMenu({
   onUnfavoriteSticker,
   onReplyToMessage,
   onReplyPrivately,
-  onReact,
   onEndPoll,
   onMoreInfo,
   onCopy,
@@ -60,7 +69,11 @@ export function MessageContextMenu({
   const shouldReturnFocusToTrigger = useRef(true);
 
   return (
-    <AxoMenuBuilder.Root renderer={renderer} onOpenChange={onOpenChange}>
+    <AxoMenuBuilder.Root
+      renderer={renderer}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
       <AxoMenuBuilder.Trigger disabled={disabled}>
         {children}
       </AxoMenuBuilder.Trigger>
@@ -71,6 +84,50 @@ export function MessageContextMenu({
           }
         }}
       >
+        {reactionPicker != null && (
+          <Popover.Root
+            open
+            onOpenChange={nextOpen => {
+              // Escape, while the picker is the topmost layer
+              if (!nextOpen) {
+                onOpenChange?.(false);
+              }
+            }}
+          >
+            <Popover.Anchor asChild>
+              <span
+                aria-hidden
+                className={classNames(
+                  isHidden && 'MessageContextMenu__anchor--hide-menu',
+                  tw('pointer-events-none absolute inset-0')
+                )}
+              />
+            </Popover.Anchor>
+            <Popover.Portal>
+              <Popover.Content
+                className={classNames(
+                  'MessageContextMenu__reactions',
+                  tw('legacy-z-index-context-menu')
+                )}
+                side="top"
+                align="start"
+                sideOffset={6}
+                collisionPadding={6}
+                // While a modal menu is open, Radix lets only layers mounted
+                // after it take pointer events, and this one may have mounted
+                // first. It's inside the menu, so clicks on it don't close
+                // the menu.
+                style={{ pointerEvents: 'auto' }}
+                // The menu keeps focus, and closes the picker as it closes
+                onOpenAutoFocus={event => event.preventDefault()}
+                onCloseAutoFocus={event => event.preventDefault()}
+                onInteractOutside={event => event.preventDefault()}
+              >
+                {reactionPicker}
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
         {onDownload && (
           <AxoMenuBuilder.Item symbol="download" onSelect={onDownload}>
             {i18n('icu:MessageContextMenu__download')}
@@ -99,11 +156,6 @@ export function MessageContextMenu({
             onSelect={onUnfavoriteSticker}
           >
             {i18n('icu:messageContextMenu__sticker--removeFavorite')}
-          </AxoMenuBuilder.Item>
-        )}
-        {onReact && (
-          <AxoMenuBuilder.Item symbol="heart-plus" onSelect={onReact}>
-            {i18n('icu:MessageContextMenu__react')}
           </AxoMenuBuilder.Item>
         )}
         {onReplyPrivately && (

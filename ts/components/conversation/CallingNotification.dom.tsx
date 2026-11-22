@@ -77,7 +77,6 @@ export const CallingNotification: FC<PropsType> = memo(
         onEdit={null}
         onReplyToMessage={null}
         onReplyPrivately={null}
-        onReact={null}
         onEndPoll={null}
         onRetryMessageSend={null}
         onRetryDeleteForEveryone={null}

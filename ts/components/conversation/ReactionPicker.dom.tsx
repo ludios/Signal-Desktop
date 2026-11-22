@@ -25,6 +25,7 @@ export type OwnProps = {
   /** Focus the first emoji button on mount; defaults to true */
   autoFocus?: boolean;
   i18n: LocalizerType;
+  onEmojiPickerOpenChange?: (open: boolean) => void;
   selected?: Emoji.Variant;
   onClose?: () => unknown;
   onPick: (emoji: Emoji.Variant) => unknown;
@@ -41,6 +42,7 @@ export const ReactionPicker = forwardRef<HTMLDivElement, Props>(
       autoFocus = true,
       i18n,
       onClose,
+      onEmojiPickerOpenChange,
       onPick,
       preferredReactionEmoji,
       selected,
@@ -72,9 +74,13 @@ export const ReactionPicker = forwardRef<HTMLDivElement, Props>(
       });
     }, []);
 
-    const handleFunEmojiPickerOpenChange = useCallback((open: boolean) => {
-      setEmojiPickerOpen(open);
-    }, []);
+    const handleFunEmojiPickerOpenChange = useCallback(
+      (open: boolean) => {
+        setEmojiPickerOpen(open);
+        onEmojiPickerOpenChange?.(open);
+      },
+      [onEmojiPickerOpenChange]
+    );
 
     const onSelectEmoji = useCallback(
       (emojiSelection: FunEmojiSelection) => {

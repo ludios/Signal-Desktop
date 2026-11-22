@@ -168,6 +168,9 @@ export function TimelineMessage(props: Props): JSX.Element {
 
   const [reactionPickerOpen, setReactionPickerOpen] = useState(false);
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
+  // Opened from the reactions above the context menu
+  const [contextMenuEmojiPickerOpen, setContextMenuEmojiPickerOpen] =
+    useState(false);
 
   // The reaction picker opens above the message's content
   const contentRef = useRef<HTMLDivElement>(null);
@@ -301,14 +304,41 @@ export function TimelineMessage(props: Props): JSX.Element {
       .filter(isNotNil);
   }, [groupedReactions]);
 
+  const pickReaction = useCallback(
+    (emoji: Emoji.Variant) => {
+      reactToMessage(id, {
+        emoji,
+        remove: emoji === selectedReaction,
+      });
+    },
+    [reactToMessage, id, selectedReaction]
+  );
+
   const handleMessageContextMenuOpenChange = useCallback(
     (open: boolean) => {
       setContextMenuOpen(open);
       if (open) {
+        setContextMenuEmojiPickerOpen(false);
         closeReactionPicker();
       }
     },
     [closeReactionPicker]
+  );
+
+  const closeContextMenu = useCallback(() => {
+    setContextMenuOpen(false);
+  }, []);
+
+  // The menu gives way to the full emoji picker, and closes with it
+  const handleContextMenuEmojiPickerOpenChange = useCallback(
+    (open: boolean) => {
+      if (open) {
+        setContextMenuEmojiPickerOpen(true);
+      } else {
+        closeContextMenu();
+      }
+    },
+    [closeContextMenu]
   );
 
   const renderMessageContextMenu = useCallback(
@@ -317,14 +347,31 @@ export function TimelineMessage(props: Props): JSX.Element {
         <MessageContextMenu
           i18n={i18n}
           renderer={renderer}
+          open={contextMenuOpen}
           onOpenChange={handleMessageContextMenuOpenChange}
+          reactionPicker={
+            canReact && contextMenuOpen
+              ? renderReactionPicker({
+                  autoFocus: false,
+                  selected: selectedReaction,
+                  onClose: closeContextMenu,
+                  onEmojiPickerOpenChange:
+                    handleContextMenuEmojiPickerOpenChange,
+                  onPick: emoji => {
+                    closeContextMenu();
+                    pickReaction(emoji);
+                  },
+                  messageEmojis,
+                })
+              : null
+          }
+          isHidden={contextMenuEmojiPickerOpen}
           onDownload={handleDownload}
           onEdit={
             canEditMessage ? () => setMessageToEdit(conversationId, id) : null
           }
           onReplyToMessage={canReply ? handleReplyToMessage : null}
           onReplyPrivately={canReplyPrivately ? () => replyPrivately(id) : null}
-          onReact={canReact ? handleReact : null}
           onEndPoll={canEndPoll ? () => endPoll(id) : null}
           onRetryMessageSend={canRetry ? () => retryMessageSend(id) : null}
           onRetryDeleteForEveryone={
@@ -385,13 +432,16 @@ export function TimelineMessage(props: Props): JSX.Element {
       canSelect,
       canEndPoll,
       canRetryDeleteForEveryone,
+      closeContextMenu,
+      contextMenuEmojiPickerOpen,
+      contextMenuOpen,
       conversationId,
       copyMessageText,
       handleDebugMessage,
       handleDownload,
       handleFavoriteSticker,
+      handleContextMenuEmojiPickerOpenChange,
       handleMessageContextMenuOpenChange,
-      handleReact,
       handleOpenPinMessageDialog,
       handleUnpinMessage,
       endPoll,
@@ -400,10 +450,14 @@ export function TimelineMessage(props: Props): JSX.Element {
       id,
       isFavoriteSticker,
       isPinned,
+      messageEmojis,
+      pickReaction,
       pushPanelForConversation,
+      renderReactionPicker,
       replyPrivately,
       retryDeleteForEveryone,
       retryMessageSend,
+      selectedReaction,
       setMessageToEdit,
       stickerRef,
       toggleDeleteMessagesModal,
@@ -441,10 +495,7 @@ export function TimelineMessage(props: Props): JSX.Element {
               onClose: closeReactionPicker,
               onPick: emoji => {
                 toggleReactionPicker(true);
-                reactToMessage(id, {
-                  emoji,
-                  remove: emoji === selectedReaction,
-                });
+                pickReaction(emoji);
               },
               messageEmojis,
             })}
@@ -459,9 +510,8 @@ export function TimelineMessage(props: Props): JSX.Element {
     closeReactionPicker,
     renderReactionPicker,
     selectedReaction,
-    reactToMessage,
+    pickReaction,
     toggleReactionPicker,
-    id,
     messageEmojis,
   ]);
 
