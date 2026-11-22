@@ -1,13 +1,52 @@
 // Copyright 2023 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useRef, type ReactNode, type JSX } from 'react';
+import {
+  useMemo,
+  useRef,
+  type ReactNode,
+  type JSX,
+  type RefObject,
+} from 'react';
 import classNames from 'classnames';
 import { Popover } from 'radix-ui';
 import type { LocalizerType } from '../../types/I18N.std.ts';
 import { AxoMenuBuilder } from '@signalapp/axo/AxoMenuBuilder';
 import { tw } from '@signalapp/axo/tw';
 import { isInternalFeaturesEnabled } from '../../util/isInternalFeaturesEnabled.std.ts';
+
+// How far the reaction picker overhangs the menu's side, so that its first
+// emoji is centered over the menu's icons: the picker's 1px border, 7px
+// padding and half its 40px buttons, less the menu's 6px padding, its items'
+// 6px padding and half their 16px icons
+const REACTION_PICKER_OVERHANG = 8;
+// Radix's collision padding, from the window's edges
+const COLLISION_PADDING = 6;
+
+// Where the reaction picker starts, above the menu: overhanging the menu's
+// start, or if the picker doesn't fit that way, so that it overhangs its end
+function createReactionPickerAnchor(
+  menuBoxRef: RefObject<HTMLElement | null>,
+  reactionPickerRef: RefObject<HTMLElement | null>
+) {
+  return {
+    // Lets Radix follow the menu as it moves
+    get contextElement() {
+      return menuBoxRef.current ?? undefined;
+    },
+    getBoundingClientRect() {
+      const menu = menuBoxRef.current?.getBoundingClientRect() ?? new DOMRect();
+      const width = reactionPickerRef.current?.offsetWidth ?? 0;
+      const startAligned = menu.left - REACTION_PICKER_OVERHANG;
+      const left =
+        startAligned + width <=
+        document.documentElement.clientWidth - COLLISION_PADDING
+          ? startAligned
+          : menu.right + REACTION_PICKER_OVERHANG - width;
+      return new DOMRect(left, menu.top, width, menu.height);
+    },
+  };
+}
 
 type MessageContextMenuProps = Readonly<{
   i18n: LocalizerType;
@@ -67,6 +106,17 @@ export function MessageContextMenu({
   children,
 }: MessageContextMenuProps): JSX.Element {
   const shouldReturnFocusToTrigger = useRef(true);
+  const menuBoxRef = useRef<HTMLSpanElement>(null);
+  const reactionPickerRef = useRef<HTMLDivElement>(null);
+
+  const reactionPickerAnchor = useMemo(
+    () => ({
+      // It reads the refs only when Radix measures it, after rendering
+      // oxlint-disable-next-line react/refs
+      current: createReactionPickerAnchor(menuBoxRef, reactionPickerRef),
+    }),
+    []
+  );
 
   return (
     <AxoMenuBuilder.Root
@@ -97,14 +147,16 @@ export function MessageContextMenu({
               }
             }}
           >
-            <Popover.Anchor asChild>
-              <span
-                aria-hidden
-                className={tw('pointer-events-none absolute inset-0')}
-              />
-            </Popover.Anchor>
+            {/* The menu's box */}
+            <span
+              ref={menuBoxRef}
+              aria-hidden
+              className={tw('pointer-events-none absolute inset-0')}
+            />
+            <Popover.Anchor virtualRef={reactionPickerAnchor} />
             <Popover.Portal>
               <Popover.Content
+                ref={reactionPickerRef}
                 aria-label={i18n('icu:reactToMessage')}
                 className={classNames(
                   'MessageContextMenu__reactions',
@@ -112,10 +164,8 @@ export function MessageContextMenu({
                 )}
                 side="top"
                 align="start"
-                // Centers the first emoji over the menu's icons
-                alignOffset={-8}
                 sideOffset={6}
-                collisionPadding={6}
+                collisionPadding={COLLISION_PADDING}
                 // While a modal menu is open, Radix lets only layers mounted
                 // after it take pointer events, and this one may have mounted
                 // first. It's inside the menu, so clicks on it don't close
