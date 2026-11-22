@@ -5,6 +5,7 @@ import { createLogger } from '../logging/log.std.ts';
 import * as Errors from '../types/errors.std.ts';
 import { DataReader } from '../sql/Client.dom.ts';
 import { getMessageById } from '../messages/getMessageById.dom.ts';
+import { AttachmentDownloadManager } from '../jobs/AttachmentDownloadManager.preload.ts';
 import { DAY } from './durations/index.std.ts';
 import { drop } from './drop.std.ts';
 import { getMessageQueueTime } from './getMessageQueueTime.std.ts';
@@ -34,10 +35,12 @@ export function startAttachmentDownloadSweeps(): void {
 async function sweep(): Promise<void> {
   let messageIds: Array<string>;
   try {
+    // Let the query see the jobs queued just before, as by the startup flush
+    await AttachmentDownloadManager.saveBatchedJobs();
     messageIds = await DataReader.getMessageIdsWithUndownloadedAttachments({
       // Generous, like the cutoff for backup imports in
-      // AttachmentDownloadManager: anything older is gone from the transit
-      // tier, and asking the primary for it is less likely to help
+      // AttachmentDownloadManager, so as to cover whatever the transit tier
+      // may still have
       sentAfter: Date.now() - 2 * getMessageQueueTime(),
     });
   } catch (error) {

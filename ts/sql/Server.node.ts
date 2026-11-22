@@ -3244,8 +3244,9 @@ function getMostRecentAttachmentUploadData(
 }
 
 // Messages sent after `sentAfter` with an attachment that we haven't
-// downloaded or given up on, that the transit tier may still have, and that
-// no download job is working on
+// downloaded or given up on and that has a transit-tier location, leaving out
+// messages with any download job: the sweep will find the rest of their
+// attachments once the job is done.
 function getMessageIdsWithUndownloadedAttachments(
   db: ReadableDB,
   { sentAfter }: { sentAfter: number }

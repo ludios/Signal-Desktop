@@ -2378,8 +2378,12 @@ async function startApp(): Promise<void> {
 
     setBatchingStrategy(false);
     StartupQueue.flush();
-    await flushAttachmentDownloadQueue();
-    startAttachmentDownloadSweeps();
+    try {
+      await flushAttachmentDownloadQueue();
+    } finally {
+      // Even (and most of all) when the flush failed
+      startAttachmentDownloadSweeps();
+    }
 
     // Kick off a profile refresh if necessary, but don't wait for it, as failure is
     //   tolerable.
