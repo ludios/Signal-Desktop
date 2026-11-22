@@ -1004,7 +1004,8 @@ export class Message extends PureComponent<Props, State> {
 
   // The bubble layout leaves the status out of all but the last message of a
   // run. The IRC layout has every message of ours keep it, for its stylesheet
-  // to hide the checkmarks that would be noise, but not from a hovered row.
+  // to hide the checkmarks that would be noise, but not from a focused row or
+  // one with its menu or reaction picker open.
   // Others' messages would only gain the time, which the IRC layout hides.
   #shouldHideMetadata(): boolean {
     const { direction, shouldHideMetadata } = this.props;

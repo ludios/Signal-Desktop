@@ -17,7 +17,7 @@ type MessageType = Readonly<{
 /**
  * Of the messages with the given ids, oldest first, the newest that shows a
  * delivered, read or viewed checkmark. The IRC layout hides those checkmarks
- * on other rows that aren't hovered, as noise.
+ * on other rows, as noise, unless a row is focused or has a popup open.
  */
 export function getNewestReceiptMessageId(
   ids: ReadonlyArray<string>,
