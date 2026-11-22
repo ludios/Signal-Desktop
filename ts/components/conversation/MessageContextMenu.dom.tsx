@@ -56,7 +56,7 @@ type MessageContextMenuProps = Readonly<{
   disabled?: boolean;
   // Shown above the menu, while it's open
   reactionPicker?: ReactNode;
-  // Hides the menu, leaving the reaction picker
+  // While the reaction picker is shown, hides the menu, leaving the picker
   isHidden?: boolean;
   onDebugMessage: (() => void) | null;
   onDownload: (() => void) | null;
@@ -146,6 +146,8 @@ export function MessageContextMenu({
               }
             }}
           >
+            {/* Goes with the strip. If Axo menus faded out on closing (they
+                don't), it would have to stay through the fade. */}
             {isHidden && (
               <span hidden className="MessageContextMenu__hide-menu" />
             )}
