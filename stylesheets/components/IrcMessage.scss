@@ -709,7 +709,8 @@ span.module-message__irc-label {
 // As in TheLounge, a selection can start anywhere in a row, and it takes in
 // the time and the sender too. Of the content, only the text is selectable
 // and so copied: quotes, widgets and reactions keep their clicks, and the
-// sender's name there is for screen readers.
+// sender's name there is for screen readers. Nor are the text's buttons
+// ("Read more"), which aren't its words.
 .module-message--irc {
   user-select: text;
 
@@ -718,6 +719,7 @@ span.module-message__irc-label {
     .module-message__author,
     .module-message__author_with_sticker,
     .module-message__container > div > :not(.module-message__text),
+    .module-message__text button,
     .module-message__reactions
   ) {
     user-select: none;
