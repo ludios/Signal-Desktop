@@ -29,10 +29,7 @@ import {
   getUndownloadedAttachmentSignature,
 } from './Attachment.std.ts';
 import { AttachmentDownloadUrgency } from '../types/AttachmentDownload.std.ts';
-import {
-  getMaximumAutoDownloadSize,
-  isAttachmentTooLarge,
-} from '../types/AttachmentSize.std.ts';
+import { isAttachmentTooLarge } from '../types/AttachmentSize.std.ts';
 import type { LinkPreviewType } from '../types/message/LinkPreviews.std.ts';
 import { strictAssert } from './assert.std.ts';
 import { isNotNil } from './isNotNil.std.ts';
@@ -53,7 +50,6 @@ import {
   itemStorage,
   DEFAULT_AUTO_DOWNLOAD_ATTACHMENT,
 } from '../textsecure/Storage.dom.ts';
-import * as RemoteConfig from '../RemoteConfig.std.ts';
 
 const defaultLogger = createLogger('queueAttachmentDownloads');
 
@@ -133,20 +129,11 @@ function isAutoDownloadEnabled(
     DEFAULT_AUTO_DOWNLOAD_ATTACHMENT
   );
 
-  if (!autoDownloadAttachment[disposition]) {
-    return false;
-  }
-
-  if (
-    isAttachmentTooLarge({
-      plaintextSize: attachment.size,
-      ciphertextLimit: getMaximumAutoDownloadSize(RemoteConfig.getValue),
-    })
-  ) {
-    return false;
-  }
-
-  return true;
+  // Unlike upstream, ignore the server's maximum auto-download size: an
+  // attachment that waits for a click is lost once it expires from the
+  // transit tier. The download job still refuses anything over the maximum
+  // incoming size.
+  return autoDownloadAttachment[disposition];
 }
 
 // Receive logic
