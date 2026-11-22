@@ -380,7 +380,9 @@ $irc-gap: 10px;
   border: 1px solid var(--axo-color-border-primary);
   border-radius: 8px;
   background: var(--axo-color-surface-primary);
-  visibility: hidden;
+  // Hidden by opacity as upstream, so it stays in the accessibility tree, but
+  // it must not catch clicks meant for the row above while invisible
+  pointer-events: none;
 
   & > * {
     margin: 0;
@@ -393,7 +395,7 @@ $irc-gap: 10px;
   .module-message__buttons,
 .module-message--irc
   .module-message__buttons:has([data-axo-dropdownmenu-state='open']) {
-  visibility: visible;
+  pointer-events: auto;
 }
 
 // Widgets made for a bubble keep a bubble's geometry, as a card in the
