@@ -686,6 +686,7 @@ export function Preferences({
   keyTransparencySelfHealth,
   weArePrimaryDevice,
 }: PropsType): JSX.Element {
+  const pngquantPathId = useId();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [superConfirmDelete, setSuperConfirmDelete] = useState(false);
   const [confirmStoriesOff, setConfirmStoriesOff] = useState(false);
@@ -2082,13 +2083,17 @@ export function Preferences({
             )}
           >
             <AxoFieldList.Item>
+              <label htmlFor={pngquantPathId} className={tw('sr-only')}>
+                {i18n('icu:Preferences__pngquant-path')}
+              </label>
               <AxoTextField.Root
+                id={pngquantPathId}
                 value={pngquantPath}
                 onValueChange={onPngquantPathChange}
                 maxGraphemes={1024}
                 maxBytes={4096}
               >
-                <AxoTextField.Input placeholder="pngquant" />
+                <AxoTextField.Input placeholder="pngquant" spellCheck={false} />
               </AxoTextField.Root>
             </AxoFieldList.Item>
           </AxoFieldList.Root>
