@@ -18,7 +18,8 @@ $irc-time-width-12-hour: 78px;
 $irc-author-width: 148px;
 $irc-author-width-medium: 120px;
 $irc-author-width-narrow: 92px;
-// Around the sender's name, so on both sides of the rule after it
+// Padding on both sides of the sender column, and between the rule and the
+// content
 $irc-gap: 8px;
 // Rows are padded by $irc-row-gap at the bottom, and at the top by
 // $irc-run-gap if they start a run (or are a notification), else by
