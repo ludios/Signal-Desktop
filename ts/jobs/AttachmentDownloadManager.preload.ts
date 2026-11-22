@@ -686,13 +686,21 @@ export async function runDownloadAttachmentJob({
         return { status: 'finished' };
       }
 
+      const canRetryFromBackup =
+        isDownloadableFromBackupTier(job.attachment, {
+          hasMediaBackups: options.hasMediaBackups,
+        }) || wasImportedFromLocalBackup(job.attachment);
+
       // Unlike upstream, also ask when nobody clicked, so that an attachment
-      // we didn't download before the transit tier dropped it isn't lost.
-      // Not for backup imports, for which the primary could have hundreds to
-      // upload.
+      // we didn't download before the transit tier dropped it isn't lost:
+      // once the transit tier has said it's gone (rather than for one we
+      // already gave up on) and no backup can make up for it. Not for backup
+      // imports, for which the primary could have hundreds to upload.
       const canBackfill =
         (job.isManualDownload ||
-          job.source === AttachmentDownloadSource.STANDARD) &&
+          (job.source === AttachmentDownloadSource.STANDARD &&
+            isDownloadableFromTransitTier(job.attachment) &&
+            !canRetryFromBackup)) &&
         isBackfillable({
           attachment: erroredAttachment,
           attachmentType: job.attachmentType,
@@ -704,12 +712,14 @@ export async function runDownloadAttachmentJob({
           `${logId}: Attachment could not be downloaded from transit tier; requesting backfill.`
         );
 
-        await addAttachmentToMessage(
-          job.messageId,
-          { ...erroredAttachment, pending: true },
-          logId,
-          { type: job.attachmentType }
-        );
+        if (job.isManualDownload) {
+          await addAttachmentToMessage(
+            job.messageId,
+            { ...erroredAttachment, pending: true },
+            logId,
+            { type: job.attachmentType }
+          );
+        }
 
         await AttachmentDownloadManager.requestBackfill(message.attributes, {
           quiet: !job.isManualDownload,
@@ -717,12 +727,7 @@ export async function runDownloadAttachmentJob({
         return { status: 'finished' };
       }
 
-      if (
-        isDownloadableFromBackupTier(job.attachment, {
-          hasMediaBackups: options.hasMediaBackups,
-        }) ||
-        wasImportedFromLocalBackup(job.attachment)
-      ) {
+      if (canRetryFromBackup) {
         return { status: 'retry' };
       }
 

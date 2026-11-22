@@ -77,9 +77,11 @@ function isBackfillEnabled(): boolean {
 export class AttachmentBackfill {
   readonly #pendingRequests = new Map<
     ReadonlyMessageAttributesType['id'],
-    // `quiet` requests, which we make on our own rather than for a click,
-    // don't show their failures
-    { timer: NodeJS.Timeout; quiet: boolean }
+    // We make `quiet` requests on our own rather than for a click. They have
+    // no timeout, show no failures and mark no attachment as pending, and they
+    // stay here until the primary answers, so that we know its answer when it
+    // comes late.
+    { timer: NodeJS.Timeout | undefined; quiet: boolean }
   >();
 
   public async request(
@@ -105,7 +107,10 @@ export class AttachmentBackfill {
 
     const existingRequest = this.#pendingRequests.get(message.id);
     if (existingRequest != null) {
-      existingRequest.quiet &&= quiet;
+      if (existingRequest.quiet && !quiet) {
+        existingRequest.quiet = false;
+        existingRequest.timer = this.#startTimeout(message.id);
+      }
       return;
     }
 
@@ -115,10 +120,7 @@ export class AttachmentBackfill {
     }
 
     this.#pendingRequests.set(message.id, {
-      timer: setTimeout(
-        () => drop(this.#onTimeout(message.id)),
-        REQUEST_TIMEOUT
-      ),
+      timer: quiet ? undefined : this.#startTimeout(message.id),
       quiet,
     });
 
@@ -168,9 +170,7 @@ export class AttachmentBackfill {
       }
 
       if (pendingRequest.quiet) {
-        // Give up as on a timeout, which clears the pending state that would
-        // otherwise leave a spinner behind
-        await this.#onTimeout(message.id);
+        this.#pendingRequests.delete(message.id);
         return;
       }
 
@@ -382,6 +382,12 @@ export class AttachmentBackfill {
       });
     }
 
+    // A quiet request marked nothing as pending, so download what the primary
+    // uploaded again as if the message had just come in
+    if (pendingRequest?.quiet) {
+      await queueAttachmentDownloads(message, { isManualDownload: false });
+    }
+
     // Save after queueing because queuing might update attributes
     await window.MessageCache.saveMessage(message.attributes);
   }
@@ -425,8 +431,11 @@ export class AttachmentBackfill {
     return isBackfillEnabled();
   }
 
+  #startTimeout(messageId: string): NodeJS.Timeout {
+    return setTimeout(() => drop(this.#onTimeout(messageId)), REQUEST_TIMEOUT);
+  }
+
   async #onTimeout(messageId: string): Promise<void> {
-    const quiet = this.#pendingRequests.get(messageId)?.quiet ?? false;
     const message = await getMessageById(messageId);
 
     this.#pendingRequests.delete(messageId);
@@ -495,10 +504,8 @@ export class AttachmentBackfill {
       );
     }
 
-    if (!quiet) {
-      window.reduxActions.globalModals.showBackfillFailureModal(
-        BackfillFailureModalKind.Timeout
-      );
-    }
+    window.reduxActions.globalModals.showBackfillFailureModal(
+      BackfillFailureModalKind.Timeout
+    );
   }
 }

@@ -1184,8 +1184,31 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
     assert.deepStrictEqual(getSavedAttachment(job.messageId), {
       ...omit(job.attachment, ['cdnKey', 'cdnNumber', 'id']),
       error: true,
-      pending: true,
+      pending: false,
     });
+  });
+
+  it('does not request backfill for automatic downloads without transit-tier info', async () => {
+    sandbox
+      .stub(window.ConversationController, 'areWePrimaryDevice')
+      .returns(false);
+    const requestBackfill = sandbox
+      .stub(AttachmentDownloadManager, 'requestBackfill')
+      .resolves();
+    const job = composeJob({
+      messageId: 'messageId',
+      receivedAt: Date.now(),
+      attachmentOverrides: { error: true },
+      jobOverrides: {
+        isManualDownload: false,
+      },
+    });
+    await saveMessageForJob(job);
+
+    const result = await runJobWithTransitTierError({ job });
+
+    assert.strictEqual(result.status, 'finished');
+    assert.strictEqual(requestBackfill.callCount, 0);
   });
 
   it('does not request backfill for backup imports missing from transit tier', async () => {
@@ -1284,6 +1307,9 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
   });
 
   it('retries backup-tier attachments missing from transit tier', async () => {
+    sandbox
+      .stub(window.ConversationController, 'areWePrimaryDevice')
+      .returns(false);
     const requestBackfill = sandbox
       .stub(AttachmentDownloadManager, 'requestBackfill')
       .resolves();
@@ -1316,6 +1342,9 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
   });
 
   it('retries local-backup attachments missing from transit tier', async () => {
+    sandbox
+      .stub(window.ConversationController, 'areWePrimaryDevice')
+      .returns(false);
     const requestBackfill = sandbox
       .stub(AttachmentDownloadManager, 'requestBackfill')
       .resolves();
