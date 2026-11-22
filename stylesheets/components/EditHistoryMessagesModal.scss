@@ -35,9 +35,10 @@
   }
 }
 
-// Wide, as the text of IRC-style rows wraps about as in the timeline, but
-// within a narrow window and the dialog's 4px margins: the text wraps rather
-// than scroll sideways
-.axo-dialog-content-lg:has(.EditHistoryMessagesModal) {
-  max-width: calc(100vw - 8px);
+// Wide, for the text of IRC-style rows, but narrower in a narrow window, down
+// to Axo's minimum width of 320px: the dialog shrinks to its host's width,
+// which the host's layout would otherwise grow to fit, so the text wraps
+// rather than scroll sideways
+.axo-dialog-host-layout:has(.EditHistoryMessagesModal) {
+  min-width: 0;
 }
