@@ -53,7 +53,8 @@ const MESSAGE_DEFAULT_PROPS = {
   markAttachmentAsCorrupted: shouldNeverBeCalled,
   messageExpanded: shouldNeverBeCalled,
   handleClickCtaButton: shouldNeverBeCalled,
-  onReplyToMessage: shouldNeverBeCalled,
+  // A double-click beside a version's text, as in the message's details
+  onReplyToMessage: noop,
   onToggleSelect: shouldNeverBeCalled,
   openGiftBadge: shouldNeverBeCalled,
   openLink: shouldNeverBeCalled,
