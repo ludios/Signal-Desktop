@@ -5,6 +5,10 @@ import { spawn } from 'node:child_process';
 
 import { SECOND } from './durations/index.std.ts';
 
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+
 /**
  * Quantizes a PNG to at most 256 colors with an external pngquant
  * (https://pngquant.org/).
@@ -29,12 +33,18 @@ export async function pngquant(
     child.stdin.on('error', () => undefined);
     child.on('error', reject);
     child.on('close', (code, signal) => {
-      if (code === 0) {
-        resolve(Buffer.concat(stdout));
-        return;
+      const output = Buffer.concat(stdout);
+      if (code !== 0) {
+        const errors = Buffer.concat(stderr).toString().trim();
+        reject(new Error(`pngquant exited with ${signal ?? code}: ${errors}`));
+      } else if (
+        !output.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)
+      ) {
+        // E.g. the configured path is some other program
+        reject(new Error('pngquant: output is not a PNG'));
+      } else {
+        resolve(output);
       }
-      const output = Buffer.concat(stderr).toString().trim();
-      reject(new Error(`pngquant exited with ${signal ?? code}: ${output}`));
     });
     child.stdin.end(png);
   });
