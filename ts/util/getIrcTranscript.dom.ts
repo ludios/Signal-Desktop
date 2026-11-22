@@ -3,7 +3,8 @@
 
 const MESSAGE = '.module-message--irc';
 const EVENT = '.module-irc-notification';
-const ROW = `${MESSAGE}, ${EVENT}`;
+const DAY = '[data-irc-day]';
+const ROW = `${MESSAGE}, ${EVENT}, ${DAY}`;
 const TIME = ':scope > .module-message__irc-time';
 const AUTHOR = ':scope > .module-message__irc-author';
 const CONTENT =
@@ -13,6 +14,7 @@ const CONTENT =
  * What a copy of rows of the IRC-style timeline puts on the clipboard: a line
  * per row, like TheLounge's
  *
+ *     --- Friday, November 20, 2026
  *     19:48:12 <Alice> Anyone up for the gym tomorrow?
  *     19:53:12 *** Alice set the disappearing message time to 8 hours.
  *
@@ -76,6 +78,12 @@ function getLine(
   range: Range,
   row: Element
 ): Array<string> {
+  // A day's header has the full date, for which it shows "Today" and so on
+  const day = row.getAttribute('data-irc-day');
+  if (day != null) {
+    return [`--- ${day}`];
+  }
+
   const getText = (column: string) =>
     getSelectedText(selection, range, row.querySelector(column));
   const time = getText(TIME);

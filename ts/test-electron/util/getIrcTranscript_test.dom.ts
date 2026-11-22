@@ -5,11 +5,12 @@ import { assert } from 'chai';
 
 import { getIrcTranscript } from '../../util/getIrcTranscript.dom.ts';
 
-// What getIrcTranscript relies on from the app's styles: rows are selectable,
-// the sender's name for screen readers, quotes and buttons in events aren't,
-// and text keeps its line breaks
+// What getIrcTranscript relies on from the app's styles: rows and day headers
+// are selectable, the sender's name for screen readers, quotes and buttons in
+// events aren't, and text keeps its line breaks
 const STYLES = `
   .test-timeline { user-select: none; }
+  [data-irc-day] { user-select: text; }
   .module-message--irc, .module-irc-notification {
     display: flex;
     user-select: text;
@@ -62,6 +63,12 @@ function text(value: string): HTMLElement {
   return element('div', 'module-message__text', value);
 }
 
+function day(date: string, shown: string): HTMLElement {
+  const result = element('div', '', element('div', '', shown));
+  result.dataset.ircDay = date;
+  return result;
+}
+
 function event(time: string, ...content: Array<Node | string>): HTMLElement {
   return element(
     'div',
@@ -81,7 +88,8 @@ describe('getIrcTranscript', () => {
     timeline = element(
       'div',
       'test-timeline',
-      element('div', 'test-date-header', 'Today'),
+      day('Friday, November 20, 2026', 'Today'),
+      element('div', 'test-unread', '3 unread messages'),
       message('19:48:12', 'Alice', text('Anyone up for the gym tomorrow?')),
       message(
         '19:48:52',
@@ -143,6 +151,7 @@ describe('getIrcTranscript', () => {
     assert.strictEqual(
       getIrcTranscript(selection),
       [
+        '--- Friday, November 20, 2026',
         '19:48:12 <Alice> Anyone up for the gym tomorrow?',
         '19:48:52 <Sam> Yes, after work',
         '19:49:00 *** Alice updated the group.',
@@ -205,8 +214,8 @@ describe('getIrcTranscript', () => {
   });
 
   it('copies a selection outside the rows as usual', () => {
-    const header = timeline.firstChild;
-    assert.isNotNull(header);
-    assert.isUndefined(getIrcTranscript(select(header, 0, header, 1)));
+    const unread = timeline.querySelector('.test-unread');
+    assert.isNotNull(unread);
+    assert.isUndefined(getIrcTranscript(select(unread, 0, unread, 1)));
   });
 });

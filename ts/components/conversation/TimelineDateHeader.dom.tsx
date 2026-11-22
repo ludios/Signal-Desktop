@@ -5,9 +5,16 @@ import type { JSX, ReactElement } from 'react';
 import { useEffect, useState } from 'react';
 import * as durations from '../../util/durations/index.std.ts';
 import type { LocalizerType } from '../../types/Util.std.ts';
-import { formatDate } from '../../util/formatTimestamp.dom.ts';
+import { formatDate, formatTimestamp } from '../../util/formatTimestamp.dom.ts';
 import { Time } from '../Time.dom.tsx';
 import { tw } from '@signalapp/axo/tw';
+
+const FULL_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+};
 
 export function TimelineDateHeader({
   i18n,
@@ -21,13 +28,15 @@ export function TimelineDateHeader({
   noPaddingTop?: boolean;
 }>): ReactElement {
   if (!isSignalConversation) {
-    // A centered date between two rules, like in Discord
+    // A centered date between two rules, like in Discord. Like the rows, it's
+    // selectable, and copies of rows have the full date, even for "Today".
     return (
       <div
         className={tw(
-          'flex items-center gap-3 px-4 pb-1',
+          'flex items-center gap-3 px-4 pb-1 select-text',
           noPaddingTop ? 'pt-0' : 'pt-4'
         )}
+        data-irc-day={formatTimestamp(timestamp, FULL_DATE_OPTIONS)}
       >
         <div className={tw('grow border-t border-secondary')} />
         <div className={tw('type-body-small font-medium text-secondary')}>
