@@ -9,24 +9,29 @@ const TIME = ':scope > .module-message__irc-time';
 const AUTHOR = ':scope > .module-message__irc-author';
 const CONTENT =
   ':scope > :is(.module-message__container-outer, .module-irc-notification__contents)';
+const TEXT = '.module-message__text';
 
 /**
  * What a copy of rows of the IRC-style timeline puts on the clipboard: a line
- * per row, like TheLounge's
+ * per row, like TheLounge's, with a message's own line breaks kept
  *
  *     --- Friday, November 20, 2026
  *     19:48:12 <Alice> Anyone up for the gym tomorrow?
  *     19:53:12 *** Alice set the disappearing message time to 8 hours.
  *
- * Of each column, it has the text that the selection shows. Undefined when
- * that text is all in one column, which copies as usual, so that a message's
- * text keeps its formatting and a name doesn't get brackets.
+ * Of each column, it has the text that the selection shows, so a name selected
+ * alone has no brackets. Undefined outside the rows, and within a message's
+ * text, which copies as usual to keep its formatting for the composer.
  */
 export function getIrcTranscript(selection: Selection): string | undefined {
   if (selection.rangeCount !== 1 || selection.isCollapsed) {
     return undefined;
   }
   const range = selection.getRangeAt(0);
+  const text = closest(range.startContainer, TEXT);
+  if (text != null && text === closest(range.endContainer, TEXT)) {
+    return undefined;
+  }
   const rows = getRowsInRange(range);
   if (rows.length === 0) {
     return undefined;
@@ -34,11 +39,8 @@ export function getIrcTranscript(selection: Selection): string | undefined {
 
   const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
   try {
-    const lines = rows.map(row => getLine(selection, range, row));
-    if (lines.flat().length <= 1) {
-      return undefined;
-    }
-    return lines
+    return rows
+      .map(row => getLine(selection, range, row))
       .filter(parts => parts.length > 0)
       .map(parts => parts.join(' '))
       .join('\n');
@@ -54,19 +56,19 @@ export function getIrcTranscript(selection: Selection): string | undefined {
   }
 }
 
-function getRowsInRange(range: Range): Array<Element> {
-  const { commonAncestorContainer } = range;
-  const ancestor =
-    commonAncestorContainer instanceof Element
-      ? commonAncestorContainer
-      : commonAncestorContainer.parentElement;
-  if (ancestor == null) {
-    return [];
-  }
+function closest(node: Node, selector: string): Element | null {
+  const element = node instanceof Element ? node : node.parentElement;
+  return element?.closest(selector) ?? null;
+}
 
-  const row = ancestor.closest(ROW);
+function getRowsInRange(range: Range): Array<Element> {
+  const { commonAncestorContainer: ancestor } = range;
+  const row = closest(ancestor, ROW);
   if (row != null) {
     return [row];
+  }
+  if (!(ancestor instanceof Element || ancestor instanceof Document)) {
+    return [];
   }
   return Array.from(ancestor.querySelectorAll(ROW)).filter(element =>
     range.intersectsNode(element)
@@ -87,10 +89,12 @@ function getLine(
   const getText = (column: string) =>
     getSelectedText(selection, range, row.querySelector(column));
   const time = getText(TIME);
-  const author = getText(AUTHOR);
   const content = getText(CONTENT);
   if (row.matches(MESSAGE)) {
-    return [time, author && `<${author}>`, content].filter(Boolean);
+    const author = getText(AUTHOR);
+    // A name alone is copied as it is rather than as a sender
+    const sender = author && (time || content) ? `<${author}>` : author;
+    return [time, sender, content].filter(Boolean);
   }
 
   // Events have stars in the sender column, like TheLounge's status lines.

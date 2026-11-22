@@ -211,14 +211,28 @@ describe('getIrcTranscript', () => {
     assert.strictEqual(selection.focusOffset, 7);
   });
 
-  it('copies a selection within a column as usual', () => {
+  it("copies a selection within a message's text as usual", () => {
     assert.isUndefined(
       getIrcTranscript(select(textNode(1), 0, textNode(1), 3))
     );
+  });
 
+  it('copies a name alone without brackets', () => {
     const name = timeline.querySelector('.module-message__irc-author span');
     assert.isNotNull(name);
-    assert.isUndefined(getIrcTranscript(select(name, 0, name, 1)));
+    assert.strictEqual(getIrcTranscript(select(name, 0, name, 1)), 'Alice');
+  });
+
+  it("copies only the text of a triple-click's selection", () => {
+    // It ends at the start of the next row
+    const nextTime = timeline.querySelectorAll('.module-message__irc-time')[1];
+    assert.isDefined(nextTime);
+    const selection = select(textNode(0), 0, nextTime, 0);
+
+    assert.strictEqual(
+      getIrcTranscript(selection),
+      'Anyone up for the gym tomorrow?'
+    );
   });
 
   it('copies a selection outside the rows as usual', () => {
