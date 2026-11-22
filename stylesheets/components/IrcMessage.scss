@@ -435,6 +435,7 @@ $irc-gap: 8px;
   .axo-chat-event-body {
     max-width: none;
     text-align: start;
+    line-height: $irc-line-height;
   }
 }
 
