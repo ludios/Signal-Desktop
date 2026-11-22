@@ -409,6 +409,7 @@ const actions = {
     'showAttachmentDownloadStillInProgressToast'
   ),
   showContactModal: action('showContactModal'),
+  showEditHistoryModal: action('showEditHistoryModal'),
   showConversation: action('showConversation'),
   showExpiredIncomingTapToViewToast: action(
     'showExpiredIncomingTapToViewToast'
