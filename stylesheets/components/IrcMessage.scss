@@ -254,6 +254,14 @@ $irc-gap: 8px;
     > .module-message__sticker-container:first-child {
     margin-top: 2px;
   }
+
+  // Without text, the status, timer and so on follow an attachment on its
+  // last line instead of taking a line of their own
+  .module-message__attachment-container:has(+ .module-message__metadata),
+  .module-message__sticker-container:has(+ .module-message__metadata) {
+    display: inline-block;
+    vertical-align: bottom;
+  }
 }
 
 // Link previews look like Discord embeds: a card with a bar on the left, text
