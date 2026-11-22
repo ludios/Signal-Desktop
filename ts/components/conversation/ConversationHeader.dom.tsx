@@ -365,19 +365,7 @@ export const ConversationHeader = memo(function ConversationHeader({
               onViewConversationDetails={onViewConversationDetails}
               isSignalConversation={isSignalConversation ?? false}
             />
-            <div className={tw(`flex flex-row gap-1 px-4 @min-[500px]:gap-3`)}>
-              {!isSmsOnlyOrUnregistered &&
-                !isReservedConversation &&
-                !isTerminated && (
-                  <OutgoingCallButtons
-                    conversation={conversation}
-                    hasActiveCall={hasActiveCall}
-                    i18n={i18n}
-                    onOutgoingAudioCall={onOutgoingAudioCall}
-                    onOutgoingVideoCall={onOutgoingVideoCall}
-                    outgoingCallButtonStyle={outgoingCallButtonStyle}
-                  />
-                )}
+            <div className={tw(`flex flex-row gap-1 @min-[500px]:gap-3`)}>
               {isSignalConversation ? (
                 <AxoIconButton.Root
                   symbol={isMuted ? 'bell-slash' : 'bell'}
@@ -461,6 +449,20 @@ export const ConversationHeader = memo(function ConversationHeader({
                   onViewConversationDetails={onViewConversationDetails}
                 />
               </AxoDropdownMenu.Root>
+            </div>
+            <div className={tw(`ms-auto flex pe-4`)}>
+              {!isSmsOnlyOrUnregistered &&
+                !isReservedConversation &&
+                !isTerminated && (
+                  <OutgoingCallButtons
+                    conversation={conversation}
+                    hasActiveCall={hasActiveCall}
+                    i18n={i18n}
+                    onOutgoingAudioCall={onOutgoingAudioCall}
+                    onOutgoingVideoCall={onOutgoingVideoCall}
+                    outgoingCallButtonStyle={outgoingCallButtonStyle}
+                  />
+                )}
             </div>
           </div>
         </AxoDragRegion.Root>
