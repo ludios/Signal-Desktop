@@ -28,13 +28,14 @@ export function TimelineDateHeader({
   noPaddingTop?: boolean;
 }>): ReactElement {
   if (!isSignalConversation) {
-    // A centered date between two rules, like in Discord. Like the rows, it's
-    // selectable, and copies of rows have the full date, even for "Today".
+    // A centered date between two rules, like in Discord, as far from the
+    // row above as from the row below. Like the rows, it's selectable, and
+    // copies of rows have the full date, even for "Today".
     return (
       <div
         className={tw(
           'flex items-center gap-3 px-4 pb-1 select-text',
-          noPaddingTop ? 'pt-0' : 'pt-4'
+          noPaddingTop ? 'pt-0' : 'pt-1'
         )}
         data-irc-day={formatTimestamp(timestamp, FULL_DATE_OPTIONS)}
       >
