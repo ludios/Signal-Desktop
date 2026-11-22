@@ -2,16 +2,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { MessageModel } from '../models/messages.dom.ts';
+import type { MessageAttributesType } from '../model-types.std.ts';
+import type { AttachmentType } from '../types/Attachment.std.ts';
 
 import { createLogger } from '../logging/log.std.ts';
+import * as MIME from '../types/MIME.std.ts';
 
 import { DataWriter } from '../sql/Client.dom.ts';
-import { getMessageById } from '../messages/getMessageById.dom.ts';
+import { isMoreRecentThan } from './timestamp.std.ts';
+import { isNotNil } from './isNotNil.std.ts';
 import { queueAttachmentDownloads } from './queueAttachmentDownloads.preload.ts';
 import { postSaveUpdates } from './cleanup.preload.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 
 const log = createLogger('attachmentDownloadQueue');
+
+const MAX_ATTACHMENT_DOWNLOAD_AGE = 3600 * 72 * 1000;
+const MAX_ATTACHMENT_MSGS_TO_DOWNLOAD = 250;
 
 let isEnabled = true;
 let attachmentDownloadQueue: Array<string> | undefined = [];
@@ -60,41 +67,78 @@ export async function flushAttachmentDownloadQueue(): Promise<void> {
     return;
   }
 
-  // Queue every message, not just the newest few: an attachment we skip here
-  // is lost once it expires from the transit tier, unless someone clicks it
-  // in time.
-  const messagesToSave: Array<MessageModel> = [];
+  const messageIdsToDownload = attachmentDownloadQueue.slice(
+    0,
+    MAX_ATTACHMENT_MSGS_TO_DOWNLOAD
+  );
+
+  const messageIdsToSave: Array<string> = [];
+  let numMessagesQueued = 0;
   await Promise.all(
-    attachmentDownloadQueue.map(async messageId => {
-      // Not just the message cache: a long catch-up gives it time to evict
-      // messages we queued at the start.
-      const message = await getMessageById(messageId);
+    messageIdsToDownload.map(async messageId => {
+      const message = window.MessageCache.getById(messageId);
       if (!message) {
-        log.warn('message not found, maybe it was deleted?');
+        log.warn('message not found in messageCache, maybe it was deleted?');
         return;
       }
 
-      const shouldSave = await queueAttachmentDownloads(message, {
-        isManualDownload: false,
-      });
-      if (shouldSave) {
-        messagesToSave.push(message);
+      if (
+        isMoreRecentThan(
+          message.get('received_at_ms') || message.get('received_at'),
+          MAX_ATTACHMENT_DOWNLOAD_AGE
+        ) ||
+        // Stickers and long text attachments has to be downloaded for UI
+        // to display the message properly.
+        hasRequiredAttachmentDownloads(message.attributes)
+      ) {
+        const shouldSave = await queueAttachmentDownloads(message, {
+          isManualDownload: false,
+        });
+        if (shouldSave) {
+          messageIdsToSave.push(messageId);
+        }
+        numMessagesQueued += 1;
       }
     })
   );
 
   log.info(
-    `Queued attachment downloads for ${attachmentDownloadQueue.length} messages`
+    `Downloading recent attachments for ${numMessagesQueued} ` +
+      `of ${attachmentDownloadQueue.length} total messages`
   );
 
-  await DataWriter.saveMessages(
-    messagesToSave.map(message => message.attributes),
-    {
-      ourAci: itemStorage.user.getCheckedAci(),
-      postSaveUpdates,
-    }
-  );
+  const messagesToSave = messageIdsToSave
+    .map(messageId => window.MessageCache.getById(messageId)?.attributes)
+    .filter(isNotNil);
+
+  await DataWriter.saveMessages(messagesToSave, {
+    ourAci: itemStorage.user.getCheckedAci(),
+    postSaveUpdates,
+  });
 
   attachmentDownloadQueue = undefined;
   onQueueEmpty();
+}
+
+function hasRequiredAttachmentDownloads(
+  message: MessageAttributesType
+): boolean {
+  const attachments: ReadonlyArray<AttachmentType> = message.attachments || [];
+
+  const hasLongMessageAttachments =
+    Boolean(message.bodyAttachment) ||
+    attachments.some(attachment => {
+      return MIME.isLongMessage(attachment.contentType);
+    });
+
+  if (hasLongMessageAttachments) {
+    return true;
+  }
+
+  const { sticker } = message;
+  if (sticker) {
+    return !sticker.data || !sticker.data.path;
+  }
+
+  return false;
 }
