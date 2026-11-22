@@ -146,8 +146,8 @@ describe('editing', function (this: Mocha.Suite) {
   ) {
     await page
       .getByTestId(`${timestamp}`)
-      .getByRole('button', { name: 'More actions' })
-      .click();
+      .locator('.module-message__container')
+      .click({ button: 'right' });
 
     await page.getByRole('menuitem', { name: 'Edit' }).click();
     const input = await waitForEnabledComposer(page);
