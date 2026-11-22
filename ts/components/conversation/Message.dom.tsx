@@ -3712,6 +3712,15 @@ export class Message extends PureComponent<Props, State> {
           if (!event.currentTarget.contains(event.target as Node)) {
             return;
           }
+          // In the IRC layout, double-clicking the time or the sender selects
+          // a word of it, as in the message's text
+          if (
+            (event.target as HTMLElement).closest(
+              '.module-message__irc-time, .module-message__irc-author'
+            )
+          ) {
+            return;
+          }
           event.stopPropagation();
           event.preventDefault();
           if (!isSelectMode) {

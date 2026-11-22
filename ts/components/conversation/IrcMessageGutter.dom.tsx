@@ -116,6 +116,13 @@ export function IrcMessageGutter({
             title={authorTitle}
             onClick={event => {
               event.stopPropagation();
+              // Not at the end of a drag that selected some of the name
+              if (
+                event.detail > 0 &&
+                window.getSelection()?.isCollapsed === false
+              ) {
+                return;
+              }
               onAuthorClick();
             }}
             // One stop per run for the keyboard, like the bubble layout's
