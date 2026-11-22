@@ -199,14 +199,11 @@ export function EditHistoryMessagesModal({
             {pastEdits.map(messageAttributes => {
               const syntheticId = `${messageAttributes.id}.${messageAttributes.timestamp}`;
 
-              const shouldShowDateHeader =
-                !previousItem ||
-                // This comparison avoids strange header behavior for out-of-order messages.
-                (messageAttributes.timestamp > previousItem.timestamp &&
-                  !isSameDay(
-                    previousItem.timestamp,
-                    messageAttributes.timestamp
-                  ));
+              // Past versions come newest first, after the current one
+              const shouldShowDateHeader = !isSameDay(
+                previousItem.timestamp,
+                messageAttributes.timestamp
+              );
               const dateHeaderElement = shouldShowDateHeader ? (
                 <TimelineDateHeader
                   i18n={i18n}
