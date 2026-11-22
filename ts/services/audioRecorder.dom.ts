@@ -6,10 +6,14 @@ import { requestMicrophonePermissions } from '../util/requestMicrophonePermissio
 import type { DurationInSeconds } from '../util/durations/index.std.ts';
 import type { WorkletMessageType } from '../types/AudioRecorder.std.ts';
 import * as Bytes from '../Bytes.std.ts';
+import { drop } from '../util/drop.std.ts';
 
 const log = createLogger('audioRecorder');
 
 let contextPromise: Promise<AudioContext> | undefined;
+// A running context wakes the CPU hundreds of times a second even while it
+// records nothing, so it's suspended whenever no recording is in progress
+let recordingCount = 0;
 
 type ResultType = Readonly<{
   data: Uint8Array<ArrayBuffer>;
@@ -20,6 +24,8 @@ type ResultType = Readonly<{
 async function initContext(): Promise<AudioContext> {
   const context = new AudioContext();
   await context.audioWorklet.addModule('bundles/workers/mp3Encoder.js');
+  // warmup() makes this context as soon as the mouse is over the mic button
+  await context.suspend();
   return context;
 }
 
@@ -103,6 +109,12 @@ export class AudioRecorder {
           waveform: data.waveform,
           duration: data.duration,
         });
+
+        // The encoder's last message, posted once from the audio thread
+        recordingCount -= 1;
+        if (recordingCount === 0) {
+          drop(context.suspend());
+        }
         return;
       }
       if (data.type === 'peak') {
@@ -116,6 +128,9 @@ export class AudioRecorder {
         channelCount: { ideal: 1 },
       },
     });
+
+    recordingCount += 1;
+    await context.resume();
 
     const source = context.createMediaStreamSource(stream);
     source.connect(worklet);
