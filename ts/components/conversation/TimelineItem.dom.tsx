@@ -548,7 +548,15 @@ export const TimelineItem = memo(function TimelineItem({
         targetMessage={targetMessage}
         toggleSelectMessage={toggleSelectMessage}
       >
-        <IrcNotificationRow timestamp={item.timestamp}>
+        <IrcNotificationRow
+          // A call's notification also shows the time of the call itself,
+          // which can differ from when we got its message
+          timestamp={
+            (item.type === 'callHistory'
+              ? item.data.callHistory?.timestamp
+              : undefined) ?? item.timestamp
+          }
+        >
           {notification}
         </IrcNotificationRow>
       </InlineNotificationWrapper>
