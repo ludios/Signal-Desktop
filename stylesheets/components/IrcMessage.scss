@@ -34,7 +34,8 @@ $irc-row-gap: 1px;
 
 .module-message__irc-time {
   flex: none;
-  width: $irc-time-width;
+  // A minimum, for locales with longer times ("priešpiet" in Lithuanian)
+  min-width: $irc-time-width;
   text-align: end;
   font-size: 12px;
   line-height: $irc-line-height;
@@ -43,7 +44,7 @@ $irc-row-gap: 1px;
   color: var(--axo-color-label-secondary);
 
   &--12-hour {
-    width: $irc-time-width-12-hour;
+    min-width: $irc-time-width-12-hour;
   }
 }
 
