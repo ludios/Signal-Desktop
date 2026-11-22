@@ -68,15 +68,8 @@ export async function autoScale({
     highQuality,
   });
 
-  if (newContentType !== IMAGE_JPEG) {
-    return {
-      contentType,
-      file: blob,
-    };
-  }
-
   return {
-    contentType: IMAGE_JPEG,
+    contentType: newContentType,
     file: blob,
   };
 }
