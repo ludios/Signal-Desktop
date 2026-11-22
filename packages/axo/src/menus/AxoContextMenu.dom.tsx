@@ -110,6 +110,10 @@ export namespace AxoContextMenu {
     const { onOpenChange } = props;
     const [open, setOpen] = useState(false);
 
+    if (typeof props.open === 'boolean' && open !== props.open) {
+      setOpen(props.open);
+    }
+
     const handleOpenChange = useCallback(
       (nextOpen: boolean) => {
         setOpen(nextOpen);
@@ -126,7 +130,7 @@ export namespace AxoContextMenu {
 
     return (
       <RootContext.Provider value={context}>
-        <ContextMenu.Root onOpenChange={handleOpenChange}>
+        <ContextMenu.Root open={open} onOpenChange={handleOpenChange}>
           {props.children}
         </ContextMenu.Root>
       </RootContext.Provider>

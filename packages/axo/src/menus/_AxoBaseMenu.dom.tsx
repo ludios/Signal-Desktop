@@ -221,9 +221,10 @@ export namespace AxoBaseMenu {
 
   export type MenuRootProps = Readonly<{
     /**
-     * Note: Radix context menus don't have an `open` prop
-     * so we have to push it down to the dropdown menu props
+     * The controlled open state of the menu.
+     * Must be used in conjunction with `onOpenChange`.
      */
+    open?: boolean;
     onOpenChange?: (open: boolean) => void;
     /**
      * When `true`, pointer events outside the menu are disabled while it's open.

@@ -95,11 +95,6 @@ export namespace AxoDropdownMenu {
        * Defaults to `true`.
        */
       modal?: boolean;
-      /**
-       * The controlled open state of the dropdown menu.
-       * Must be used in conjunction with `onOpenChange`.
-       */
-      open?: boolean;
     }>;
 
   /**
