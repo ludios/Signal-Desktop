@@ -3,11 +3,8 @@
 
 import type { LastMessageStatus } from '../model-types.std.ts';
 
-const RECEIPT_STATUSES: ReadonlySet<LastMessageStatus | undefined> = new Set([
-  'delivered',
-  'read',
-  'viewed',
-]);
+export const RECEIPT_STATUSES: ReadonlySet<LastMessageStatus | undefined> =
+  new Set(['delivered', 'read', 'viewed']);
 
 type MessageType = Readonly<{
   deletedForEveryone?: boolean;

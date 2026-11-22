@@ -206,20 +206,22 @@ $irc-gap: 8px;
   }
 }
 
-// Delivered, read and viewed checkmarks would be noise on every row. At
-// rest, only the newest message with one (as Timeline marks it) shows it;
-// other rows show theirs while focused with the keyboard or with their menu
-// or reaction picker open, but not on hover, where they would flicker as the
-// mouse crosses the timeline. They keep their space, so that nothing moves.
-// Sending and sent (no receipt yet) show on every message.
+// Checkmarks would be noise on every row. At rest, only the newest message
+// with a delivered, read or viewed checkmark shows it, and the newest sent
+// one (no receipt yet) if no receipt or reply came after it (Timeline marks
+// both); other rows show theirs while focused with the keyboard or with
+// their menu or reaction picker open, but not on hover, where they would
+// flicker as the mouse crosses the timeline. They keep their space, so that
+// nothing moves. Sending and errors show on every message.
 .module-timeline__messages
-  > :not(.module-timeline__newest-receipt)
+  > :not(.module-timeline__status-at-rest)
   .module-message--irc:not(
     :focus-visible,
     :has(:focus-visible),
     .module-message--popup-open
   )
   :is(
+    .module-message__metadata__status-icon--sent,
     .module-message__metadata__status-icon--delivered,
     .module-message__metadata__status-icon--read,
     .module-message__metadata__status-icon--viewed

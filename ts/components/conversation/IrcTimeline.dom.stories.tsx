@@ -33,6 +33,7 @@ import {
 } from '../../util/timelineUtil.std.ts';
 import { isSameDay } from '../../util/timestamp.std.ts';
 import { getNewestReceiptMessageId } from '../../util/getNewestReceiptMessageId.std.ts';
+import { getNewestSentMessageId } from '../../util/getNewestSentMessageId.std.ts';
 import { WidthBreakpoint } from '../_util.std.ts';
 import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
 import { Emoji } from '@signalapp/emoji';
@@ -167,6 +168,8 @@ const groupItems: Array<TimelineItemType> = [
     author: me,
     timestamp: at(-DAY + 40 * SECOND),
     text: 'Yes, after work',
+    // Hidden at rest: Alice's reply shows that it got through
+    status: 'sent',
   }),
   message({
     author: alice,
@@ -360,6 +363,12 @@ const groupItems: Array<TimelineItemType> = [
   }),
   message({
     author: me,
+    timestamp: at(9 * MINUTE + 3 * SECOND),
+    text: 'see you all at the cliffs',
+    status: 'sent',
+  }),
+  message({
+    author: me,
     timestamp: at(9 * MINUTE + 5 * SECOND),
     text: 'sending...',
     status: 'sending',
@@ -453,10 +462,12 @@ function IrcTimeline({
   const messages = items.flatMap(item =>
     item.type === 'message' ? [item.data] : []
   );
-  const newestReceiptMessageId = getNewestReceiptMessageId(
-    messages.map(data => data.id),
-    id => messages.find(data => data.id === id)
-  );
+  const messageIds = messages.map(data => data.id);
+  const getMessage = (id: string) => messages.find(data => data.id === id);
+  const statusAtRestMessageIds = new Set([
+    getNewestReceiptMessageId(messageIds, getMessage),
+    getNewestSentMessageId(messageIds, getMessage),
+  ]);
   return (
     <div
       className={classNames('module-timeline', {
@@ -502,8 +513,8 @@ function IrcTimeline({
               <div
                 key={item.data && 'id' in item.data ? item.data.id : index}
                 className={
-                  isMessage && item.data.id === newestReceiptMessageId
-                    ? 'module-timeline__newest-receipt'
+                  isMessage && statusAtRestMessageIds.has(item.data.id)
+                    ? 'module-timeline__status-at-rest'
                     : undefined
                 }
                 role="listitem"

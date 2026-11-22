@@ -25,6 +25,7 @@ import {
 } from '../selectors/user.std.ts';
 import {
   getMessagePropStatus,
+  isIncoming,
   isNormalBubble,
 } from '../selectors/message.preload.ts';
 import { SmartContactSpoofingReviewDialog } from './ContactSpoofingReviewDialog.preload.tsx';
@@ -45,6 +46,7 @@ import type { CollapseSet } from '../../util/CollapseSet.std.ts';
 import { isSignalConversation } from '../../util/isReservedConversation.dom.ts';
 import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
 import { getNewestReceiptMessageId } from '../../util/getNewestReceiptMessageId.std.ts';
+import { getNewestSentMessageId } from '../../util/getNewestSentMessageId.std.ts';
 
 type ExternalProps = {
   id: string;
@@ -194,24 +196,30 @@ export const SmartTimeline = memo(function SmartTimeline({
       scrollToIndex,
     ]);
 
-  // Until the newest messages are loaded, it can't be known
-  const newestReceiptMessageId = useMemo(
-    () =>
-      haveNewest
-        ? getNewestReceiptMessageId(items, messageId => {
-            const message = messages[messageId];
-            // Notifications show no status, even about an outgoing message
-            if (!message || !isNormalBubble(message)) {
-              return undefined;
-            }
-            return {
-              deletedForEveryone: message.deletedForEveryone,
-              status: getMessagePropStatus(message, ourConversationId),
-            };
-          })
-        : undefined,
-    [haveNewest, items, messages, ourConversationId]
-  );
+  // Until the newest messages are loaded, they can't be known
+  const { newestReceiptMessageId, newestSentMessageId } = useMemo(() => {
+    if (!haveNewest) {
+      return {};
+    }
+    const getMessage = (messageId: string) => {
+      const message = messages[messageId];
+      // Notifications show no status, even about an outgoing message
+      if (!message || !isNormalBubble(message)) {
+        return undefined;
+      }
+      return {
+        deletedForEveryone: message.deletedForEveryone,
+        direction: isIncoming(message)
+          ? ('incoming' as const)
+          : ('outgoing' as const),
+        status: getMessagePropStatus(message, ourConversationId),
+      };
+    };
+    return {
+      newestReceiptMessageId: getNewestReceiptMessageId(items, getMessage),
+      newestSentMessageId: getNewestSentMessageId(items, getMessage),
+    };
+  }, [haveNewest, items, messages, ourConversationId]);
 
   const isConversationSelected = selectedConversationId === id;
   const isIncomingMessageRequest =
@@ -256,6 +264,7 @@ export const SmartTimeline = memo(function SmartTimeline({
       messageChangeCounter={messageChangeCounter}
       messageLoadingState={messageLoadingState}
       newestReceiptMessageId={newestReceiptMessageId}
+      newestSentMessageId={newestSentMessageId}
       updateVisibleMessages={
         AttachmentDownloadManager.updateVisibleTimelineMessages
       }
