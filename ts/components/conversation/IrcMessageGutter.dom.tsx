@@ -12,6 +12,16 @@ import {
 } from '../../util/formatTimestamp.dom.ts';
 import type { ContactNameColorType } from '../../types/ContactNameColor.std.ts';
 import type { MemberLabelType } from '../../types/GroupMemberLabels.std.ts';
+import type { AttachmentForUIType } from '../../types/Attachment.std.ts';
+import { IMAGE_GIF } from '../../types/MIME.std.ts';
+import type { LocalizerType } from '../../types/Util.std.ts';
+import {
+  isAudio,
+  isGIF,
+  isImage,
+  isVideo,
+  isVoiceMessage,
+} from '../../util/Attachment.std.ts';
 
 const TIME_OPTIONS: Intl.DateTimeFormatOptions = {
   hour: 'numeric',
@@ -180,4 +190,54 @@ export function IrcNotificationRow({
       <div className="module-irc-notification__contents">{children}</div>
     </div>
   );
+}
+
+/**
+ * Attachments as text, like `[Photo]`, which only copies of the timeline have
+ * (see getIrcTranscript). After text, it starts with a space.
+ */
+export function IrcAttachmentsText({
+  attachments,
+  i18n,
+  isSticker,
+}: Readonly<{
+  attachments: ReadonlyArray<AttachmentForUIType> | undefined;
+  i18n: LocalizerType;
+  isSticker: boolean | undefined;
+}>): JSX.Element | null {
+  if (attachments == null || attachments.length === 0) {
+    return null;
+  }
+  const labels = isSticker
+    ? [i18n('icu:message--getNotificationText--stickers')]
+    : attachments.map(attachment => getAttachmentLabel(i18n, attachment));
+  return (
+    <span className="module-message__irc-copy-only" aria-hidden>
+      {labels.map(label => ` [${label}]`).join('')}
+    </span>
+  );
+}
+
+// In Signal's words for notifications
+function getAttachmentLabel(
+  i18n: LocalizerType,
+  attachment: AttachmentForUIType
+): string {
+  if (attachment.contentType === IMAGE_GIF || isGIF(attachment)) {
+    return i18n('icu:message--getNotificationText--gif');
+  }
+  if (isImage([attachment])) {
+    return i18n('icu:message--getNotificationText--photo');
+  }
+  if (isVideo([attachment])) {
+    return i18n('icu:message--getNotificationText--video');
+  }
+  if (isVoiceMessage(attachment)) {
+    return i18n('icu:message--getNotificationText--voice-message');
+  }
+  if (isAudio([attachment])) {
+    return i18n('icu:message--getNotificationText--audio-message');
+  }
+  const file = i18n('icu:message--getNotificationText--file');
+  return attachment.fileName ? `${file}: ${attachment.fileName}` : file;
 }

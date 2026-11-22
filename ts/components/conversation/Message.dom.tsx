@@ -44,7 +44,11 @@ import { ImageGrid } from './ImageGrid.dom.tsx';
 import { GIF } from './GIF.dom.tsx';
 import { CurveType, Image } from './Image.dom.tsx';
 import { ContactName } from './ContactName.dom.tsx';
-import { IrcMemberLabel, IrcMessageGutter } from './IrcMessageGutter.dom.tsx';
+import {
+  IrcAttachmentsText,
+  IrcMemberLabel,
+  IrcMessageGutter,
+} from './IrcMessageGutter.dom.tsx';
 import { I18n } from '../I18n.dom.tsx';
 import type { QuotedAttachmentForUIType } from './Quote.dom.tsx';
 import { Quote } from './Quote.dom.tsx';
@@ -3222,6 +3226,15 @@ export class Message extends PureComponent<Props, State> {
     const text = this.#renderText();
     // An empty body ('' rather than undefined) still renders an empty element
     const hasText = text != null && this.props.text !== '';
+    // Like the metadata, after the text if there is any: an attachment
+    // without text is the first thing, then its metadata beside it
+    const attachmentsText = (
+      <IrcAttachmentsText
+        attachments={this.props.attachments}
+        i18n={this.props.i18n}
+        isSticker={this.props.isSticker}
+      />
+    );
     return (
       <>
         {this.#renderQuote()}
@@ -3229,6 +3242,7 @@ export class Message extends PureComponent<Props, State> {
         {label}
         {text}
         {hasText && this.#renderMetadata()}
+        {hasText && attachmentsText}
         {this.#renderAttachment()}
         {this.#renderPreview()}
         {this.#renderAttachmentTooBig()}
@@ -3238,6 +3252,7 @@ export class Message extends PureComponent<Props, State> {
         {this.#renderUndownloadableTextAttachment()}
         {this.#renderAction()}
         {!hasText && this.#renderMetadata()}
+        {!hasText && attachmentsText}
       </>
     );
   }

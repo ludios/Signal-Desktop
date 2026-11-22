@@ -699,11 +699,23 @@ span.module-message__irc-label {
     .module-message__error-container,
     .module-message__author,
     .module-message__author_with_sticker,
-    .module-message__container > div > :not(.module-message__text),
+    .module-message__container
+      > div
+      > :not(.module-message__text, .module-message__irc-copy-only),
     .module-message__reactions
   ) {
     user-select: none;
   }
+}
+
+// Text only for copies, like `[Photo]` for an attachment: selectable, but not
+// seen, and out of the lines so that it never makes one of its own
+.module-message__irc-copy-only {
+  position: absolute;
+  font-size: 0;
+  line-height: 0;
+  // Out of the lines, it would lose the space before it
+  white-space: pre;
 }
 
 // So are rows of events, except for their buttons
