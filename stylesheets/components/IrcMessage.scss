@@ -387,13 +387,32 @@ $irc-gap: 8px;
     width: 12px;
     height: 12px;
   }
+
+  // "Original message not found" continues the quote's rule on a line of its
+  // own, instead of a taller band with a bar in the chat color
+  .module-quote__reference-warning {
+    height: auto;
+    padding-inline: 8px 0;
+    border-inline-start: 2px solid var(--axo-color-label-secondary);
+  }
+
+  .module-quote__reference-warning__icon {
+    background-color: var(--axo-color-label-secondary);
+  }
+
+  .module-quote__reference-warning__text {
+    font-size: $irc-font-size;
+    line-height: $irc-line-height;
+    color: var(--axo-color-label-secondary);
+  }
 }
 
 // The quote in an outgoing card is on the bubble's color
 .module-message.module-message--irc
   .module-message__container--irc-card.module-message__container--outgoing
   .module-quote {
-  .module-quote__primary {
+  .module-quote__primary,
+  .module-quote__reference-warning {
     border-inline-start-color: var(--axo-color-label-secondary-oncolor);
   }
 
@@ -402,8 +421,13 @@ $irc-gap: 8px;
   }
 
   .module-quote__primary__text,
-  .module-quote__primary__type-label {
+  .module-quote__primary__type-label,
+  .module-quote__reference-warning__text {
     color: var(--axo-color-label-secondary-oncolor);
+  }
+
+  .module-quote__reference-warning__icon {
+    background-color: var(--axo-color-label-secondary-oncolor);
   }
 }
 
