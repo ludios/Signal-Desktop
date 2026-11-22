@@ -655,6 +655,16 @@ span.module-message__irc-label {
   padding-inline-start: 46px;
 }
 
+// The checkbox is on the row's first line, like the time, rather than in the
+// middle of a row made tall by an image
+:is(.module-message__wrapper, .module-inline-notification-wrapper):has(
+    > :is(.module-message--irc, .module-irc-notification)
+  )
+  > .module-message__select-checkbox {
+  top: ($irc-line-height - 20px) * 0.5;
+  transform: none;
+}
+
 // As in TheLounge, a selection can start anywhere in a row, and it takes in
 // the time and the sender too. Of the content, only the text is selectable
 // and so copied: quotes, widgets and reactions keep their clicks, and the
