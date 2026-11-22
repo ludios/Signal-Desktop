@@ -1,6 +1,8 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { strictAssert } from './assert.std.ts';
+
 const MIN_RUN_LENGTH = 64;
 
 // What canvas reads back for every fully transparent pixel
@@ -19,6 +21,10 @@ const TRANSPARENT = 0;
  * @param pixels One element per pixel, e.g. a Uint32Array over RGBA ImageData
  */
 export function getFlatRunFraction(pixels: Uint32Array, width: number): number {
+  strictAssert(
+    width > 0 && pixels.length % width === 0,
+    'getFlatRunFraction: pixels must be whole rows of a positive width'
+  );
   let visiblePixels = 0;
   let pixelsInRuns = 0;
   for (let rowStart = 0; rowStart < pixels.length; rowStart += width) {

@@ -40,8 +40,14 @@ describe('getFlatRunFraction', () => {
     assert.strictEqual(getFlatRunFraction(row, width), 64 / 100);
   });
 
+  it('rejects pixels that are not whole rows', () => {
+    // Without the check, a width of 0 loops forever
+    assert.throws(() => getFlatRunFraction(new Uint32Array(10), 0));
+    assert.throws(() => getFlatRunFraction(new Uint32Array(10), 3));
+  });
+
   it('returns 0 for an image with no visible pixels', () => {
-    assert.strictEqual(getFlatRunFraction(new Uint32Array(0), 0), 0);
+    assert.strictEqual(getFlatRunFraction(new Uint32Array(0), 100), 0);
     assert.strictEqual(getFlatRunFraction(new Uint32Array(300), 100), 0);
   });
 });
