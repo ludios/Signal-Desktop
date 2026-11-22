@@ -206,16 +206,19 @@ $irc-gap: 8px;
   }
 }
 
-// Once a receipt is in, checkmarks would be noise on every row: only our
-// newest message shows them, and others do while hovered or with their menu
-// open. They keep their space, so that nothing moves. Sending and sent
-// (no receipt yet) still show everywhere.
+// Delivered, read and viewed checkmarks would be noise on every row. At
+// rest, only the newest message with one (as Timeline marks it) shows it;
+// other rows show theirs while hovered, focused with the keyboard, or with
+// their menu or reaction picker open. They keep their space, so that nothing
+// moves. Sending and sent (no receipt yet) show on every message.
 .module-timeline__messages
-  > :not(
-    .module-timeline__messages--have-newest
-      > :nth-last-child(1 of :has(.module-message--outgoing))
+  > :not(.module-timeline__newest-receipt)
+  .module-message--irc:not(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible),
+    .module-message--popup-open
   )
-  .module-message--irc:not(:hover, :focus-visible, .module-message--popup-open)
   :is(
     .module-message__metadata__status-icon--delivered,
     .module-message__metadata__status-icon--read,
@@ -650,6 +653,16 @@ span.module-message__irc-label {
 .module-timeline__messages:has(.module-message__select-checkbox)
   :is(.module-irc-notification, .module-message--irc-typing) {
   padding-inline-start: 46px;
+}
+
+// The checkbox is on the row's first line, like the time, rather than in the
+// middle of a row made tall by an image
+:is(.module-message__wrapper, .module-inline-notification-wrapper):has(
+    > :is(.module-message--irc, .module-irc-notification)
+  )
+  > .module-message__select-checkbox {
+  top: ($irc-line-height - 20px) * 0.5;
+  transform: none;
 }
 
 // As in TheLounge, a selection can start anywhere in a row, and it takes in

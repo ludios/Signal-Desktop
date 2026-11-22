@@ -72,6 +72,8 @@ export type PropsDataType = {
   messageLoadingState: TimelineMessageLoadingState | null;
   isNearBottom: boolean | null;
   items: ReadonlyArray<CollapseSet>;
+  // Which row keeps its delivered/read checkmarks at rest in the IRC layout
+  newestReceiptMessageId?: string;
   oldestUnseenIndex: number | null;
   scrollToIndex: number | null;
   scrollToIndexCounter: number;
@@ -1142,6 +1144,7 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       isNearBottom,
       items,
       messageLoadingState,
+      newestReceiptMessageId,
       oldestUnseenIndex,
       renderContactSpoofingReviewDialog,
       renderHeroRow,
@@ -1248,6 +1251,11 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       messageNodes.push(
         <div
           key={item.id}
+          className={
+            item.id === newestReceiptMessageId
+              ? 'module-timeline__newest-receipt'
+              : undefined
+          }
           data-supertab={
             oldestUnseenIndex === itemIndex ||
             (!oldestUnseenIndex && itemIndex === items.length - 1)

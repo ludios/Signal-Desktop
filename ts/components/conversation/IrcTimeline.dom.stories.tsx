@@ -32,6 +32,7 @@ import {
   shouldCurrentMessageHideMetadata,
 } from '../../util/timelineUtil.std.ts';
 import { isSameDay } from '../../util/timestamp.std.ts';
+import { getNewestReceiptMessageId } from '../../util/getNewestReceiptMessageId.std.ts';
 import { WidthBreakpoint } from '../_util.std.ts';
 import { TargetedMessageSource } from '../../state/ducks/conversationsEnums.std.ts';
 import { Emoji } from '@signalapp/emoji';
@@ -439,14 +440,23 @@ const actions = {
 function IrcTimeline({
   items,
   isGroup,
+  isSelectMode = false,
   targetedIndex,
 }: {
   items: ReadonlyArray<TimelineItemType>;
   isGroup: boolean;
+  isSelectMode?: boolean;
   targetedIndex?: number;
 }): JSX.Element {
   const theme = useContext(StorybookThemeContext);
   const widthBreakpoint = getWidthBreakpoint(window.innerWidth);
+  const messages = items.flatMap(item =>
+    item.type === 'message' ? [item.data] : []
+  );
+  const newestReceiptMessageId = getNewestReceiptMessageId(
+    messages.map(data => data.id),
+    id => messages.find(data => data.id === id)
+  );
   return (
     <div
       className={classNames('module-timeline', {
@@ -466,14 +476,21 @@ function IrcTimeline({
             const next = items[index + 1];
             const isMessage = item.type === 'message';
             const isTargeted = index === targetedIndex;
+            const isSelected = isSelectMode && index % 3 === 1;
+            // A message's data takes precedence over TimelineItem's props
             const renderedItem =
-              isTargeted && item.type === 'message'
+              item.type === 'message'
                 ? {
                     ...item,
                     data: {
                       ...item.data,
-                      isTargetedCounter: 1,
-                      isTargetedSource: TargetedMessageSource.NavigateToMessage,
+                      isSelected,
+                      isSelectMode,
+                      ...(isTargeted && {
+                        isTargetedCounter: 1,
+                        isTargetedSource:
+                          TargetedMessageSource.NavigateToMessage,
+                      }),
                     },
                   }
                 : item;
@@ -484,6 +501,11 @@ function IrcTimeline({
             return (
               <div
                 key={item.data && 'id' in item.data ? item.data.id : index}
+                className={
+                  isMessage && item.data.id === newestReceiptMessageId
+                    ? 'module-timeline__newest-receipt'
+                    : undefined
+                }
                 role="listitem"
               >
                 <TimelineItem
@@ -499,8 +521,8 @@ function IrcTimeline({
                   isBlocked={false}
                   isGroup={isGroup}
                   isNextItemCallingNotification={false}
-                  isSelected={false}
-                  isSelectMode={false}
+                  isSelected={isSelected}
+                  isSelectMode={isSelectMode}
                   isSignalConversation={false}
                   isTargeted={isTargeted}
                   item={renderedItem}
@@ -557,6 +579,11 @@ export function Group(): JSX.Element {
 /** The message flashes like after clicking a quote of it */
 export function JumpedToMessage(): JSX.Element {
   return <IrcTimeline items={groupItems} isGroup targetedIndex={2} />;
+}
+
+/** Choosing messages to forward or delete, some of them chosen */
+export function SelectMode(): JSX.Element {
+  return <IrcTimeline items={groupItems} isGroup isSelectMode />;
 }
 
 const directItems = groupItems

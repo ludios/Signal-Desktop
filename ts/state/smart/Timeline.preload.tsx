@@ -18,7 +18,12 @@ import {
   getTargetedMessage,
 } from '../selectors/conversations.dom.ts';
 import { getSelectedConversationId } from '../selectors/nav.std.ts';
-import { getIntl, getTheme } from '../selectors/user.std.ts';
+import {
+  getIntl,
+  getTheme,
+  getUserConversationId,
+} from '../selectors/user.std.ts';
+import { getMessagePropStatus } from '../selectors/message.preload.ts';
 import { SmartContactSpoofingReviewDialog } from './ContactSpoofingReviewDialog.preload.tsx';
 import { SmartHeroRow } from './HeroRow.preload.tsx';
 import { SmartTimelineItem } from './TimelineItem.preload.tsx';
@@ -35,6 +40,7 @@ import { mapItemsIntoCollapseSets } from '../../util/CollapseSet.std.ts';
 import type { CollapseSet } from '../../util/CollapseSet.std.ts';
 import { isSignalConversation } from '../../util/isReservedConversation.dom.ts';
 import { getIsInFullScreenCall } from '../selectors/isInFullScreenCall.std.ts';
+import { getNewestReceiptMessageId } from '../../util/getNewestReceiptMessageId.std.ts';
 
 type ExternalProps = {
   id: string;
@@ -73,6 +79,7 @@ export const SmartTimeline = memo(function SmartTimeline({
     getInvitedContactsForNewlyCreatedGroup
   );
   const messages = useSelector(getMessages);
+  const ourConversationId = useSelector(getUserConversationId);
   const selectedConversationId = useSelector(getSelectedConversationId);
   const targetedMessage = useSelector(getTargetedMessage);
   const theme = useSelector(getTheme);
@@ -183,6 +190,23 @@ export const SmartTimeline = memo(function SmartTimeline({
       scrollToIndex,
     ]);
 
+  // Until the newest messages are loaded, it can't be known
+  const newestReceiptMessageId = useMemo(
+    () =>
+      haveNewest
+        ? getNewestReceiptMessageId(items, messageId => {
+            const message = messages[messageId];
+            return (
+              message && {
+                deletedForEveryone: message.deletedForEveryone,
+                status: getMessagePropStatus(message, ourConversationId),
+              }
+            );
+          })
+        : undefined,
+    [haveNewest, items, messages, ourConversationId]
+  );
+
   const isConversationSelected = selectedConversationId === id;
   const isIncomingMessageRequest =
     !acceptedMessageRequest && removalStage !== 'justNotification';
@@ -224,6 +248,7 @@ export const SmartTimeline = memo(function SmartTimeline({
       maybePeekGroupCall={maybePeekGroupCall}
       messageChangeCounter={messageChangeCounter}
       messageLoadingState={messageLoadingState}
+      newestReceiptMessageId={newestReceiptMessageId}
       updateVisibleMessages={
         AttachmentDownloadManager.updateVisibleTimelineMessages
       }
