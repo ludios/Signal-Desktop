@@ -3430,7 +3430,7 @@ export class Message extends PureComponent<Props, State> {
     };
 
     if (
-      !isIrcLayout &&
+      (!isIrcLayout || isIrcCard) &&
       !isStickerLike &&
       !deletedForEveryone &&
       !(attachmentDroppedDueToSize && !text) &&

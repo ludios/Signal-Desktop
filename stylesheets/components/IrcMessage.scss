@@ -18,25 +18,6 @@ $irc-author-width-narrow: 92px;
 $irc-gap: 10px;
 
 .module-message--irc {
-  // Outgoing content sits on the same background as incoming content
-  --axo-color-label-primary-oncolor: var(--axo-color-label-primary);
-  --axo-color-label-secondary-oncolor: var(--axo-color-label-secondary);
-  --axo-color-surface-message-outgoing: var(
-    --axo-color-surface-message-incoming
-  );
-  --axo-color-fill-onmessage-outgoing-primary: var(
-    --axo-color-fill-onmessage-incoming-primary
-  );
-  --axo-color-fill-onmessage-outgoing-primary-pressed: var(
-    --axo-color-fill-onmessage-incoming-primary-pressed
-  );
-  --axo-color-fill-onmessage-outgoing-secondary: var(
-    --axo-color-fill-onmessage-incoming-secondary
-  );
-  --axo-color-fill-onmessage-outgoing-secondary-pressed: var(
-    --axo-color-fill-onmessage-incoming-secondary-pressed
-  );
-
   flex-direction: row;
   align-items: flex-start;
   padding-block: 1px;
@@ -112,6 +93,28 @@ $irc-gap: 10px;
   min-width: 0;
   max-width: none;
   line-height: $irc-line-height;
+}
+
+.module-message--irc
+  .module-message__container:not(.module-message__container--irc-card) {
+  // Outgoing content sits on the same background as incoming content
+  --axo-color-label-primary-oncolor: var(--axo-color-label-primary);
+  --axo-color-label-secondary-oncolor: var(--axo-color-label-secondary);
+  --axo-color-surface-message-outgoing: var(
+    --axo-color-surface-message-incoming
+  );
+  --axo-color-fill-onmessage-outgoing-primary: var(
+    --axo-color-fill-onmessage-incoming-primary
+  );
+  --axo-color-fill-onmessage-outgoing-primary-pressed: var(
+    --axo-color-fill-onmessage-incoming-primary-pressed
+  );
+  --axo-color-fill-onmessage-outgoing-secondary: var(
+    --axo-color-fill-onmessage-incoming-secondary
+  );
+  --axo-color-fill-onmessage-outgoing-secondary-pressed: var(
+    --axo-color-fill-onmessage-incoming-secondary-pressed
+  );
 }
 
 .module-message--irc .module-message__container {
@@ -389,7 +392,8 @@ $irc-gap: 10px;
   visibility: visible;
 }
 
-// Widgets made for a bubble keep a bubble's geometry, as a card
+// Widgets made for a bubble keep a bubble's geometry, as a card in the
+// bubble's color: they were made for that background.
 .module-message--irc .module-message__container--irc-card {
   width: fit-content;
   max-width: min(100%, 370px);
@@ -399,6 +403,16 @@ $irc-gap: 10px;
   border-radius: 12px;
   overflow: hidden;
   background: var(--axo-color-surface-message-incoming);
+
+  &.module-message__container--outgoing {
+    background: var(--module-message__container-bg);
+    background-attachment: fixed;
+    color: var(--axo-color-label-primary-oncolor);
+
+    .module-message__metadata {
+      color: var(--axo-color-label-secondary-oncolor);
+    }
+  }
 }
 
 // Call-to-action buttons below link previews ("Join call", "View pack")
