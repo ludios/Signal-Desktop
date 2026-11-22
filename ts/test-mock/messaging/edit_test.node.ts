@@ -20,7 +20,11 @@ import { drop } from '../../util/drop.std.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import { toNumber } from '../../util/toNumber.std.ts';
 import { IMAGE_GIF } from '../../types/MIME.std.ts';
-import { typeIntoInput, waitForEnabledComposer } from '../helpers.node.ts';
+import {
+  getMessageInTimelineByTimestamp,
+  typeIntoInput,
+  waitForEnabledComposer,
+} from '../helpers.node.ts';
 import type { MessageAttributesType } from '../../model-types.std.ts';
 import { sleep } from '../../util/sleep.std.ts';
 import { generateAci } from '../../test-helpers/serviceIdUtils.std.ts';
@@ -144,10 +148,9 @@ describe('editing', function (this: Mocha.Suite) {
     additionalText: string,
     previousText: string
   ) {
-    await page
-      .getByTestId(`${timestamp}`)
-      .locator('.module-message__container')
-      .click({ button: 'right' });
+    await getMessageInTimelineByTimestamp(page, timestamp).click({
+      button: 'right',
+    });
 
     await page.getByRole('menuitem', { name: 'Edit' }).click();
     const input = await waitForEnabledComposer(page);
