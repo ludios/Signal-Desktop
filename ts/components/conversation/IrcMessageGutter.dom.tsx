@@ -1,7 +1,7 @@
 // Copyright 2026 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type { JSX, ReactNode } from 'react';
+import type { JSX, KeyboardEvent, ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { ContactName, GroupMemberLabel } from './ContactName.dom.tsx';
@@ -54,11 +54,18 @@ export function IrcTime({
   );
 }
 
+function stopActivationKeys(event: KeyboardEvent): void {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.stopPropagation();
+  }
+}
+
 export type PropsType = Readonly<{
   authorTitle: string;
   contactNameColor?: ContactNameColorType;
   isSelectMode: boolean;
-  onAuthorClick: () => void;
+  /** Only in interactive contexts; elsewhere the name is plain text */
+  onAuthorClick: (() => void) | undefined;
   showAuthor: boolean;
   timestamp: number;
 }>;
@@ -82,6 +89,9 @@ export function IrcMessageGutter({
         className="module-message__irc-author"
         title={showAuthor ? authorTitle : undefined}
         inert={isSelectMode ? true : undefined}
+        // Enter and Space on the name must not also open the message
+        onKeyDown={stopActivationKeys}
+        role="presentation"
       >
         {showAuthor && (
           <ContactName

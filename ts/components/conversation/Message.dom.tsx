@@ -2357,14 +2357,24 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
+  // Edit history and the member label preview are static
+  #getIrcAuthorClickHandler(): (() => void) | undefined {
+    const { author, conversationId, interactivity, showContactModal } =
+      this.props;
+    if (interactivity !== MessageInteractivity.Normal) {
+      return undefined;
+    }
+    return () => {
+      showContactModal({ contactId: author.id, conversationId });
+    };
+  }
+
   #renderIrcGutter(): ReactNode {
     const {
       author,
       contactNameColor,
-      conversationId,
       isSelectMode,
       shouldCollapseAbove,
-      showContactModal,
       timestamp,
     } = this.props;
 
@@ -2374,9 +2384,7 @@ export class Message extends PureComponent<Props, State> {
         // Our own name stands out by not being colored, like in IRC clients
         contactNameColor={author.isMe ? undefined : contactNameColor}
         isSelectMode={isSelectMode}
-        onAuthorClick={() => {
-          showContactModal({ contactId: author.id, conversationId });
-        }}
+        onAuthorClick={this.#getIrcAuthorClickHandler()}
         showAuthor={!shouldCollapseAbove}
         timestamp={timestamp}
       />
