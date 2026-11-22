@@ -482,10 +482,10 @@ $irc-gap: 10px;
   vertical-align: 1px;
 }
 
-// The typing indicator lines up too: avatars in the sender column, the dots
-// where the content starts
+// The typing indicator lines up too: avatars at the end of the sender column,
+// the bubble with the dots in the content column. The row keeps stretching
+// its children, which clip themselves to its animated height.
 .module-message--irc-typing {
-  align-items: center;
   padding-inline: 8px 16px;
 
   .module-message__irc-author {
@@ -493,9 +493,14 @@ $irc-gap: 10px;
     justify-content: flex-end;
   }
 
+  // Many avatars overflow into the empty time column rather than squeezing
   .module-message__author-avatar-container {
+    flex-shrink: 0;
     margin-inline-end: 0;
-    padding-bottom: 0;
+  }
+
+  .module-message__typing-avatar-spacer {
+    display: none;
   }
 }
 
