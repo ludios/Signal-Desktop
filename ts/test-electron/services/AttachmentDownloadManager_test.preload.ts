@@ -1142,6 +1142,9 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
     assert.strictEqual(result.status, 'finished');
     assert.strictEqual(requestBackfill.callCount, 1);
     assert.strictEqual(requestBackfill.getCall(0).args[0].id, job.messageId);
+    assert.deepStrictEqual(requestBackfill.getCall(0).args[1], {
+      quiet: false,
+    });
     assert.deepStrictEqual(getSavedAttachment(job.messageId), {
       ...omit(job.attachment, ['cdnKey', 'cdnNumber', 'id']),
       error: true,
@@ -1149,7 +1152,10 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
     });
   });
 
-  it('does not request backfill for automatic downloads missing from transit tier', async () => {
+  it('quietly requests backfill for automatic downloads missing from transit tier', async () => {
+    sandbox
+      .stub(window.ConversationController, 'areWePrimaryDevice')
+      .returns(false);
     const requestBackfill = sandbox
       .stub(AttachmentDownloadManager, 'requestBackfill')
       .resolves();
@@ -1163,6 +1169,43 @@ describe('AttachmentDownloadManager.runDownloadAttachmentJob', () => {
       },
       jobOverrides: {
         isManualDownload: false,
+      },
+    });
+    await saveMessageForJob(job);
+
+    const result = await runJobWithTransitTierError({ job });
+
+    assert.strictEqual(result.status, 'finished');
+    assert.strictEqual(requestBackfill.callCount, 1);
+    assert.strictEqual(requestBackfill.getCall(0).args[0].id, job.messageId);
+    assert.deepStrictEqual(requestBackfill.getCall(0).args[1], {
+      quiet: true,
+    });
+    assert.deepStrictEqual(getSavedAttachment(job.messageId), {
+      ...omit(job.attachment, ['cdnKey', 'cdnNumber', 'id']),
+      error: true,
+      pending: true,
+    });
+  });
+
+  it('does not request backfill for backup imports missing from transit tier', async () => {
+    sandbox
+      .stub(window.ConversationController, 'areWePrimaryDevice')
+      .returns(false);
+    const requestBackfill = sandbox
+      .stub(AttachmentDownloadManager, 'requestBackfill')
+      .resolves();
+    const job = composeJob({
+      messageId: 'messageId',
+      receivedAt: Date.now(),
+      attachmentOverrides: {
+        cdnKey: 'cdnKey',
+        cdnNumber: 2,
+        id: 3,
+      },
+      jobOverrides: {
+        isManualDownload: false,
+        source: AttachmentDownloadSource.BACKUP_IMPORT_NO_MEDIA,
       },
     });
     await saveMessageForJob(job);

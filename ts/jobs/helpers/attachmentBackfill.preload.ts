@@ -77,10 +77,15 @@ function isBackfillEnabled(): boolean {
 export class AttachmentBackfill {
   readonly #pendingRequests = new Map<
     ReadonlyMessageAttributesType['id'],
-    NodeJS.Timeout
+    // `quiet` requests, which we make on our own rather than for a click,
+    // don't show their failures
+    { timer: NodeJS.Timeout; quiet: boolean }
   >();
 
-  public async request(message: ReadonlyMessageAttributesType): Promise<void> {
+  public async request(
+    message: ReadonlyMessageAttributesType,
+    { quiet = false }: { quiet?: boolean } = {}
+  ): Promise<void> {
     if (!window.ConversationController.doWeHaveOtherDevices()) {
       log.info(
         'attachmentBackfill: We have no other devices; not sending sync message'
@@ -98,8 +103,9 @@ export class AttachmentBackfill {
       return;
     }
 
-    const existingTimer = this.#pendingRequests.get(message.id);
-    if (existingTimer != null) {
+    const existingRequest = this.#pendingRequests.get(message.id);
+    if (existingRequest != null) {
+      existingRequest.quiet &&= quiet;
       return;
     }
 
@@ -108,10 +114,13 @@ export class AttachmentBackfill {
       throw new Error('No address for message');
     }
 
-    this.#pendingRequests.set(
-      message.id,
-      setTimeout(() => drop(this.#onTimeout(message.id)), REQUEST_TIMEOUT)
-    );
+    this.#pendingRequests.set(message.id, {
+      timer: setTimeout(
+        () => drop(this.#onTimeout(message.id)),
+        REQUEST_TIMEOUT
+      ),
+      quiet,
+    });
 
     await singleProtoJobQueue.add(
       MessageSender.getAttachmentBackfillSyncMessage(
@@ -147,14 +156,21 @@ export class AttachmentBackfill {
     const message = window.MessageCache.register(new MessageModel(attributes));
     logId += `(${message.get('sent_at')})`;
 
-    const timer = this.#pendingRequests.get(message.id);
-    if (timer != null) {
-      clearTimeout(timer);
+    const pendingRequest = this.#pendingRequests.get(message.id);
+    if (pendingRequest != null) {
+      clearTimeout(pendingRequest.timer);
     }
 
     if ('error' in response) {
       // Don't show error if we didn't request the data or already timed out
-      if (timer == null) {
+      if (pendingRequest == null) {
+        return;
+      }
+
+      if (pendingRequest.quiet) {
+        // Give up as on a timeout, which clears the pending state that would
+        // otherwise leave a spinner behind
+        await this.#onTimeout(message.id);
         return;
       }
 
@@ -327,7 +343,7 @@ export class AttachmentBackfill {
       updatedAttachments[index] = entry.attachment;
     }
 
-    if (showToast) {
+    if (showToast && !pendingRequest?.quiet) {
       log.warn(`${logId}: showing toast`);
       showDownloadFailedToast(message.id);
     }
@@ -410,6 +426,7 @@ export class AttachmentBackfill {
   }
 
   async #onTimeout(messageId: string): Promise<void> {
+    const quiet = this.#pendingRequests.get(messageId)?.quiet ?? false;
     const message = await getMessageById(messageId);
 
     this.#pendingRequests.delete(messageId);
@@ -478,8 +495,10 @@ export class AttachmentBackfill {
       );
     }
 
-    window.reduxActions.globalModals.showBackfillFailureModal(
-      BackfillFailureModalKind.Timeout
-    );
+    if (!quiet) {
+      window.reduxActions.globalModals.showBackfillFailureModal(
+        BackfillFailureModalKind.Timeout
+      );
+    }
   }
 }

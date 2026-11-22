@@ -520,9 +520,10 @@ export class AttachmentDownloadManager extends JobManager<CoreAttachmentDownload
   }
 
   static async requestBackfill(
-    message: ReadonlyMessageAttributesType
+    message: ReadonlyMessageAttributesType,
+    options?: { quiet?: boolean }
   ): Promise<void> {
-    return this.instance.#attachmentBackfill.request(message);
+    return this.instance.#attachmentBackfill.request(message, options);
   }
 
   static async handleBackfillResponse(
@@ -688,8 +689,13 @@ export async function runDownloadAttachmentJob({
         return { status: 'finished' };
       }
 
+      // Unlike upstream, also ask when nobody clicked, so that an attachment
+      // we didn't download before the transit tier dropped it isn't lost.
+      // Not for backup imports, for which the primary could have hundreds to
+      // upload.
       const canBackfill =
-        job.isManualDownload &&
+        (job.isManualDownload ||
+          job.source === AttachmentDownloadSource.STANDARD) &&
         isBackfillable({
           attachment: erroredAttachment,
           attachmentType: job.attachmentType,
@@ -708,7 +714,9 @@ export async function runDownloadAttachmentJob({
           { type: job.attachmentType }
         );
 
-        await AttachmentDownloadManager.requestBackfill(message.attributes);
+        await AttachmentDownloadManager.requestBackfill(message.attributes, {
+          quiet: !job.isManualDownload,
+        });
         return { status: 'finished' };
       }
 
