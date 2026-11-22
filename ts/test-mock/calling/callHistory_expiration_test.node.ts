@@ -583,9 +583,13 @@ describe('calling/callHistoryExpiration', function (this: Mocha.Suite) {
       await chatListItem.click();
 
       debug('opening call screen');
-      await expect(page.locator('.module-ConversationHeader')).toBeVisible();
-      const controlOrAlt = process.platform === 'darwin' ? 'Control' : 'Alt';
-      await page.keyboard.press(`${controlOrAlt}+Shift+Y`);
+      await page
+        .locator('.module-ConversationHeader__header__info__title')
+        .click();
+      await page
+        .locator('.ConversationDetails__header-buttons')
+        .getByRole('button', { name: 'Video' })
+        .click();
 
       debug('accepting audio permissions');
       const audioPermissions = await app.waitForWindow();

@@ -351,16 +351,6 @@ function getCallingShortcuts(i18n: LocalizerType): Array<ShortcutType> {
       keys: [['ctrlOrAlt', 'shift', 'D']],
     },
     {
-      id: 'Keyboard--start-audio-call',
-      description: i18n('icu:Keyboard--start-audio-call'),
-      keys: [['ctrlOrAlt', 'shift', 'C']],
-    },
-    {
-      id: 'Keyboard--start-video-call',
-      description: i18n('icu:Keyboard--start-video-call'),
-      keys: [['ctrlOrAlt', 'shift', 'Y']],
-    },
-    {
       id: 'Keyboard--hang-up',
       description: i18n('icu:Keyboard--hang-up'),
       keys: [['ctrlOrAlt', 'shift', 'E']],

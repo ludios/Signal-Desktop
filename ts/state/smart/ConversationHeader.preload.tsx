@@ -158,10 +158,7 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
     reviewConversationNameCollision,
   } = useConversationsActions();
   const { pushPanelForConversation } = useNavActions();
-  const {
-    onOutgoingAudioCallInConversation,
-    onOutgoingVideoCallInConversation,
-  } = useCallingActions();
+  const { onOutgoingVideoCallInConversation } = useCallingActions();
   const { searchInConversation } = useSearchActions();
   const { viewUserStories } = useStoriesActions();
 
@@ -254,10 +251,6 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
     setPinned(conversation.id, false);
   }, [setPinned, conversation.id]);
 
-  const onOutgoingAudioCall = useCallback(() => {
-    void onOutgoingAudioCallInConversation(conversation.id);
-  }, [onOutgoingAudioCallInConversation, conversation.id]);
-
   const onOutgoingVideoCall = useCallback(() => {
     void onOutgoingVideoCallInConversation(conversation.id);
   }, [onOutgoingVideoCallInConversation, conversation.id]);
@@ -327,7 +320,6 @@ export const SmartConversationHeader = memo(function SmartConversationHeader({
       onConversationReportSpam={onConversationReportSpam}
       onConversationUnarchive={onConversationUnarchive}
       onConversationUnpin={onConversationUnpin}
-      onOutgoingAudioCall={onOutgoingAudioCall}
       onOutgoingVideoCall={onOutgoingVideoCall}
       onSearchInConversation={onSearchInConversation}
       onSelectModeEnter={onSelectModeEnter}

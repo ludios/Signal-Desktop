@@ -2,14 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { JSX, ReactNode } from 'react';
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useState,
-} from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReadonlyDeep } from 'type-fest';
 import { tinykeys } from 'tinykeys';
 import { MuteExpiration } from '@signalapp/types';
@@ -63,7 +56,6 @@ import { OfficialChatInlineBadge } from './OfficialChatInlineBadge.dom.tsx';
 import { AxoIconButton } from '@signalapp/axo/AxoIconButton';
 import { AxoButton } from '@signalapp/axo/AxoButton';
 import { AxoConfirmDialog } from '@signalapp/axo/AxoConfirmDialog';
-import { getControlOrAltKey } from '../../hooks/useKeyboardShortcuts.dom.tsx';
 
 function HeaderInfoTitle({
   name,
@@ -179,7 +171,6 @@ export type PropsActionsType = {
   onConversationUnpin: () => void;
   onConversationReportSpam: () => void;
   onConversationUnarchive: () => void;
-  onOutgoingAudioCall: () => void;
   onOutgoingVideoCall: () => void;
   onSearchInConversation: () => void;
   onSelectModeEnter: () => void;
@@ -229,7 +220,6 @@ export const ConversationHeader = memo(function ConversationHeader({
   onConversationReportSpam,
   onConversationUnarchive,
   onConversationUnpin,
-  onOutgoingAudioCall,
   onOutgoingVideoCall,
   onSearchInConversation,
   onSelectModeEnter,
@@ -458,7 +448,6 @@ export const ConversationHeader = memo(function ConversationHeader({
                     conversation={conversation}
                     hasActiveCall={hasActiveCall}
                     i18n={i18n}
-                    onOutgoingAudioCall={onOutgoingAudioCall}
                     onOutgoingVideoCall={onOutgoingVideoCall}
                     outgoingCallButtonStyle={outgoingCallButtonStyle}
                   />
@@ -971,7 +960,6 @@ function OutgoingCallButtons({
   conversation,
   hasActiveCall,
   i18n,
-  onOutgoingAudioCall,
   onOutgoingVideoCall,
   outgoingCallButtonStyle,
 }: Pick<
@@ -979,7 +967,6 @@ function OutgoingCallButtons({
   | 'i18n'
   | 'conversation'
   | 'hasActiveCall'
-  | 'onOutgoingAudioCall'
   | 'onOutgoingVideoCall'
   | 'outgoingCallButtonStyle'
 >): JSX.Element | null {
@@ -993,43 +980,12 @@ function OutgoingCallButtons({
     ? { label: getTooltipContent(i18n) }
     : true;
 
-  const onStartOutgoingAudioCallShortcut = useEffectEvent(
-    (event: KeyboardEvent) => {
-      event.stopPropagation();
-      event.preventDefault();
-      onOutgoingAudioCall();
-    }
-  );
-
-  const onStartOutgoingVideoCallShortcut = useEffectEvent(
-    (event: KeyboardEvent) => {
-      event.stopPropagation();
-      event.preventDefault();
-      onOutgoingVideoCall();
-    }
-  );
-
-  useEffect(() => {
-    const ControlOrAlt = getControlOrAltKey();
-    return tinykeys(
-      window,
-      {
-        [`${ControlOrAlt}+Shift+C`]: onStartOutgoingAudioCallShortcut,
-        [`${ControlOrAlt}+Shift+Y`]: onStartOutgoingVideoCallShortcut,
-      },
-      {
-        // Override default ignore so shortcuts work while textboxes are focused
-        ignore: () => false,
-      }
-    );
-  }, []);
-
   switch (outgoingCallButtonStyle) {
     case OutgoingCallButtonStyle.None:
       return null;
     case OutgoingCallButtonStyle.JustVideo:
     case OutgoingCallButtonStyle.Both:
-      // Calls start from the conversation details or the shortcuts above
+      // Calls start from the conversation details
       return null;
     case OutgoingCallButtonStyle.Join:
       return (
