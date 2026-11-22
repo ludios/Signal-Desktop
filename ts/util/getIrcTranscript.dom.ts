@@ -80,10 +80,11 @@ function getLine(
   range: Range,
   row: Element
 ): Array<string> {
-  // A day's header has the full date, for which it shows "Today" and so on
+  // A day's header has the full date, for which it shows "Today" and so on,
+  // when what it shows is selected: not for a drag that overshoots into it
   const day = row.getAttribute('data-irc-day');
   if (day != null) {
-    return [`--- ${day}`];
+    return day && getSelectedText(selection, range, row) ? [`--- ${day}`] : [];
   }
 
   const getText = (column: string) =>

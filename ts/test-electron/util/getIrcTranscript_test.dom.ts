@@ -235,6 +235,15 @@ describe('getIrcTranscript', () => {
     );
   });
 
+  it("leaves out a day's header when none of its date is selected", () => {
+    // After its date, as for a drag that overshoots into it
+    const header = timeline.querySelector('[data-irc-day]');
+    assert.isNotNull(header);
+    const selection = select(header, header.childNodes.length, textNode(0), 6);
+
+    assert.strictEqual(getIrcTranscript(selection), '19:48:12 <Alice> Anyone');
+  });
+
   it('copies a selection outside the rows as usual', () => {
     const unread = timeline.querySelector('.test-unread');
     assert.isNotNull(unread);
