@@ -328,11 +328,16 @@ export function TimelineMessage(props: Props): JSX.Element {
   );
 
   const renderMessageContextMenu = useCallback(
-    (renderer: AxoMenuBuilder.Renderer, children: ReactNode): JSX.Element => {
+    (
+      renderer: AxoMenuBuilder.Renderer,
+      children: ReactNode,
+      disabled?: boolean
+    ): JSX.Element => {
       return (
         <MessageContextMenu
           i18n={i18n}
           renderer={renderer}
+          disabled={disabled}
           open={contextMenuOpen}
           onOpenChange={handleMessageContextMenuOpenChange}
           reactionPicker={

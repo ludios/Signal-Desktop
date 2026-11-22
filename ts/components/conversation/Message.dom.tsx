@@ -331,7 +331,9 @@ export type PropsData = {
   contentRef?: Ref<HTMLDivElement>;
   renderMessageContextMenu?: (
     renderer: AxoMenuBuilder.Renderer,
-    children: ReactNode
+    children: ReactNode,
+    // In select mode
+    disabled?: boolean
   ) => ReactNode;
 
   item?: never;
@@ -3553,12 +3555,13 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
+  // Disabled in select mode rather than left out, so that what it wraps isn't
+  // remounted, losing focus, as select mode starts and ends
   readonly #maybeWrapWithContextMenu = (children: ReactNode): ReactNode => {
     const { isSelectMode, renderMessageContextMenu } = this.props;
-    if (renderMessageContextMenu && !isSelectMode) {
-      return renderMessageContextMenu('AxoContextMenu', children);
-    }
-    return children;
+    return renderMessageContextMenu
+      ? renderMessageContextMenu('AxoContextMenu', children, isSelectMode)
+      : children;
   };
 
   #renderAltAccessibilityTree(): ReactNode {
