@@ -24,7 +24,7 @@ import {
   stringToMIMEType,
 } from '../../types/MIME.std.ts';
 import { DurationInSeconds } from '../../util/durations/index.std.ts';
-import { DAY, MINUTE, SECOND } from '../../util/durations/index.std.ts';
+import { DAY, HOUR, MINUTE, SECOND } from '../../util/durations/index.std.ts';
 import {
   areMessagesInSameGroup,
   getWidthBreakpoint,
@@ -135,6 +135,7 @@ function message(data: MessageData): TimelineItemType {
 
 function quoteOf(
   author: ConversationType,
+  sentAt: number,
   text: string
 ): TimelineMessageProps['quote'] {
   return {
@@ -146,7 +147,7 @@ function quoteOf(
     isGiftBadge: false,
     isViewOnce: false,
     referencedMessageNotFound: false,
-    sentAt: T0,
+    sentAt,
     text,
   };
 }
@@ -189,10 +190,10 @@ const groupItems: Array<TimelineItemType> = [
         domain: 'signal.org',
         image: fakeAttachment({
           contentType: IMAGE_JPEG,
-          fileName: 'snow.jpg',
-          height: 1200,
-          url: '/fixtures/snow.jpg',
-          width: 1800,
+          fileName: 'nathan-anderson-316188-unsplash.jpg',
+          height: 2000,
+          url: '/fixtures/nathan-anderson-316188-unsplash.jpg',
+          width: 3000,
         }),
         isStickerPack: false,
         isCallLink: false,
@@ -208,7 +209,7 @@ const groupItems: Array<TimelineItemType> = [
     author: alice,
     timestamp: at(1 * MINUTE + 3 * SECOND),
     text: 'Oooo I will check it out after work',
-    quote: quoteOf(me, 'https://signal.org/blog/'),
+    quote: quoteOf(me, at(41 * SECOND), 'https://signal.org/blog/'),
   }),
   message({
     author: chen,
@@ -265,22 +266,22 @@ const groupItems: Array<TimelineItemType> = [
         contentType: IMAGE_PNG,
         fileName: 'cat-screenshot.png',
         url: '/fixtures/cat-screenshot.png',
-        width: 1024,
-        height: 768,
+        width: 400,
+        height: 332,
       }),
     ],
   }),
   message({
     author: alice,
     timestamp: at(4 * MINUTE),
-    text: 'Here is the map',
+    text: 'Here is the lighthouse',
     attachments: [
       fakeAttachment({
         contentType: IMAGE_JPEG,
         fileName: 'tina-rolf-269345-unsplash.jpg',
         url: '/fixtures/tina-rolf-269345-unsplash.jpg',
-        width: 1280,
-        height: 853,
+        width: 3000,
+        height: 1680,
       }),
     ],
   }),
@@ -336,13 +337,14 @@ const groupItems: Array<TimelineItemType> = [
     author: chen,
     timestamp: at(7 * MINUTE + 5 * SECOND),
     text: 'This one will disappear',
-    expirationLength: 8 * 60 * 60 * 1000,
-    expirationTimestamp: at(8 * 60 * MINUTE),
+    expirationLength: 8 * HOUR,
+    // Relative to now, or the timer would show as expired
+    expirationTimestamp: Date.now() + 6 * HOUR,
   }),
   {
     type: 'groupNotification',
     data: {
-      changes: [{ type: 'add', contacts: [chen] }],
+      changes: [{ type: 'name', newName: 'Climbing and birds' }],
       from: alice,
     },
     timestamp: at(8 * MINUTE),
@@ -548,11 +550,10 @@ export function JumpedToMessage(): JSX.Element {
 }
 
 const directItems = groupItems
-  .filter(
-    item =>
-      item.type !== 'message' ||
-      item.data.author.id === alice.id ||
-      item.data.author.id === me.id
+  .filter(item =>
+    item.type === 'message'
+      ? item.data.author.id === alice.id || item.data.author.id === me.id
+      : item.type !== 'groupNotification'
   )
   .map(item =>
     item.type === 'message'
