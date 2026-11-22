@@ -122,7 +122,7 @@ export function EditHistoryMessagesModal({
   return (
     <AxoDialog.Root open onOpenChange={closeEditHistoryModal}>
       <AxoDialog.Content
-        size="md"
+        size="lg"
         escape="cancel-is-noop"
         disableMissingAriaDescriptionWarning
       >

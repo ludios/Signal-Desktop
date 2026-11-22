@@ -40,3 +40,10 @@
     }
   }
 }
+
+// Wide, as the text of IRC-style rows wraps about as in the timeline, but
+// within a narrow window and the dialog's 4px margins: the text wraps rather
+// than scroll sideways
+.axo-dialog-content-lg:has(.EditHistoryMessagesModal) {
+  max-width: calc(100vw - 8px);
+}
