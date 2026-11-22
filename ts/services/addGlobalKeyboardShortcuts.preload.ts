@@ -225,6 +225,12 @@ function onEscape(event: KeyboardEvent): void {
 
   // Escape is heavily overloaded - here we avoid clashes with other Escape handlers
 
+  // Already handled, e.g. by a Radix layer, which has closed itself and may
+  // be gone from the DOM by now
+  if (event.defaultPrevented) {
+    return;
+  }
+
   // Check origin - if within a react component which handles escape, don't handle.
   //   Why? Because React's synthetic events can cause events to be handled twice.
   const target = document.activeElement;
