@@ -96,6 +96,9 @@ async function getScaledCanvasBlob(
     canvas: true,
     maxHeight: dimensions,
     maxWidth: dimensions,
+    // The default, 'low', aliases fine detail like text when shrinking by
+    // more than 2x
+    imageSmoothingQuality: 'high',
   });
   if (!(canvas instanceof HTMLCanvasElement)) {
     throw new Error('image not a canvas');
