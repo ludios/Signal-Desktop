@@ -136,7 +136,6 @@ export function MessageContextMenu({
           }
         }}
       >
-        {isHidden && <span hidden className="MessageContextMenu__hide-menu" />}
         {reactionPicker != null && (
           <Popover.Root
             open
@@ -147,6 +146,9 @@ export function MessageContextMenu({
               }
             }}
           >
+            {isHidden && (
+              <span hidden className="MessageContextMenu__hide-menu" />
+            )}
             {/* The menu's box */}
             <span
               ref={menuBoxRef}
