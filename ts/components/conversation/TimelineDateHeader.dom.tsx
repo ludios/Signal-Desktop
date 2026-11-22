@@ -29,8 +29,8 @@ export function TimelineDateHeader({
 }>): ReactElement {
   if (!isSignalConversation) {
     // A centered date between two rules, like in Discord, with the same
-    // space above as below. Like the rows, it's selectable, and copies of
-    // rows have the full date, even for "Today".
+    // space above as below. Like the rows, it's selectable, and a copy that
+    // takes in some of the date has the full date, even for "Today".
     return (
       <div
         className={tw(
