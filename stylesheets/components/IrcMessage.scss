@@ -13,6 +13,8 @@ $irc-line-height: 20px;
 $irc-time-width: 58px;
 $irc-time-width-12-hour: 78px;
 $irc-author-width: 148px;
+$irc-author-width-medium: 120px;
+$irc-author-width-narrow: 92px;
 $irc-gap: 10px;
 
 .module-message--irc {
@@ -66,9 +68,22 @@ $irc-gap: 10px;
   }
 }
 
+// The sender column narrows with the timeline. Elsewhere (message details,
+// edit history), the default applies.
+.module-timeline--width-medium {
+  --irc-author-width: #{$irc-author-width-medium};
+}
+
+.module-timeline:not(
+  .module-timeline--width-wide,
+  .module-timeline--width-medium
+) {
+  --irc-author-width: #{$irc-author-width-narrow};
+}
+
 .module-message__irc-author {
   flex: none;
-  width: $irc-author-width;
+  width: var(--irc-author-width, $irc-author-width);
   padding-inline: $irc-gap;
   white-space: nowrap;
   text-align: end;

@@ -6,6 +6,7 @@
 
 import type { JSX } from 'react';
 import { useContext } from 'react';
+import classNames from 'classnames';
 import { action } from '@storybook/addon-actions';
 import type { Meta } from '@storybook/react';
 import type { TimelineItemType } from './TimelineItem.dom.tsx';
@@ -26,6 +27,7 @@ import { DurationInSeconds } from '../../util/durations/index.std.ts';
 import { DAY, MINUTE, SECOND } from '../../util/durations/index.std.ts';
 import {
   areMessagesInSameGroup,
+  getWidthBreakpoint,
   shouldCurrentMessageHideMetadata,
 } from '../../util/timelineUtil.std.ts';
 import { isSameDay } from '../../util/timestamp.std.ts';
@@ -439,9 +441,14 @@ function IrcTimeline({
   targetedIndex?: number;
 }): JSX.Element {
   const theme = useContext(StorybookThemeContext);
+  const widthBreakpoint = getWidthBreakpoint(window.innerWidth);
   return (
     <div
-      className="module-timeline module-timeline--width-wide"
+      className={classNames('module-timeline', {
+        'module-timeline--width-medium':
+          widthBreakpoint === WidthBreakpoint.Medium,
+        'module-timeline--width-wide': widthBreakpoint === WidthBreakpoint.Wide,
+      })}
       style={{ height: '100vh' }}
     >
       <main className="module-timeline__messages__container">
@@ -477,7 +484,7 @@ function IrcTimeline({
                 <TimelineItem
                   {...actions}
                   containerElementRef={{ current: null }}
-                  containerWidthBreakpoint={WidthBreakpoint.Wide}
+                  containerWidthBreakpoint={widthBreakpoint}
                   conversationId="conversation-id"
                   getPreferredBadge={() => undefined}
                   getSharedGroupNames={() => []}
