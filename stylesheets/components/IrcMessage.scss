@@ -308,12 +308,11 @@ $irc-gap: 8px;
   }
 }
 
-// A quote is a one-line "replying to" header above the text. The extra class
-// beats Quote.scss's `.module-message .module-quote`, which comes later.
+// A quote is a one-line "replying to" header above the text, on a line like
+// the text's. The extra class beats Quote.scss's `.module-message
+// .module-quote`, which comes later.
 .module-message.module-message--irc .module-quote {
-  // Centered in a line of its own, around its text's 18px line
-  margin-block: ($irc-line-height - 18px) * 0.5;
-  margin-inline: 0;
+  margin: 0;
   border-radius: 0;
   background: none;
   overflow: visible;
@@ -342,15 +341,17 @@ $irc-gap: 8px;
     display: block;
     flex-shrink: 0;
     max-width: 16em;
+    font-size: $irc-font-size;
     font-weight: normal;
+    line-height: $irc-line-height;
     color: var(--axo-color-label-primary);
   }
 
   .module-quote__primary__text,
   .module-quote__primary__type-label {
     display: block;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: $irc-font-size;
+    line-height: $irc-line-height;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
