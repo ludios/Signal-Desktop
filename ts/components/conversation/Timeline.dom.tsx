@@ -57,6 +57,8 @@ const AT_BOTTOM_DETECTOR_STYLE = { height: AT_BOTTOM_THRESHOLD };
 
 const MIN_ROW_HEIGHT = 18;
 const LOAD_NEWER_THRESHOLD = 5;
+// Load older messages once fewer than this many screens of them are above us
+const LOAD_OLDER_THRESHOLD_SCREENS = 3;
 
 const DELAY_BEFORE_MARKING_READ_AFTER_FOCUS = SECOND;
 
@@ -496,13 +498,26 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
           }
         }
 
+        // Load well before the oldest message comes into view, so that scrolling up
+        //   doesn't have to stop and wait at the top. But not at the bottom, where
+        //   each change discards all but two screens of messages, and we'd load them
+        //   again.
+        //
+        // Read the loading state from `this.props`: the props captured above miss a
+        //   load that we started, because this observer is only remade when items
+        //   change, and scrolling on during that load would request it again.
+        const oldestItemId = items[0]?.id;
+        const isNearTop =
+          containerEl.scrollTop <
+          containerEl.clientHeight * LOAD_OLDER_THRESHOLD_SCREENS;
         if (
-          !messageLoadingState &&
+          !this.props.messageLoadingState &&
           !haveOldest &&
-          oldestPartiallyVisibleMessageId &&
-          oldestPartiallyVisibleMessageId === items[0]?.id
+          oldestItemId &&
+          (oldestPartiallyVisibleMessageId === oldestItemId ||
+            (isNearTop && !newIsNearBottom))
         ) {
-          loadOlderMessages(id, oldestPartiallyVisibleMessageId);
+          loadOlderMessages(id, oldestItemId);
         }
       };
 
