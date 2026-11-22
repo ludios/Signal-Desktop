@@ -1,0 +1,369 @@
+// Copyright 2026 Signal Messenger, LLC
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// IRC-style message rows: [time] [sender] [content], all left-aligned, no
+// bubbles. Everything is scoped under .module-message--irc so that the bubble
+// styles in _modules.scss still apply where messages keep the bubble layout.
+
+@use '../mixins';
+@use '../variables';
+
+$irc-font-size: 14px;
+$irc-line-height: 20px;
+$irc-time-width: 58px;
+$irc-time-width-12-hour: 78px;
+$irc-author-width: 148px;
+$irc-gap: 10px;
+
+.module-message--irc {
+  // Outgoing content sits on the same background as incoming content
+  --axo-color-label-primary-oncolor: var(--axo-color-label-primary);
+  --axo-color-label-secondary-oncolor: var(--axo-color-label-secondary);
+  --axo-color-surface-message-outgoing: var(
+    --axo-color-surface-message-incoming
+  );
+  --axo-color-fill-onmessage-outgoing-primary: var(
+    --axo-color-fill-onmessage-incoming-primary
+  );
+  --axo-color-fill-onmessage-outgoing-primary-pressed: var(
+    --axo-color-fill-onmessage-incoming-primary-pressed
+  );
+  --axo-color-fill-onmessage-outgoing-secondary: var(
+    --axo-color-fill-onmessage-incoming-secondary
+  );
+  --axo-color-fill-onmessage-outgoing-secondary-pressed: var(
+    --axo-color-fill-onmessage-incoming-secondary-pressed
+  );
+
+  flex-direction: row;
+  align-items: flex-start;
+  padding-block: 1px;
+  padding-inline: 8px 16px;
+  font-size: $irc-font-size;
+  line-height: $irc-line-height;
+
+  &:not(.module-message--collapsed-above) {
+    margin-top: 4px;
+  }
+
+  &:hover {
+    background: var(--axo-color-fill-secondary);
+  }
+}
+
+.module-message__irc-time {
+  flex: none;
+  width: $irc-time-width;
+  text-align: end;
+  font-size: 12px;
+  line-height: $irc-line-height;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--axo-color-label-secondary);
+
+  &--12-hour {
+    width: $irc-time-width-12-hour;
+  }
+}
+
+.module-message__irc-author {
+  flex: none;
+  width: $irc-author-width;
+  padding-inline: $irc-gap;
+  white-space: nowrap;
+  text-align: end;
+  font-weight: 600;
+  line-height: $irc-line-height;
+
+  // The name truncates, the member label (if any) stays whole
+  .module-contact-name {
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: top;
+    border: none;
+    padding: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+
+    > span[dir] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .module-contact-name--label-pill {
+    flex: none;
+    max-width: 50%;
+    margin-inline-start: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.module-message--irc .module-message__container-outer {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  line-height: $irc-line-height;
+}
+
+.module-message--irc .module-message__container {
+  display: block;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  color: var(--axo-color-label-primary);
+}
+
+.module-message--irc .module-message__text {
+  display: inline;
+  font-size: $irc-font-size;
+  line-height: $irc-line-height;
+  color: var(--axo-color-label-primary);
+
+  a {
+    color: var(--axo-color-label-accent);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Status, edited, timer, and so on follow the text on its last line. The
+// timestamp is in the time column instead.
+.module-message--irc .module-message__metadata {
+  display: inline-flex;
+  vertical-align: baseline;
+  float: none;
+  position: static;
+  margin: 0;
+  margin-inline-start: 8px;
+  color: var(--axo-color-label-secondary);
+
+  time.module-message__metadata__date {
+    display: none;
+  }
+}
+
+// Attachments, link previews and the like are blocks in the content column
+// instead of bleeding to the edges of a bubble.
+.module-message--irc {
+  .module-message__attachment-container,
+  .module-message__sticker-container {
+    margin: 0;
+    margin-top: 4px;
+    text-align: start;
+    background: none;
+    line-height: 0;
+  }
+
+  .module-message__attachment-container {
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
+  // Attachments without text start on the first line
+  .module-message__container
+    > div
+    > .module-message__attachment-container:first-child,
+  .module-message__container
+    > div
+    > .module-message__sticker-container:first-child {
+    margin-top: 2px;
+  }
+}
+
+// Link previews look like Discord embeds: a card with a bar on the left, text
+// first and then a large image if there is one.
+.module-message--irc .module-message__link-preview {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: min(100%, 520px);
+  margin-block: 4px 2px;
+  margin-inline: 0;
+  border-inline-start: 4px solid var(--axo-color-label-accent);
+  border-radius: 4px;
+  background: var(--axo-color-surface-secondary);
+
+  .module-image-grid {
+    order: 1;
+    margin-block: 0 12px;
+    margin-inline: 12px;
+  }
+
+  .module-message__link-preview__content {
+    padding-block: 8px 10px;
+    padding-inline: 12px;
+    background: none;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: 12px;
+
+    // The thumbnail, which is on the end side now
+    > :not(.module-message__link-preview__text) {
+      margin-block: 0;
+      margin-inline: 0;
+    }
+  }
+
+  .module-message__link-preview__title {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--axo-color-label-accent);
+  }
+
+  .module-message__link-preview__description {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--axo-color-label-primary);
+  }
+
+  .module-message__link-preview__footer {
+    font-size: 12px;
+    color: var(--axo-color-label-secondary);
+  }
+}
+
+// A quote is a one-line "replying to" header above the text
+.module-message--irc .module-quote {
+  margin-block: 0 2px;
+  margin-inline: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+
+  .module-quote__button {
+    align-items: center;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .module-quote__primary {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+    padding-block: 0;
+    padding-inline: 8px 0;
+    border-inline-start: 2px solid var(--axo-color-label-secondary);
+  }
+
+  .module-quote__primary__author {
+    flex: none;
+    max-width: 40%;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--axo-color-label-secondary);
+  }
+
+  .module-quote__primary__text,
+  .module-quote__primary__type-label {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--axo-color-label-secondary);
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .module-quote__icon-container {
+    width: 18px;
+    height: 18px;
+    margin-inline-start: 6px;
+  }
+}
+
+// Reactions are pills under the message, not overlapping its corner
+.module-message--irc .module-message__reactions {
+  align-self: flex-start;
+  height: auto;
+  margin-block: 2px 1px;
+  margin-inline: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.module-message--irc .module-message__reactions__reaction {
+  margin: 0;
+  border-color: transparent;
+}
+
+// The bubble layout's error icon beside the bubble; the metadata says "Send
+// failed" and so on instead.
+.module-message--irc .module-message__error-container {
+  display: none;
+}
+
+.module-message--irc .module-message__metadata .module-message__metadata__date {
+  color: var(--axo-color-label-destructive);
+}
+
+.module-message--irc .module-message__container--deleted-for-everyone {
+  border: none;
+  font-style: italic;
+}
+
+// The hover buttons float over the top end of the row, like Discord's
+// toolbar, instead of taking space from the text.
+.module-message--irc .module-message__buttons {
+  position: absolute;
+  top: -14px;
+  inset-inline-end: 16px;
+  z-index: variables.$z-index-above-base;
+  flex-direction: row;
+  gap: 4px;
+  padding-block: 3px;
+  padding-inline: 6px;
+  border: 1px solid var(--axo-color-border-primary);
+  border-radius: 8px;
+  background: var(--axo-color-surface-primary);
+  visibility: hidden;
+
+  & > * {
+    margin: 0;
+    padding: 2px;
+  }
+}
+
+.module-message--irc:hover .module-message__buttons,
+.module-message--irc:is(:focus-visible, :has(:focus-visible))
+  .module-message__buttons,
+.module-message--irc
+  .module-message__buttons:has([data-axo-dropdownmenu-state='open']) {
+  visibility: visible;
+}
+
+// Widgets made for a bubble keep a bubble's geometry, as a card
+.module-message--irc .module-message__container--irc-card {
+  width: fit-content;
+  max-width: min(100%, 370px);
+  margin-block: 2px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--axo-color-surface-message-incoming);
+}
+
+// Call-to-action buttons below link previews ("Join call", "View pack")
+.module-message--irc .module-message__container > div {
+  > .module-message__action,
+  > div:not([class*='module-']):has(> button) {
+    max-width: 300px;
+  }
+}

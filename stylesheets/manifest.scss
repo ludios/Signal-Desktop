@@ -93,6 +93,7 @@ $is-storybook: false !default;
 @use 'components/InstallScreenLinkInProgressStep.scss';
 @use 'components/InstallScreenQrCodeNotScannedStep.scss';
 @use 'components/InstallScreenUpdateDialog.scss';
+@use 'components/IrcMessage.scss';
 @use 'components/LeftPaneBanner.scss';
 @use 'components/LeftPaneDialog.scss';
 @use 'components/LeftPaneFindByPhoneNumberHelper.scss';

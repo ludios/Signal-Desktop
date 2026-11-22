@@ -42,6 +42,7 @@ import { ImageGrid } from './ImageGrid.dom.tsx';
 import { GIF } from './GIF.dom.tsx';
 import { CurveType, Image } from './Image.dom.tsx';
 import { ContactName } from './ContactName.dom.tsx';
+import { IrcMessageGutter } from './IrcMessageGutter.dom.tsx';
 import { I18n } from '../I18n.dom.tsx';
 import type { QuotedAttachmentForUIType } from './Quote.dom.tsx';
 import { Quote } from './Quote.dom.tsx';
@@ -969,6 +970,39 @@ export class Message extends PureComponent<Props, State> {
     return isMessageRequestAccepted && !isBlocked;
   }
 
+  // This fork lays out messages like an IRC client instead of as bubbles
+  #isIrcLayout(): boolean {
+    return this.props.renderingContext !== 'StoryViewsNRepliesModal';
+  }
+
+  // Widgets made for a bubble (polls, payments, voice messages, ...) get a
+  // small bubble-like card in the IRC layout
+  #isIrcCard(): boolean {
+    const {
+      attachmentDroppedDueToSize,
+      attachments,
+      contact,
+      deletedForEveryone,
+      giftBadge,
+      isTapToView,
+      payment,
+      poll,
+    } = this.props;
+    return (
+      this.#isIrcLayout() &&
+      !deletedForEveryone &&
+      Boolean(
+        giftBadge ||
+        isTapToView ||
+        contact ||
+        poll ||
+        (payment && isPaymentNotificationEvent(payment)) ||
+        attachmentDroppedDueToSize ||
+        (isAudio(attachments) && !attachments?.[0]?.isPermanentlyUndownloadable)
+      )
+    );
+  }
+
   #shouldRenderAuthor(): boolean {
     const { author, conversationType, direction, shouldCollapseAbove } =
       this.props;
@@ -1044,7 +1078,7 @@ export class Message extends PureComponent<Props, State> {
       case MetadataPlacement.RenderedElsewhere:
         return null;
       case MetadataPlacement.InlineWithText:
-        isInline = true;
+        isInline = !this.#isIrcLayout();
         break;
       case MetadataPlacement.Bottom:
         isInline = false;
@@ -2313,6 +2347,34 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
+  #renderIrcGutter(): ReactNode {
+    const {
+      author,
+      contactLabel,
+      contactNameColor,
+      conversationId,
+      isSelectMode,
+      shouldCollapseAbove,
+      showContactModal,
+      timestamp,
+    } = this.props;
+
+    return (
+      <IrcMessageGutter
+        authorTitle={author.title}
+        contactLabel={contactLabel}
+        // Our own name stands out by not being colored, like in IRC clients
+        contactNameColor={author.isMe ? undefined : contactNameColor}
+        isSelectMode={isSelectMode}
+        onAuthorClick={() => {
+          showContactModal({ contactId: author.id, conversationId });
+        }}
+        showAuthor={!shouldCollapseAbove}
+        timestamp={timestamp}
+      />
+    );
+  }
+
   #getMessageStatusContents(): ReactNode {
     const {
       author,
@@ -2478,9 +2540,10 @@ export class Message extends PureComponent<Props, State> {
             textAttachment={textAttachment}
           />
         )}
-        {this.#getMetadataPlacement() === MetadataPlacement.InlineWithText && (
-          <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
-        )}
+        {!this.#isIrcLayout() &&
+          this.#getMetadataPlacement() === MetadataPlacement.InlineWithText && (
+            <MessageTextMetadataSpacer metadataWidth={metadataWidth} />
+          )}
       </div>
     );
   }
@@ -3019,6 +3082,15 @@ export class Message extends PureComponent<Props, State> {
   #renderContents(): ReactNode {
     const { deletedForEveryone, giftBadge, isTapToView } = this.props;
 
+    if (
+      this.#isIrcLayout() &&
+      !deletedForEveryone &&
+      !giftBadge &&
+      !isTapToView
+    ) {
+      return this.#renderIrcContents();
+    }
+
     if (deletedForEveryone) {
       return (
         <>
@@ -3055,6 +3127,29 @@ export class Message extends PureComponent<Props, State> {
         {this.#renderUndownloadableTextAttachment()}
         {this.#renderAction()}
         {this.#renderMetadata()}
+      </>
+    );
+  }
+
+  // Text comes first so that it starts on the line with the time and sender, and
+  // the metadata (status, edited, timer) follows the text when there is some.
+  #renderIrcContents(): ReactNode {
+    const text = this.#renderText();
+    return (
+      <>
+        {this.#renderQuote()}
+        {this.#renderStoryReplyContext()}
+        {text}
+        {text != null && this.#renderMetadata()}
+        {this.#renderAttachment()}
+        {this.#renderPreview()}
+        {this.#renderAttachmentTooBig()}
+        {this.#renderPayment()}
+        {this.#renderPoll()}
+        {this.#renderEmbeddedContact()}
+        {this.#renderUndownloadableTextAttachment()}
+        {this.#renderAction()}
+        {text == null && this.#renderMetadata()}
       </>
     );
   }
@@ -3275,7 +3370,9 @@ export class Message extends PureComponent<Props, State> {
       textDirection,
     } = this.props;
 
-    const width = this.#getWidth();
+    const isIrcLayout = this.#isIrcLayout();
+    const isIrcCard = this.#isIrcCard();
+    const width = isIrcLayout && !isIrcCard ? undefined : this.#getWidth();
     const isEmojiOnly = this.#canRenderStickerLikeEmoji();
     const isStickerLike =
       isEmojiOnly ||
@@ -3310,6 +3407,7 @@ export class Message extends PureComponent<Props, State> {
         ? 'module-message__container--incoming'
         : null,
       isEmojiOnly ? 'module-message__container--emoji' : null,
+      isIrcCard ? 'module-message__container--irc-card' : null,
       isClickable ? 'module-message__container--is-clickable' : null,
       this.#hasReactions() ? 'module-message__container--with-reactions' : null,
       deletedForEveryone
@@ -3327,6 +3425,7 @@ export class Message extends PureComponent<Props, State> {
     };
 
     if (
+      !isIrcLayout &&
       !isStickerLike &&
       !deletedForEveryone &&
       !(attachmentDroppedDueToSize && !text) &&
@@ -3364,7 +3463,7 @@ export class Message extends PureComponent<Props, State> {
             tabIndex={-1}
             inert={isSelectMode ? true : undefined}
           >
-            {this.#renderAuthor()}
+            {!isIrcLayout && this.#renderAuthor()}
             <div dir={TextDirectionToDirAttribute[textDirection]}>
               {this.#renderContents()}
             </div>
@@ -3532,6 +3631,7 @@ export class Message extends PureComponent<Props, State> {
             'module-message',
             direction === 'incoming' && 'module-message--incoming',
             direction === 'outgoing' && 'module-message--outgoing',
+            this.#isIrcLayout() && 'module-message--irc',
             isSignalConversation ? tw('justify-center') : null,
             shouldCollapseAbove && 'module-message--collapsed-above',
             shouldCollapseBelow && 'module-message--collapsed-below',
@@ -3548,7 +3648,7 @@ export class Message extends PureComponent<Props, State> {
           ref={this.#focusRef}
         >
           {this.#renderError()}
-          {this.#renderAvatar()}
+          {this.#isIrcLayout() ? this.#renderIrcGutter() : this.#renderAvatar()}
           {this.#renderContainer()}
           {renderMenu?.()}
         </div>
