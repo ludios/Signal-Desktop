@@ -16,18 +16,16 @@ $irc-author-width: 148px;
 $irc-author-width-medium: 120px;
 $irc-author-width-narrow: 92px;
 $irc-gap: 10px;
+$irc-content-gap: 12px;
+// Above the first row of a run, and above each row within one
+$irc-run-gap: 5px;
+$irc-row-gap: 1px;
 
 .module-message--irc {
   flex-direction: row;
-  align-items: flex-start;
-  padding-block: 1px;
   padding-inline: 8px 16px;
   font-size: $irc-font-size;
   line-height: $irc-line-height;
-
-  &:not(.module-message--collapsed-above) {
-    margin-top: 4px;
-  }
 
   &:hover {
     background: var(--axo-color-fill-secondary);
@@ -66,6 +64,7 @@ $irc-gap: 10px;
   flex: none;
   width: var(--irc-author-width, $irc-author-width);
   padding-inline: $irc-gap;
+  border-inline-end: 1px solid var(--axo-color-border-secondary);
   white-space: nowrap;
   text-align: end;
   line-height: $irc-line-height;
@@ -351,10 +350,7 @@ $irc-gap: 10px;
 .module-irc-notification {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  padding-block: 1px;
   padding-inline: 8px 16px;
-  margin-top: 4px;
   line-height: $irc-line-height;
 
   &:hover {
@@ -380,6 +376,38 @@ $irc-gap: 10px;
 .module-irc-notification__contents {
   flex: 1;
   min-width: 0;
+}
+
+// A thin rule separates the sender column from the content, unbroken from
+// row to row like in TheLounge: rows have no margins, and the spacing
+// between them is in their columns, which stretch to the row's height.
+.module-message--irc,
+.module-irc-notification {
+  align-items: stretch;
+
+  > :is(
+    .module-message__irc-time,
+    .module-message__irc-author,
+    .module-message__container-outer,
+    .module-irc-notification__contents
+  ) {
+    padding-block: $irc-run-gap $irc-row-gap;
+  }
+}
+
+.module-message--irc.module-message--collapsed-above
+  > :is(
+    .module-message__irc-time,
+    .module-message__irc-author,
+    .module-message__container-outer
+  ) {
+  padding-top: $irc-row-gap;
+}
+
+.module-message--irc > .module-message__container-outer,
+.module-message--irc-typing > .module-message__container-outer,
+.module-irc-notification__contents {
+  padding-inline-start: $irc-content-gap;
 }
 
 // The hover buttons float over the top end of the row, like Discord's
