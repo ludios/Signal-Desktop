@@ -583,7 +583,9 @@ describe('calling/callHistoryExpiration', function (this: Mocha.Suite) {
       await chatListItem.click();
 
       debug('opening call screen');
-      await page.getByRole('button', { name: 'Start a video call' }).click();
+      await expect(page.locator('.module-ConversationHeader')).toBeVisible();
+      const controlOrAlt = process.platform === 'darwin' ? 'Control' : 'Alt';
+      await page.keyboard.press(`${controlOrAlt}+Shift+Y`);
 
       debug('accepting audio permissions');
       const audioPermissions = await app.waitForWindow();

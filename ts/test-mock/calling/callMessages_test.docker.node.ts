@@ -179,8 +179,10 @@ describe('callMessages', function callMessages(this: Mocha.Suite) {
     const leftPane = win.locator('#LeftPane');
 
     await leftPane.locator(`[data-testid="${aci}"]`).click();
-    // Try to start a call
-    await win.getByLabel('Start a call').click();
+    // Try to start a call, once the header binds the shortcut
+    await expect(win.locator('.module-ConversationHeader')).toBeVisible();
+    const controlOrAlt = process.platform === 'darwin' ? 'Control' : 'Alt';
+    await win.keyboard.press(`${controlOrAlt}+Shift+C`);
     await win
       .locator('.CallControls')
       .getByRole('button', { name: 'Start' })
