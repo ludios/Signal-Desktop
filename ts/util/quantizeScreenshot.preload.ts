@@ -54,10 +54,13 @@ export async function quantizeScreenshot(
   canvas: HTMLCanvasElement
 ): Promise<Blob> {
   const pngquantPath = getPngquantPath();
-  if (pngquantPath == null || !isScreenshot(canvas)) {
+  if (pngquantPath == null) {
     return png;
   }
   try {
+    if (!isScreenshot(canvas)) {
+      return png;
+    }
     const start = Date.now();
     const quantized = await pngquant(
       pngquantPath,
@@ -70,7 +73,7 @@ export async function quantizeScreenshot(
       return new Blob([quantized], { type: IMAGE_PNG });
     }
   } catch (error) {
-    log.warn('pngquant failed', toLogFormat(error));
+    log.warn('failed', toLogFormat(error));
   }
   return png;
 }
