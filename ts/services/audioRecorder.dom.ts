@@ -95,6 +95,12 @@ export class AudioRecorder {
         return;
       }
       if (data.type === 'complete') {
+        // The encoder's last message, posted once from the audio thread
+        recordingCount -= 1;
+        if (recordingCount === 0) {
+          drop(context.suspend());
+        }
+
         this.#state = { type: 'idle' };
         chunks.push(data.finalFrame);
 
@@ -109,12 +115,6 @@ export class AudioRecorder {
           waveform: data.waveform,
           duration: data.duration,
         });
-
-        // The encoder's last message, posted once from the audio thread
-        recordingCount -= 1;
-        if (recordingCount === 0) {
-          drop(context.suspend());
-        }
         return;
       }
       if (data.type === 'peak') {
