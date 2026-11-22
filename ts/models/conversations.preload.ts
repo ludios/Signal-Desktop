@@ -1991,6 +1991,7 @@ export class ConversationModel {
       if (models.length < 1) {
         log.warn(`${logId}: requested, but loaded no messages`);
         repairOldestMessage(conversationId);
+        setMessageLoadingState(conversationId, undefined);
         return;
       }
 
@@ -2049,6 +2050,7 @@ export class ConversationModel {
       if (models.length < 1) {
         log.warn('loadNewerMessages: requested, but loaded no messages');
         repairNewestMessage(conversationId);
+        setMessageLoadingState(conversationId, undefined);
         return;
       }
 
