@@ -20,6 +20,24 @@ export function TimelineDateHeader({
   isSignalConversation?: boolean;
   noPaddingTop?: boolean;
 }>): ReactElement {
+  if (!isSignalConversation) {
+    // A centered date between two rules, like in Discord
+    return (
+      <div
+        className={tw(
+          'flex items-center gap-3 px-4 pt-4 pb-1',
+          noPaddingTop && 'pt-0'
+        )}
+      >
+        <div className={tw('grow border-t border-secondary')} />
+        <div className={tw('type-body-small font-medium text-secondary')}>
+          <TimelineDate i18n={i18n} timestamp={timestamp} />
+        </div>
+        <div className={tw('grow border-t border-secondary')} />
+      </div>
+    );
+  }
+
   return (
     <div className={tw('flex justify-center p-5', noPaddingTop && 'pt-0')}>
       <div
