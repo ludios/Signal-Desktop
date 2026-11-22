@@ -612,6 +612,29 @@ span.module-message__irc-label {
   padding-inline-start: 46px;
 }
 
+// As in TheLounge, a selection can start anywhere in a row, and it takes in
+// the time and the sender too. Of the content, only the text is selectable
+// and so copied: quotes, widgets and reactions keep their clicks, and the
+// sender's name there is for screen readers.
+.module-message--irc {
+  user-select: text;
+
+  :is(
+    .module-message__error-container,
+    .module-message__author,
+    .module-message__author_with_sticker,
+    .module-message__container > div > :not(.module-message__text),
+    .module-message__reactions
+  ) {
+    user-select: none;
+  }
+}
+
+// Where clicks select messages, shift-clicks must not also select text
+.module-message__wrapper--select-mode .module-message--irc {
+  user-select: none;
+}
+
 // Outgoing content outside cards with colors hard-coded for the outgoing
 // bubble's background gets the incoming colors: file names, call-to-action
 // buttons, spoilers and mentions. (Without, they're white on white in the
