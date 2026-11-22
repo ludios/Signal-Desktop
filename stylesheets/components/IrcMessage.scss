@@ -557,8 +557,11 @@ $irc-gap: 8px;
 }
 
 // Some notifications render nothing (a call with no call history, a disabled
-// universal timer), which must not leave a bare time
-.module-irc-notification:has(> .module-irc-notification__contents:empty) {
+// universal timer), which must not leave a bare time, nor in select mode a
+// checkbox over the next row, nor a stop for the keyboard
+.module-inline-notification-wrapper:has(
+  > .module-irc-notification > .module-irc-notification__contents:empty
+) {
   display: none;
 }
 
