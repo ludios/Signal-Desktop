@@ -58,6 +58,10 @@ const MIN_ROW_HEIGHT = 18;
 const LOAD_NEWER_THRESHOLD = 5;
 // Load older messages once fewer than this many screens of them are above us
 const LOAD_OLDER_THRESHOLD_SCREENS = 3;
+// Unless memory is short, keep up to this many rows loaded, so that scrolling back
+//   over them doesn't load them again. Every row stays mounted, and an update does
+//   work for each, so keeping more would make updates slow.
+const ROWS_TO_KEEP_WITHOUT_MEMORY_PRESSURE = 10_000;
 
 const DELAY_BEFORE_MARKING_READ_AFTER_FOCUS = SECOND;
 
@@ -118,7 +122,7 @@ type PropsHousekeepingType = {
   ) => void;
   getTimestampForMessage: (messageId: string) => undefined | number;
   getPreferredBadge: PreferredBadgeSelectorType;
-  // We only discard loaded messages when this says so
+  // While this is true, we keep only a few screens of loaded messages
   isUnderMemoryPressure: () => boolean;
   i18n: LocalizerType;
   theme: ThemeType;
@@ -876,12 +880,17 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
     if (haveItemsChanged) {
       this.#updateIntersectionObserver();
 
+      const minRowsToKeep = isUnderMemoryPressure()
+        ? 0
+        : ROWS_TO_KEEP_WITHOUT_MEMORY_PRESSURE;
+
       // This condition is somewhat arbitrary.
-      const rowsToKeepAtBottom = this.#maxVisibleRows * 2;
+      const rowsToKeepAtBottom = Math.max(
+        this.#maxVisibleRows * 2,
+        minRowsToKeep
+      );
       const shouldDiscardOlderMessages: boolean =
-        this.#isAtBottom() &&
-        newItems.length > rowsToKeepAtBottom &&
-        isUnderMemoryPressure();
+        this.#isAtBottom() && newItems.length > rowsToKeepAtBottom;
       if (shouldDiscardOlderMessages) {
         discardMessages({
           conversationId: id,
@@ -902,15 +911,17 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       const newestVisibleIndex = newItems.findIndex(
         item => item.id === this.state.newestBottomVisibleMessageId
       );
-      const rowsToKeepAtTop = newestVisibleIndex + 1 + this.#maxVisibleRows * 5;
+      const rowsToKeepAtTop = Math.max(
+        newestVisibleIndex + 1 + this.#maxVisibleRows * 5,
+        minRowsToKeep
+      );
       const shouldDiscardNewerMessages: boolean =
         !this.#isAtBottom() &&
         oldestUnseenIndex == null &&
         loadingStateThatJustFinished ===
           TimelineMessageLoadingState.LoadingOlderMessages &&
         newestVisibleIndex !== -1 &&
-        newItems.length > rowsToKeepAtTop &&
-        isUnderMemoryPressure();
+        newItems.length > rowsToKeepAtTop;
 
       if (shouldDiscardNewerMessages) {
         discardMessages({
