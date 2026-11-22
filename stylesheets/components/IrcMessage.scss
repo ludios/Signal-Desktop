@@ -18,8 +18,8 @@ $irc-time-width-12-hour: 78px;
 $irc-author-width: 148px;
 $irc-author-width-medium: 120px;
 $irc-author-width-narrow: 92px;
-$irc-gap: 10px;
-$irc-content-gap: 12px;
+// Around the sender's name, so on both sides of the rule after it
+$irc-gap: 8px;
 // Rows are padded by $irc-row-gap at the bottom, and at the top by
 // $irc-run-gap if they start a run (or are a notification), else by
 // $irc-row-gap
@@ -480,7 +480,7 @@ $irc-row-gap: 1px;
 .module-message--irc > .module-message__container-outer,
 .module-message--irc-typing > .module-message__container-outer,
 .module-irc-notification__contents {
-  padding-inline-start: $irc-content-gap;
+  padding-inline-start: $irc-gap;
 }
 
 // The hover buttons float over the top end of the row, like Discord's
