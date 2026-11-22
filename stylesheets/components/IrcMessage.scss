@@ -21,11 +21,9 @@ $irc-author-width-narrow: 92px;
 // Padding on both sides of the sender column, and between the rule and the
 // content
 $irc-gap: 8px;
-// Rows are padded by $irc-row-gap at the bottom, and at the top by
-// $irc-run-gap if they start a run (or are a notification), else by
-// $irc-row-gap
-$irc-run-gap: 5px;
-$irc-row-gap: 1px;
+// Padding above and below every row, whoever sent the row before (bubbles
+// were further apart where the sender changed)
+$irc-row-padding: 1px;
 
 .module-message--irc {
   flex-direction: row;
@@ -381,12 +379,8 @@ $irc-row-gap: 1px;
 
   // On the first line, below the row's padding
   .module-message__error {
-    top: $irc-run-gap;
+    top: $irc-row-padding;
     bottom: auto;
-
-    .module-message--collapsed-above & {
-      top: $irc-row-gap;
-    }
   }
 }
 
@@ -457,17 +451,8 @@ $irc-row-gap: 1px;
     .module-message__container-outer,
     .module-irc-notification__contents
   ) {
-    padding-block: $irc-run-gap $irc-row-gap;
+    padding-block: $irc-row-padding;
   }
-}
-
-.module-message--irc.module-message--collapsed-above
-  > :is(
-    .module-message__irc-time,
-    .module-message__irc-author,
-    .module-message__container-outer
-  ) {
-  padding-top: $irc-row-gap;
 }
 
 .module-message--irc > .module-message__container-outer,
@@ -498,12 +483,6 @@ $irc-row-gap: 1px;
     margin: 0;
     padding: 2px;
   }
-}
-
-// The same distance above the first line as on rows within a run
-.module-message--irc:not(.module-message--collapsed-above)
-  .module-message__buttons {
-  top: -14px + $irc-run-gap - $irc-row-gap;
 }
 
 // While the buttons show (when _modules.scss shows them), they take clicks,
