@@ -117,9 +117,13 @@ $irc-gap: 10px;
   );
 }
 
+// The content box hugs its content: it handles clicks (opening an attachment)
+// and double clicks, and right-to-left text starts at its edge.
 .module-message--irc .module-message__container {
   display: block;
-  align-self: stretch;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
   padding: 0;
   border-radius: 0;
