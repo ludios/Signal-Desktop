@@ -598,8 +598,10 @@ $irc-gap: 8px;
   }
 }
 
-// The edit history has no sender column, so the rule follows the time
+// The edit history has no sender column, so the rule follows the time,
+// outside the time's minimum width, which keeps the rule in line
 .EditHistoryMessagesModal .module-message--irc > .module-message__irc-time {
+  box-sizing: content-box;
   padding-inline-end: $irc-gap;
   border-inline-end: 1px solid var(--axo-color-border-secondary);
 }
