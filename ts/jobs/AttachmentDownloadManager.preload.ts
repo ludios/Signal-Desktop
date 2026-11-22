@@ -107,7 +107,10 @@ export type NewAttachmentDownloadJobType = {
 const MAX_CONCURRENT_JOBS = 6;
 
 const DEFAULT_RETRY_CONFIG = {
-  maxAttempts: 5,
+  // Keep retrying until the transit tier tells us the attachment is gone (a 404
+  // finishes the job), so that a few hours of failures don't lose an
+  // attachment we never looked at.
+  maxAttempts: Infinity,
   backoffConfig: {
     // 30 seconds, 5 minutes, 50 minutes, (max) 6 hrs
     multiplier: 10,
