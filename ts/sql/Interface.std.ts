@@ -1206,6 +1206,9 @@ type ReadableInterface = {
   getMostRecentAttachmentUploadData: (
     plaintextHash: string
   ) => ExistingAttachmentUploadData | undefined;
+  getMessageIdsWithUndownloadedAttachments: (options: {
+    sentAfter: number;
+  }) => Array<string>;
 
   getAllLinkedDevices: () => ReadonlyArray<LinkedDevice>;
 

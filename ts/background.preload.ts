@@ -235,6 +235,7 @@ import { SeenStatus } from './MessageSeenStatus.std.ts';
 import { MessageSender } from './textsecure/SendMessage.preload.ts';
 import { onStoryRecipientUpdate } from './util/onStoryRecipientUpdate.preload.ts';
 import { flushAttachmentDownloadQueue } from './util/attachmentDownloadQueue.preload.ts';
+import { startAttachmentDownloadSweeps } from './util/attachmentDownloadSweep.preload.ts';
 import { initializeRedux } from './state/initializeRedux.preload.ts';
 import { StartupQueue } from './util/StartupQueue.std.ts';
 import { showConfirmationDialog } from './util/showConfirmationDialog.dom.tsx';
@@ -2378,6 +2379,7 @@ async function startApp(): Promise<void> {
     setBatchingStrategy(false);
     StartupQueue.flush();
     await flushAttachmentDownloadQueue();
+    startAttachmentDownloadSweeps();
 
     // Kick off a profile refresh if necessary, but don't wait for it, as failure is
     //   tolerable.

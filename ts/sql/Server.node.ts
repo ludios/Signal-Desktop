@@ -625,6 +625,7 @@ export const DataReader: ServerReadableInterface = {
   getStatisticsForLogging,
 
   getMostRecentAttachmentUploadData,
+  getMessageIdsWithUndownloadedAttachments,
   getBackupCdnObjectMetadata,
   getBackupAttachmentDownloadProgress,
   getAttachmentReferencesForMessages,
@@ -3240,6 +3241,26 @@ function getMostRecentAttachmentUploadData(
   `;
 
   return db.prepare(query).get<ExistingAttachmentUploadData>(params);
+}
+
+// Messages sent after `sentAfter` with an attachment that we haven't
+// downloaded or given up on, that the transit tier may still have, and that
+// no download job is working on
+function getMessageIdsWithUndownloadedAttachments(
+  db: ReadableDB,
+  { sentAfter }: { sentAfter: number }
+): Array<string> {
+  const [query, params] = sql`
+    SELECT DISTINCT messageId FROM message_attachments
+    WHERE
+      path IS NULL AND
+      transitCdnKey IS NOT NULL AND
+      error IS NOT 1 AND
+      sentAt > ${sentAfter} AND
+      messageId NOT IN (SELECT messageId FROM attachment_downloads)
+  `;
+
+  return db.prepare(query, { pluck: true }).all<string>(params);
 }
 
 function _testOnlyRemoveMessageAttachments(
