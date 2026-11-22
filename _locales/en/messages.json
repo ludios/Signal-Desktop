@@ -172,7 +172,7 @@
     "description": "Title for the text field with the path to the pngquant executable"
   },
   "icu:Preferences__pngquant-path__description": {
-    "messageformat": "The full path to pngquant, such as C:\\Tools\\pngquant.exe. If empty, pngquant is looked up on PATH.",
+    "messageformat": "The full path to pngquant, such as C:\\Tools\\pngquant.exe. If empty, pngquant is looked up in PATH.",
     "description": "Explains the text field with the path to the pngquant executable"
   },
   "icu:Preferences__DonateTitle": {
