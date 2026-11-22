@@ -25,8 +25,8 @@ export function TimelineDateHeader({
     return (
       <div
         className={tw(
-          'flex items-center gap-3 px-4 pt-4 pb-1',
-          noPaddingTop && 'pt-0'
+          'flex items-center gap-3 px-4 pb-1',
+          noPaddingTop ? 'pt-0' : 'pt-4'
         )}
       >
         <div className={tw('grow border-t border-secondary')} />
