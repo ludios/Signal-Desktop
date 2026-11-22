@@ -164,8 +164,8 @@
     "description": "Title for the setting that runs screenshots through pngquant before sending"
   },
   "icu:Preferences__pngquant-screenshots__description": {
-    "messageformat": "Except screenshots that are almost all photo or video, aren't PNG files, were edited in Signal, or are still too big with 256 colors. pngquant must be installed separately.",
-    "description": "Additional detail about the pngquant screenshots setting: which screenshots it leaves alone, and that pngquant is a separate program"
+    "messageformat": "Applies to most PNGs that look like screenshots, with some exceptions, e.g. too large, or edited in Signal. pngquant must be installed separately.",
+    "description": "Additional detail about the pngquant screenshots setting: that it doesn't apply to every screenshot, and that pngquant is a separate program"
   },
   "icu:Preferences__pngquant-path": {
     "messageformat": "pngquant location",
