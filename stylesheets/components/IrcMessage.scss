@@ -273,7 +273,8 @@ $irc-gap: 8px;
 // A quote is a one-line "replying to" header above the text. The extra class
 // beats Quote.scss's `.module-message .module-quote`, which comes later.
 .module-message.module-message--irc .module-quote {
-  margin-block: 0 2px;
+  // Centered in a line of its own, around its text's 18px line
+  margin-block: ($irc-line-height - 18px) * 0.5;
   margin-inline: 0;
   border-radius: 0;
   background: none;
