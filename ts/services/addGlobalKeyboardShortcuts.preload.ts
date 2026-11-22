@@ -287,7 +287,7 @@ function onEscape(event: KeyboardEvent): void {
     return;
   }
 
-  const reactionPicker = document.querySelector('.module-ReactionPicker');
+  const reactionPicker = document.querySelector('.module-ReactionPickerPicker');
   if (reactionPicker) {
     return;
   }
