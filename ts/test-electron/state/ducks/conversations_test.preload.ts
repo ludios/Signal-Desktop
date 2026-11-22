@@ -26,6 +26,7 @@ import type {
   ConversationsUpdatedActionType,
 } from '../../../state/ducks/conversations.preload.ts';
 import {
+  MESSAGES_RESET,
   TARGETED_CONVERSATION_CHANGED,
   actions,
   cancelConversationVerification,
@@ -1495,6 +1496,44 @@ describe('both/state/ducks/conversations', () => {
           state.messagesByConversation[conversationId]?.messageIds,
           [messageId, messageIdTwo]
         );
+      });
+    });
+
+    describe('MESSAGES_RESET', () => {
+      it('drops the messages that it replaces from the lookup', () => {
+        const startState: ConversationsStateType = {
+          ...getEmptyState(),
+          messagesLookup: {
+            [messageId]: getDefaultMessage(messageId),
+            [messageIdTwo]: getDefaultMessage(messageIdTwo),
+          },
+          messagesByConversation: {
+            [conversationId]: {
+              ...getDefaultConversationMessage(),
+              messageIds: [messageId, messageIdTwo],
+            },
+          },
+        };
+
+        const state = reducer(startState, {
+          type: MESSAGES_RESET,
+          payload: {
+            conversationId,
+            messages: [
+              getDefaultMessage(messageIdTwo),
+              getDefaultMessage(messageIdThree),
+            ],
+            metrics: { totalUnseen: 0 },
+            pinnedMessagesPreloadData: [],
+            selectedConversationId: conversationId,
+            unboundedFetch: false,
+          },
+        });
+
+        assert.sameMembers(Object.keys(state.messagesLookup), [
+          messageIdTwo,
+          messageIdThree,
+        ]);
       });
     });
 

@@ -5633,6 +5633,18 @@ function updateMessageLookup(
     pinnedMessages.push(pinnedMessage);
   }
 
+  // Drop the messages that we replace, or they stay after CONVERSATION_UNLOADED,
+  //   which drops only those in messageIds. Keep them in select mode, though, like
+  //   DISCARD_MESSAGES does.
+  const keptMessagesLookup =
+    existingConversation && state.selectedMessageIds == null
+      ? maybeDropMessageIdsFromMessagesLookup(
+          messagesLookup,
+          existingConversation.messageIds,
+          existingConversation.pinnedMessages
+        )
+      : messagesLookup;
+
   return {
     ...state,
     preloadData: undefined,
@@ -5646,7 +5658,7 @@ function updateMessageLookup(
         }
       : {}),
     messagesLookup: {
-      ...messagesLookup,
+      ...keptMessagesLookup,
       ...extraMessagesLookup,
       ...lookup,
     },
