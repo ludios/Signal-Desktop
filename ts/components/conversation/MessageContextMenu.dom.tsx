@@ -86,6 +86,7 @@ export function MessageContextMenu({
           }
         }}
       >
+        {isHidden && <span hidden className="MessageContextMenu__hide-menu" />}
         {reactionPicker != null && (
           <Popover.Root
             open
@@ -99,10 +100,7 @@ export function MessageContextMenu({
             <Popover.Anchor asChild>
               <span
                 aria-hidden
-                className={classNames(
-                  isHidden && 'MessageContextMenu__anchor--hide-menu',
-                  tw('pointer-events-none absolute inset-0')
-                )}
+                className={tw('pointer-events-none absolute inset-0')}
               />
             </Popover.Anchor>
             <Popover.Portal>

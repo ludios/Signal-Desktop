@@ -12,6 +12,6 @@
 
 // While the full emoji picker is open from those reactions, the menu gives way
 // to it
-.axo-menu-content:has(> .MessageContextMenu__anchor--hide-menu) {
+.axo-menu-content:has(> .MessageContextMenu__hide-menu) {
   visibility: hidden;
 }
