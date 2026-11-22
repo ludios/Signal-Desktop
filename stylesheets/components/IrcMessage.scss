@@ -20,7 +20,9 @@ $irc-author-width-medium: 120px;
 $irc-author-width-narrow: 92px;
 $irc-gap: 10px;
 $irc-content-gap: 12px;
-// Above the first row of a run, and above each row within one
+// Rows are padded by $irc-row-gap at the bottom, and at the top by
+// $irc-run-gap if they start a run (or are a notification), else by
+// $irc-row-gap
 $irc-run-gap: 5px;
 $irc-row-gap: 1px;
 
@@ -380,9 +382,14 @@ $irc-row-gap: 1px;
   order: 1;
   align-self: stretch;
 
+  // On the first line, below the row's padding
   .module-message__error {
-    top: 0;
+    top: $irc-run-gap;
     bottom: auto;
+
+    .module-message--collapsed-above & {
+      top: $irc-row-gap;
+    }
   }
 }
 
@@ -451,8 +458,6 @@ $irc-row-gap: 1px;
 // between them is in their columns, which stretch to the row's height.
 .module-message--irc,
 .module-irc-notification {
-  align-items: stretch;
-
   > :is(
     .module-message__irc-time,
     .module-message__irc-author,
@@ -500,6 +505,12 @@ $irc-row-gap: 1px;
     margin: 0;
     padding: 2px;
   }
+}
+
+// The same distance above the first line as on rows within a run
+.module-message--irc:not(.module-message--collapsed-above)
+  .module-message__buttons {
+  top: -14px + $irc-run-gap - $irc-row-gap;
 }
 
 .module-message--irc:hover .module-message__buttons,
