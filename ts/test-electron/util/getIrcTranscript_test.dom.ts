@@ -16,7 +16,9 @@ const STYLES = `
     user-select: text;
   }
   .module-message__text { white-space: pre-wrap; }
-  .module-message__author, .test-quote, .module-irc-notification button {
+  .module-message__author,
+  .test-quote,
+  .module-irc-notification button:not(.module-contact-name) {
     user-select: none;
   }
 `;
@@ -99,7 +101,13 @@ describe('getIrcTranscript', () => {
       ),
       event(
         '19:49:00',
-        element('div', 'test-event-text', 'Alice updated the group.'),
+        // Names that open the contact are buttons
+        element(
+          'div',
+          'test-event-text',
+          element('button', 'module-contact-name', 'Alice'),
+          ' updated the group.'
+        ),
         element('div', '', "Group name is now 'Climbing'."),
         element('button', '', 'Undo')
       ),
@@ -178,9 +186,9 @@ describe('getIrcTranscript', () => {
   });
 
   it('puts stars before an event only with its sender column', () => {
-    const eventText = timeline.querySelector('.test-event-text')?.firstChild;
+    const eventText = timeline.querySelector('.test-event-text')?.lastChild;
     assert.instanceOf(eventText, Text);
-    const selection = select(eventText, 6, textNode(2), 2);
+    const selection = select(eventText, 1, textNode(2), 2);
 
     assert.strictEqual(
       getIrcTranscript(selection),

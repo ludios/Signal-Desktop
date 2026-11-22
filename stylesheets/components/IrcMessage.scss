@@ -733,11 +733,12 @@ span.module-message__irc-label {
   white-space: pre;
 }
 
-// So are rows of events, except for their buttons
+// So are rows of events, except for their buttons. Names that open the
+// contact are buttons too, but they're text.
 .module-irc-notification {
   user-select: text;
 
-  button {
+  button:not(.module-contact-name) {
     user-select: none;
   }
 }
