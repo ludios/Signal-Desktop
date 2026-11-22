@@ -126,6 +126,8 @@ export function MessageContextMenu({
                 onOpenAutoFocus={event => event.preventDefault()}
                 onCloseAutoFocus={event => event.preventDefault()}
                 onInteractOutside={event => event.preventDefault()}
+                // As the menu does, so Escape doesn't also act on the page
+                onEscapeKeyDown={event => event.stopPropagation()}
               >
                 {reactionPicker}
               </Popover.Content>
