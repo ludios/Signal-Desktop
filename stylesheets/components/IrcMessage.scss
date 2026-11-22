@@ -506,8 +506,8 @@ $irc-row-gap: 1px;
   top: -14px + $irc-run-gap - $irc-row-gap;
 }
 
-// While the buttons show (when upstream shows them), they take clicks, and
-// the row's time brightens to tell which row they belong to
+// While the buttons show (when _modules.scss shows them), they take clicks,
+// and the row's time takes the text color to tell which row they belong to
 .module-message--irc:is(
   :hover,
   :focus-visible,
@@ -518,7 +518,8 @@ $irc-row-gap: 1px;
     pointer-events: auto;
   }
 
-  > .module-message__irc-time {
+  // Not in message details or edit history, which have no buttons
+  &:has(.module-message__buttons) > .module-message__irc-time {
     color: var(--axo-color-label-primary);
   }
 }
