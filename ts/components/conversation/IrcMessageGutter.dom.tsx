@@ -42,15 +42,17 @@ export function IrcTime({
     return <span className={className} />;
   }
 
-  // Time bounds an out-of-range timestamp, which formatTimestamp also handles
+  // Time bounds an out-of-range timestamp, which formatTimestamp also handles.
+  // The column stretches to the row's height, so the tooltip is on the time.
   return (
-    <Time
-      className={className}
-      timestamp={timestamp}
-      title={formatTimestamp(timestamp, FULL_DATE_OPTIONS)}
-    >
-      {formatTimestamp(timestamp, TIME_OPTIONS)}
-    </Time>
+    <span className={className}>
+      <Time
+        timestamp={timestamp}
+        title={formatTimestamp(timestamp, FULL_DATE_OPTIONS)}
+      >
+        {formatTimestamp(timestamp, TIME_OPTIONS)}
+      </Time>
+    </span>
   );
 }
 
@@ -91,7 +93,6 @@ export function IrcMessageGutter({
       <IrcTime timestamp={timestamp} />
       <div
         className="module-message__irc-author"
-        title={authorTitle}
         inert={isSelectMode ? true : undefined}
         // Enter and Space on the name must not also open the message
         onKeyDown={stopActivationKeys}
@@ -101,6 +102,8 @@ export function IrcMessageGutter({
           <button
             type="button"
             className="module-message__irc-author-button"
+            // On the name, as the column stretches to the row's height
+            title={authorTitle}
             onClick={event => {
               event.stopPropagation();
               onAuthorClick();
@@ -112,7 +115,7 @@ export function IrcMessageGutter({
             {name}
           </button>
         ) : (
-          name
+          <span title={authorTitle}>{name}</span>
         )}
       </div>
     </>
