@@ -18,7 +18,7 @@ const queue = new PQueue({ concurrency: 4 });
  * Quantizes a PNG to at most 256 colors with an external pngquant
  * (https://pngquant.org/).
  *
- * @param executablePath A path, or a bare name to look up on PATH
+ * @param executablePath A path, or a bare name to look up in PATH
  */
 export async function pngquant(
   executablePath: string,
