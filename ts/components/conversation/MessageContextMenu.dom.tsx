@@ -105,6 +105,7 @@ export function MessageContextMenu({
             </Popover.Anchor>
             <Popover.Portal>
               <Popover.Content
+                aria-label={i18n('icu:reactToMessage')}
                 className={classNames(
                   'MessageContextMenu__reactions',
                   tw('legacy-z-index-context-menu')
