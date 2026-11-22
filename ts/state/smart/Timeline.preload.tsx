@@ -34,6 +34,7 @@ import { SmartTypingBubble } from './TypingBubble.preload.tsx';
 import { AttachmentDownloadManager } from '../../jobs/AttachmentDownloadManager.preload.ts';
 import { getActiveCall, getCallSelector } from '../selectors/calling.std.ts';
 import { getMidnight } from '../../types/NotificationProfile.std.ts';
+import { isUnderMemoryPressure } from '../../util/memoryPressure.node.ts';
 
 import type { PropsType as SmartContactSpoofingReviewDialogPropsType } from './ContactSpoofingReviewDialog.preload.tsx';
 import type { RenderItemProps } from './TimelineItem.preload.tsx';
@@ -245,6 +246,7 @@ export const SmartTimeline = memo(function SmartTimeline({
       isNearBottom={isNearBottom}
       isSignalConversation={isSignalConvo}
       isSomeoneTyping={isSomeoneTyping}
+      isUnderMemoryPressure={isUnderMemoryPressure}
       items={collapseSets}
       loadNewerMessages={loadNewerMessages}
       loadNewestMessages={loadNewestMessages}

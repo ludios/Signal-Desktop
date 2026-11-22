@@ -118,6 +118,8 @@ type PropsHousekeepingType = {
   ) => void;
   getTimestampForMessage: (messageId: string) => undefined | number;
   getPreferredBadge: PreferredBadgeSelectorType;
+  // We only discard loaded messages when this says so
+  isUnderMemoryPressure: () => boolean;
   i18n: LocalizerType;
   theme: ThemeType;
 
@@ -511,8 +513,8 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
 
         // Load well before the oldest row comes into view, so that scrolling up
         //   doesn't have to stop and wait at the top. At the bottom, though, wait
-        //   for that row: there, each change discards all but two screens of rows,
-        //   which would bring us back here.
+        //   for that row: there, under memory pressure, each change discards all
+        //   but two screens of rows, which would bring us back here.
         const oldestItemId = items[0]?.id;
         const isNearTop =
           containerEl.scrollTop <
@@ -828,6 +830,7 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       discardMessages,
       id,
       isInFullScreenCall,
+      isUnderMemoryPressure,
       items: newItems,
       messageChangeCounter,
       messageLoadingState,
@@ -874,7 +877,9 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       // This condition is somewhat arbitrary.
       const rowsToKeepAtBottom = this.#maxVisibleRows * 2;
       const shouldDiscardOlderMessages: boolean =
-        this.#isAtBottom() && newItems.length > rowsToKeepAtBottom;
+        this.#isAtBottom() &&
+        newItems.length > rowsToKeepAtBottom &&
+        isUnderMemoryPressure();
       if (shouldDiscardOlderMessages) {
         discardMessages({
           conversationId: id,
@@ -902,7 +907,8 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
         loadingStateThatJustFinished ===
           TimelineMessageLoadingState.LoadingOlderMessages &&
         newestVisibleIndex !== -1 &&
-        newItems.length > rowsToKeepAtTop;
+        newItems.length > rowsToKeepAtTop &&
+        isUnderMemoryPressure();
 
       if (shouldDiscardNewerMessages) {
         discardMessages({

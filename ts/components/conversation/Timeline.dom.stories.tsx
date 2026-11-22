@@ -462,6 +462,7 @@ const useProps = (overrideProps: Partial<PropsType> = {}): PropsType => ({
   discardMessages: action('discardMessages'),
   getPreferredBadge: () => undefined,
   i18n,
+  isUnderMemoryPressure: () => false,
   theme: useContext(StorybookThemeContext),
 
   getTimestampForMessage: Date.now,
