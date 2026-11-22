@@ -34,6 +34,7 @@ describe('Sound', () => {
 
   function resetSharedState(): void {
     (Sound as unknown as { context?: AudioContext }).context = undefined;
+    (Sound as unknown as { playing: Set<unknown> }).playing.clear();
     Sound.sounds.clear();
   }
 
@@ -80,17 +81,6 @@ describe('Sound', () => {
     return result;
   }
 
-  // Holds every resume() until finishResume(); resuming settles on the first
-  function holdResume(): { resuming: Promise<void>; finishResume: () => void } {
-    const resuming = explodePromise<void>();
-    const resumed = explodePromise<void>();
-    context.resume.callsFake(() => {
-      resuming.resolve();
-      return resumed.promise;
-    });
-    return { resuming: resuming.promise, finishResume: resumed.resolve };
-  }
-
   it('suspends the context while nothing plays', async () => {
     await makeSound().play();
     sinon.assert.callOrder(context.suspend, context.resume, getSource(0).start);
@@ -109,37 +99,10 @@ describe('Sound', () => {
     sinon.assert.calledTwice(context.suspend);
   });
 
-  it("doesn't start a looping sound stopped while resuming", async () => {
-    const { resuming, finishResume } = holdResume();
-    const sound = makeSound(true);
+  it('starts a sound without waiting for the context to resume', async () => {
+    context.resume.returns(explodePromise<void>().promise);
 
-    const playing = sound.play();
-    await resuming;
-    sound.stop();
-    finishResume();
-    await playing;
-
-    sinon.assert.notCalled(getSource(0).start);
-    sinon.assert.calledTwice(context.suspend);
-  });
-
-  it('starts only the second play when stopped between the two', async () => {
-    const { resuming, finishResume } = holdResume();
-    const sound = makeSound(true);
-
-    const first = sound.play();
-    await resuming;
-    sound.stop();
-    const second = sound.play();
-    finishResume();
-    await Promise.all([first, second]);
-
-    assert.lengthOf(sources, 2);
-    sinon.assert.notCalled(getSource(0).start);
-    sinon.assert.calledOnce(getSource(1).start);
-
-    sound.stop();
-    sinon.assert.calledOnce(getSource(1).stop);
-    sinon.assert.calledTwice(context.suspend);
+    await makeSound().play();
+    sinon.assert.calledOnce(getSource(0).start);
   });
 });
