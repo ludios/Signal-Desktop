@@ -491,6 +491,11 @@ $irc-gap: 8px;
   border-color: transparent;
   border-radius: 6px;
   background: var(--axo-color-fill-secondary);
+
+  // Upstream's blue focus ring would only look like a thicker border on ours
+  &:focus-visible {
+    @include mixins.axo-focus-ring;
+  }
 }
 
 .module-message--irc .module-message__reactions__reaction--is-me {
