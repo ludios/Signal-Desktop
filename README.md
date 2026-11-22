@@ -5,10 +5,12 @@ A personal fork of [Signal-Desktop](https://github.com/signalapp/Signal-Desktop)
 
 UI changes:
 
-- The window title includes the open chat's name.
+![IRC-like message layout](README.messages.png)
+
 - Message bubbles are replaced with IRC-like rendering: `HH:MM:SS  sender | message`.
     - Selecting and copying rows gives plain text like `17:42:09 <Ada> see you there`.
     - Delivered/read checkmarks show only on the newest message that has one, or on a focused row.
+- The window title includes the open chat's name. ![window title showing "Signal - Ivan"](README.title-1.png)
 - Removed badge on Note to Self.
 - Prefers Inter Display, and PragmataPro Mono for monospace, if installed.
 - No hover toolbar; right-click a message for actions and emoji reactions.
@@ -18,6 +20,8 @@ UI changes:
     - Moved 'search' and '...' close to the name.
 - Time format setting: system, 12-hour, or 24-hour.
 - No keyboard shortcuts that start calls.
+
+![New settings for sendind images](README.256color.png)
 
 Behavioral changes:
 
