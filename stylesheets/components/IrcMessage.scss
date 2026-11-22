@@ -381,6 +381,18 @@ $irc-gap: 8px;
     }
   }
 
+  // The author's member label, centered on the line without making it taller
+  .module-contact-name--label-pill--quote {
+    margin-top: 2px;
+    vertical-align: top;
+  }
+
+  // An @mention's borders would make the line taller, as in the message's
+  // text
+  .module-quote__primary__text .MessageBody__at-mention {
+    line-height: $irc-line-height - 2px;
+  }
+
   .module-quote__icon-container {
     flex: 0 0 18px;
     width: 18px;
