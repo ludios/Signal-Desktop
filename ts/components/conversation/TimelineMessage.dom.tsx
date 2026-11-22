@@ -1,7 +1,6 @@
 // Copyright 2019 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import classNames from 'classnames';
 import {
   useCallback,
   useEffect,
@@ -10,22 +9,24 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactNode, ComponentProps, JSX, MouseEvent, Ref } from 'react';
+import type {
+  ReactNode,
+  ComponentProps,
+  JSX,
+  MouseEvent,
+  RefObject,
+} from 'react';
 import { Popover } from 'radix-ui';
 import { tinykeys } from 'tinykeys';
 import { isDownloaded } from '../../util/Attachment.std.ts';
-import type { LocalizerType } from '../../types/I18N.std.ts';
-import { WidthBreakpoint } from '../_util.std.ts';
 import { Message, MessageInteractivity } from './Message.dom.tsx';
 import type { SmartReactionPicker } from '../../state/smart/ReactionPicker.dom.tsx';
 import type {
-  Props as MessageProps,
   PropsActions as MessagePropsActions,
   PropsData as MessagePropsData,
   PropsHousekeeping,
 } from './Message.dom.tsx';
 import type { PushPanelForConversationActionType } from '../../state/ducks/conversations.preload.ts';
-import { doesMessageBodyOverflow } from './MessageBodyReadMore.dom.tsx';
 import { useHasAnyOverlay } from '../../hooks/useKeyboardShortcuts.dom.tsx';
 import { PanelType } from '../../types/Panels.std.ts';
 import type {
@@ -61,7 +62,10 @@ export type PropsData = {
   isFavoriteSticker: boolean;
   isTargeted: boolean;
   isSignalConversation: boolean;
-} & Omit<MessagePropsData, 'renderingContext' | 'menu'>;
+} & Omit<
+  MessagePropsData,
+  'renderingContext' | 'menu' | 'isPopupOpen' | 'contentRef'
+>;
 
 export type PropsActions = {
   onPinnedMessageRemove: (messageId: string) => void;
@@ -127,9 +131,7 @@ export function TimelineMessage(props: Props): JSX.Element {
     canRetryDeleteForEveryone,
     canPinMessage,
     containerElementRef,
-    containerWidthBreakpoint,
     conversationId,
-    direction,
     i18n,
     id,
     interactivity,
@@ -158,7 +160,6 @@ export function TimelineMessage(props: Props): JSX.Element {
     setQuoteByMessageId,
     setMessageToEdit,
     stickerRef,
-    text,
     timestamp,
     toggleDeleteMessagesModal,
     toggleForwardMessagesModal,
@@ -166,9 +167,10 @@ export function TimelineMessage(props: Props): JSX.Element {
   } = props;
 
   const [reactionPickerOpen, setReactionPickerOpen] = useState(false);
+  const [contextMenuOpen, setContextMenuOpen] = useState(false);
 
-  const isWindowWidthNotNarrow =
-    containerWidthBreakpoint !== WidthBreakpoint.Narrow;
+  // The reaction picker opens above the message's content
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const reactionPickerCollisionBoundary = containerElementRef.current;
 
@@ -178,19 +180,6 @@ export function TimelineMessage(props: Props): JSX.Element {
 
   const closeReactionPicker = useCallback(() => {
     setReactionPickerOpen(false);
-  }, []);
-
-  const reactionPickerAnchorRef = useRef<HTMLButtonElement>(null);
-
-  // Let the anchor button toggle the picker instead of Radix closing it first
-  const handleReactionPickerPointerDownOutside = useCallback((event: Event) => {
-    const { target } = event;
-    if (
-      target instanceof Node &&
-      reactionPickerAnchorRef.current?.contains(target)
-    ) {
-      event.preventDefault();
-    }
   }, []);
 
   useScrollerLock({
@@ -243,9 +232,6 @@ export function TimelineMessage(props: Props): JSX.Element {
       timestamp,
     ]
   );
-
-  const shouldShowAdditional =
-    doesMessageBodyOverflow(text || '') || !isWindowWidthNotNarrow;
 
   const canSelect = interactivity === MessageInteractivity.Normal;
 
@@ -317,6 +303,7 @@ export function TimelineMessage(props: Props): JSX.Element {
 
   const handleMessageContextMenuOpenChange = useCallback(
     (open: boolean) => {
+      setContextMenuOpen(open);
       if (open) {
         closeReactionPicker();
       }
@@ -331,14 +318,13 @@ export function TimelineMessage(props: Props): JSX.Element {
           i18n={i18n}
           renderer={renderer}
           onOpenChange={handleMessageContextMenuOpenChange}
-          shouldShowAdditional={shouldShowAdditional}
           onDownload={handleDownload}
           onEdit={
             canEditMessage ? () => setMessageToEdit(conversationId, id) : null
           }
-          onReplyToMessage={handleReplyToMessage}
+          onReplyToMessage={canReply ? handleReplyToMessage : null}
           onReplyPrivately={canReplyPrivately ? () => replyPrivately(id) : null}
-          onReact={handleReact}
+          onReact={canReact ? handleReact : null}
           onEndPoll={canEndPoll ? () => endPoll(id) : null}
           onRetryMessageSend={canRetry ? () => retryMessageSend(id) : null}
           onRetryDeleteForEveryone={
@@ -392,6 +378,8 @@ export function TimelineMessage(props: Props): JSX.Element {
       canEditMessage,
       canForward,
       canPinMessage,
+      canReact,
+      canReply,
       canReplyPrivately,
       canRetry,
       canSelect,
@@ -417,7 +405,6 @@ export function TimelineMessage(props: Props): JSX.Element {
       retryDeleteForEveryone,
       retryMessageSend,
       setMessageToEdit,
-      shouldShowAdditional,
       stickerRef,
       toggleDeleteMessagesModal,
       toggleForwardMessagesModal,
@@ -432,23 +419,15 @@ export function TimelineMessage(props: Props): JSX.Element {
         onOpenChange={setReactionPickerOpen}
         modal={false}
       >
-        <MessageMenu
-          i18n={i18n}
-          isFavoriteSticker={isFavoriteSticker}
-          isWindowWidthNotNarrow={isWindowWidthNotNarrow}
-          direction={direction}
-          onDownload={handleDownload}
-          onFavoriteSticker={stickerRef ? handleFavoriteSticker : null}
-          onReplyToMessage={canReply ? handleReplyToMessage : null}
-          onReact={canReact ? handleReact : null}
-          reactionPickerAnchorRef={reactionPickerAnchorRef}
-          reactionPickerOpen={reactionPickerOpen}
-          renderMessageContextMenu={renderMessageContextMenu}
+        <Popover.Anchor
+          // Radix reads the ref after mounting, so it's set by then
+          virtualRef={contentRef as RefObject<HTMLDivElement>}
         />
         <Popover.Portal>
           <Popover.Content
             aria-label={i18n('icu:reactToMessage')}
             side="top"
+            align="start"
             sideOffset={4}
             collisionBoundary={reactionPickerCollisionBoundary}
             collisionPadding={{ top: 16, bottom: 16, left: 8, right: 8 }}
@@ -456,7 +435,6 @@ export function TimelineMessage(props: Props): JSX.Element {
             onOpenAutoFocus={event => event.preventDefault()}
             onCloseAutoFocus={event => event.preventDefault()}
             onFocusOutside={event => event.preventDefault()}
-            onPointerDownOutside={handleReactionPickerPointerDownOutside}
           >
             {renderReactionPicker({
               selected: selectedReaction,
@@ -476,27 +454,15 @@ export function TimelineMessage(props: Props): JSX.Element {
     );
   }, [
     i18n,
-    isFavoriteSticker,
-    isWindowWidthNotNarrow,
-    direction,
-    canReply,
-    canReact,
-    handleDownload,
-    handleFavoriteSticker,
-    handleReplyToMessage,
-    handleReact,
     reactionPickerOpen,
     reactionPickerCollisionBoundary,
     closeReactionPicker,
-    handleReactionPickerPointerDownOutside,
     renderReactionPicker,
     selectedReaction,
-    stickerRef,
     reactToMessage,
     toggleReactionPicker,
     id,
     messageEmojis,
-    renderMessageContextMenu,
   ]);
 
   const handleWrapperKeyDown = useAxoContextMenuOutsideKeyboardTrigger();
@@ -506,6 +472,8 @@ export function TimelineMessage(props: Props): JSX.Element {
       {...props}
       renderingContext="conversation/TimelineItem"
       renderMenu={isSignalConversation ? undefined : renderMenu}
+      isPopupOpen={contextMenuOpen || reactionPickerOpen}
+      contentRef={contentRef}
       renderMessageContextMenu={renderMessageContextMenu}
       onToggleSelect={(selected, shift) => {
         toggleSelectMessage(conversationId, id, shift, selected);
@@ -513,149 +481,5 @@ export function TimelineMessage(props: Props): JSX.Element {
       onReplyToMessage={handleReplyToMessage}
       onWrapperKeyDown={handleWrapperKeyDown}
     />
-  );
-}
-
-type MessageMenuProps = {
-  i18n: LocalizerType;
-  isFavoriteSticker: boolean;
-  isWindowWidthNotNarrow: boolean;
-  onDownload: (() => void) | null;
-  onFavoriteSticker: (() => void) | null;
-  onReplyToMessage: (() => void) | null;
-  onReact: (() => void) | null;
-  reactionPickerAnchorRef: Ref<HTMLButtonElement>;
-  reactionPickerOpen: boolean;
-  renderMessageContextMenu: (
-    renderer: AxoMenuBuilder.Renderer,
-    children: ReactNode
-  ) => ReactNode;
-} & Pick<MessageProps, 'i18n' | 'direction'>;
-
-function MessageMenu({
-  i18n,
-  direction,
-  isFavoriteSticker,
-  isWindowWidthNotNarrow,
-  onDownload,
-  onFavoriteSticker,
-  onReplyToMessage,
-  onReact,
-  reactionPickerAnchorRef,
-  reactionPickerOpen,
-  renderMessageContextMenu,
-}: MessageMenuProps) {
-  const menuButton = (
-    <button
-      ref={isWindowWidthNotNarrow ? undefined : reactionPickerAnchorRef}
-      type="button"
-      aria-label={i18n('icu:messageContextMenuButton')}
-      className="module-message__buttons__menu"
-      onDoubleClick={ev => {
-        // Prevent double click from triggering the replyToMessage action
-        ev.stopPropagation();
-      }}
-    />
-  );
-
-  return (
-    <div
-      className={classNames(
-        'module-message__buttons',
-        direction === 'incoming' && 'module-message__buttons--incoming',
-        direction === 'outgoing' && 'module-message__buttons--outgoing'
-      )}
-    >
-      {isWindowWidthNotNarrow && (
-        <>
-          {onReact && (
-            // The reaction picker is anchored to the reaction button when it's
-            // visible (it is hidden when the timeline is narrow)
-            <Popover.Anchor asChild>
-              <button
-                ref={reactionPickerAnchorRef}
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded={reactionPickerOpen}
-                onClick={(event: MouseEvent) => {
-                  event.stopPropagation();
-                  event.preventDefault();
-
-                  onReact();
-                }}
-                className="module-message__buttons__react"
-                aria-label={i18n('icu:reactToMessage')}
-                onDoubleClick={ev => {
-                  // Prevent double click from triggering the replyToMessage action
-                  ev.stopPropagation();
-                }}
-              />
-            </Popover.Anchor>
-          )}
-
-          {onFavoriteSticker && (
-            <button
-              type="button"
-              onClick={onFavoriteSticker}
-              aria-label={
-                isFavoriteSticker
-                  ? i18n('icu:messageContextMenu__sticker--removeFavorite')
-                  : i18n('icu:messageContextMenu__sticker--addFavorite')
-              }
-              className={
-                isFavoriteSticker
-                  ? 'module-message__buttons__unfavorite'
-                  : 'module-message__buttons__favorite'
-              }
-              onDoubleClick={ev => {
-                // Prevent double click from triggering the replyToMessage action
-                ev.stopPropagation();
-              }}
-            />
-          )}
-
-          {onDownload && (
-            <button
-              type="button"
-              onClick={onDownload}
-              aria-label={i18n('icu:downloadAttachment')}
-              className="module-message__buttons__download"
-              onDoubleClick={ev => {
-                // Prevent double click from triggering the replyToMessage action
-                ev.stopPropagation();
-              }}
-            />
-          )}
-
-          {onReplyToMessage && (
-            <button
-              type="button"
-              onClick={(event: MouseEvent) => {
-                event.stopPropagation();
-                event.preventDefault();
-
-                onReplyToMessage();
-              }}
-              aria-label={i18n('icu:replyToMessage')}
-              className="module-message__buttons__reply"
-              onDoubleClick={ev => {
-                // Prevent double click from triggering the replyToMessage action
-                ev.stopPropagation();
-              }}
-            />
-          )}
-        </>
-      )}
-      {renderMessageContextMenu(
-        'AxoDropdownMenu',
-        isWindowWidthNotNarrow ? (
-          menuButton
-        ) : (
-          // When the timeline is narrow, the reaction button is hidden and
-          // the picker is anchored to the menu button instead
-          <Popover.Anchor asChild>{menuButton}</Popover.Anchor>
-        )
-      )}
-    </div>
   );
 }

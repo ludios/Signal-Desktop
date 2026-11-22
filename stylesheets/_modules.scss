@@ -147,102 +147,6 @@
   flex-direction: row-reverse;
 }
 
-.module-message__buttons {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  opacity: 0;
-}
-
-.module-message:hover .module-message__buttons,
-.module-message:is(:focus-visible, :has(:focus-visible))
-  .module-message__buttons,
-.module-message__buttons:has([data-axo-dropdownmenu-state='open']) {
-  opacity: 1;
-}
-
-.module-message__buttons--incoming {
-  padding-inline-start: 8px;
-
-  & > * {
-    margin-inline-start: 12px;
-    &:first-child {
-      margin-inline-start: 0;
-    }
-  }
-}
-
-.module-message__buttons--outgoing {
-  padding-inline-end: 8px;
-  flex-direction: row-reverse;
-
-  & > * {
-    margin-inline-end: 12px;
-    &:first-child {
-      margin-inline-end: 0;
-    }
-  }
-}
-
-@mixin module-message__buttons__button($icon) {
-  color: variables.$color-gray-45;
-  border-radius: 9999px;
-
-  &::before {
-    content: '';
-    display: block;
-    height: 20px;
-    width: 20px;
-    @include mixins.color-svg($icon, currentColor);
-  }
-
-  &:hover {
-    color: light-dark(variables.$color-gray-90, variables.$color-gray-02);
-  }
-
-  &:focus-visible {
-    @include mixins.axo-focus-ring;
-  }
-
-  .module-message--targeted & {
-    color: light-dark(variables.$color-gray-60, variables.$color-white);
-  }
-
-  .module-message:focus & {
-    color: light-dark(variables.$color-gray-60, variables.$color-white);
-  }
-}
-
-.module-message__buttons__download {
-  @include module-message__buttons__button('../images/icons/v3/save/save.svg');
-}
-
-.module-message__buttons__favorite {
-  @include module-message__buttons__button('../images/icons/v3/star/star.svg');
-}
-
-.module-message__buttons__unfavorite {
-  @include module-message__buttons__button(
-    '../images/icons/v3/star/star-slash.svg'
-  );
-}
-
-.module-message__buttons__react {
-  @include module-message__buttons__button(
-    '../images/icons/v3/heart/heart-plus.svg'
-  );
-}
-
-.module-message__buttons__reply {
-  @include module-message__buttons__button(
-    '../images/icons/v3/reply/reply.svg'
-  );
-}
-
-.module-message__buttons__menu {
-  @include module-message__buttons__button('../images/icons/v3/more/more.svg');
-}
-
 .module-message__error-container {
   min-width: 28px;
   position: relative;
@@ -381,10 +285,6 @@ $message-padding-horizontal: 12px;
       /* stylelint-disable-next-line declaration-property-value-disallowed-list */
       translate: calc(-16px - 22px) 0;
     }
-  }
-
-  .module-message__buttons {
-    visibility: hidden;
   }
 }
 

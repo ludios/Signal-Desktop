@@ -385,7 +385,6 @@ function CollapseSetButton(
       disabled={props.isSelectMode}
       i18n={i18n}
       onDeleteMessage={onDelete}
-      shouldShowAdditional={false}
       onDebugMessage={null}
       onDownload={null}
       onEdit={null}

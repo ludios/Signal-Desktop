@@ -72,7 +72,6 @@ export const CallingNotification: FC<PropsType> = memo(
             messageIds: [props.id],
           });
         }}
-        shouldShowAdditional={false}
         onDebugMessage={null}
         onDownload={null}
         onEdit={null}

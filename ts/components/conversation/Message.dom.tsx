@@ -5,6 +5,7 @@ import type {
   DetailedHTMLProps,
   HTMLAttributes,
   ReactNode,
+  Ref,
   RefObject,
   JSX,
   KeyboardEvent,
@@ -323,6 +324,10 @@ export type PropsData = {
   bodyRanges?: HydratedBodyRangesType;
 
   renderMenu?: () => ReactNode;
+  // Whether a menu or picker for this message is open
+  isPopupOpen?: boolean;
+  // The content box, for anchoring popups to it
+  contentRef?: Ref<HTMLDivElement>;
   renderMessageContextMenu?: (
     renderer: AxoMenuBuilder.Renderer,
     children: ReactNode
@@ -3429,6 +3434,7 @@ export class Message extends PureComponent<Props, State> {
       isTargeted,
       isTapToView,
       quote,
+      contentRef,
       renderMessageContextMenu,
       text,
       textDirection,
@@ -3514,6 +3520,7 @@ export class Message extends PureComponent<Props, State> {
           // the keyboard handler is a level higher in hierarchy due to selection
           //  oxlint-disable-next-line jsx-a11y/click-events-have-key-events
           <div
+            ref={contentRef}
             className={containerClassnames}
             id={`message-accessibility-contents:${id}`}
             style={containerStyles}
@@ -3577,7 +3584,7 @@ export class Message extends PureComponent<Props, State> {
       isSelected,
       isSelectMode,
       isSignalConversation,
-      isTargeted,
+      isPopupOpen,
       platform,
       renderMenu,
       shouldCollapseAbove,
@@ -3699,9 +3706,9 @@ export class Message extends PureComponent<Props, State> {
             isSignalConversation ? tw('justify-center') : null,
             shouldCollapseAbove && 'module-message--collapsed-above',
             shouldCollapseBelow && 'module-message--collapsed-below',
-            isTargeted ? 'module-message--targeted' : null,
             expiring ? 'module-message--expired' : null,
-            flashing ? 'module-message--flashing' : null
+            flashing ? 'module-message--flashing' : null,
+            isPopupOpen && 'module-message--popup-open'
           )}
           data-testid={timestamp}
           tabIndex={0}

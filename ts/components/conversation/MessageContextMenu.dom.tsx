@@ -11,7 +11,6 @@ type MessageContextMenuProps = Readonly<{
   renderer: AxoMenuBuilder.Renderer;
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
-  shouldShowAdditional: boolean;
   onDebugMessage: (() => void) | null;
   onDownload: (() => void) | null;
   onEdit: (() => void) | null;
@@ -38,7 +37,6 @@ export function MessageContextMenu({
   renderer,
   onOpenChange,
   disabled,
-  shouldShowAdditional,
   onDebugMessage,
   onDownload,
   onEdit,
@@ -73,44 +71,40 @@ export function MessageContextMenu({
           }
         }}
       >
-        {shouldShowAdditional && (
-          <>
-            {onDownload && (
-              <AxoMenuBuilder.Item symbol="download" onSelect={onDownload}>
-                {i18n('icu:MessageContextMenu__download')}
-              </AxoMenuBuilder.Item>
-            )}
-            {onReplyToMessage && (
-              <AxoMenuBuilder.Item
-                symbol="reply"
-                onSelect={() => {
-                  // onReplyToMessage will focus the quill input
-                  shouldReturnFocusToTrigger.current = false;
-                  onReplyToMessage();
-                }}
-              >
-                {i18n('icu:MessageContextMenu__reply')}
-              </AxoMenuBuilder.Item>
-            )}
-            {onFavoriteSticker && (
-              <AxoMenuBuilder.Item symbol="star" onSelect={onFavoriteSticker}>
-                {i18n('icu:messageContextMenu__sticker--addFavorite')}
-              </AxoMenuBuilder.Item>
-            )}
-            {onUnfavoriteSticker && (
-              <AxoMenuBuilder.Item
-                symbol="star-slash"
-                onSelect={onUnfavoriteSticker}
-              >
-                {i18n('icu:messageContextMenu__sticker--removeFavorite')}
-              </AxoMenuBuilder.Item>
-            )}
-            {onReact && (
-              <AxoMenuBuilder.Item symbol="heart-plus" onSelect={onReact}>
-                {i18n('icu:MessageContextMenu__react')}
-              </AxoMenuBuilder.Item>
-            )}
-          </>
+        {onDownload && (
+          <AxoMenuBuilder.Item symbol="download" onSelect={onDownload}>
+            {i18n('icu:MessageContextMenu__download')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onReplyToMessage && (
+          <AxoMenuBuilder.Item
+            symbol="reply"
+            onSelect={() => {
+              // onReplyToMessage will focus the quill input
+              shouldReturnFocusToTrigger.current = false;
+              onReplyToMessage();
+            }}
+          >
+            {i18n('icu:MessageContextMenu__reply')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onFavoriteSticker && (
+          <AxoMenuBuilder.Item symbol="star" onSelect={onFavoriteSticker}>
+            {i18n('icu:messageContextMenu__sticker--addFavorite')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onUnfavoriteSticker && (
+          <AxoMenuBuilder.Item
+            symbol="star-slash"
+            onSelect={onUnfavoriteSticker}
+          >
+            {i18n('icu:messageContextMenu__sticker--removeFavorite')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onReact && (
+          <AxoMenuBuilder.Item symbol="heart-plus" onSelect={onReact}>
+            {i18n('icu:MessageContextMenu__react')}
+          </AxoMenuBuilder.Item>
         )}
         {onReplyPrivately && (
           <AxoMenuBuilder.Item
