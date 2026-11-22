@@ -592,3 +592,45 @@ span.module-message__irc-label {
   .module-irc-notification {
   padding-inline-start: 46px;
 }
+
+// Outgoing content outside cards with colors hard-coded for the outgoing
+// bubble's background gets the incoming colors: file names, call-to-action
+// buttons, spoilers and mentions. (Without, they're white on white in the
+// light theme.)
+.module-message--irc
+  .module-message__container:not(.module-message__container--irc-card) {
+  .module-message__simple-attachment__file-name {
+    color: var(--axo-color-label-primary);
+  }
+
+  .module-message__simple-attachment__file-size {
+    color: var(--axo-color-label-secondary);
+  }
+
+  .module-message__action--outgoing {
+    color: var(--axo-color-label-accent);
+    background-color: var(--axo-color-fill-secondary);
+
+    &:hover {
+      background-color: var(--axo-color-fill-secondary-pressed);
+    }
+  }
+
+  .module-message__action--outgoing--in-another-call {
+    color: var(--axo-color-label-disabled);
+  }
+
+  .MessageTextRenderer__formatting--spoiler-outgoing {
+    background-color: light-dark(
+      variables.$color-gray-90,
+      variables.$color-gray-05
+    );
+  }
+
+  .MessageBody__at-mention--outgoing {
+    background-color: light-dark(
+      variables.$color-gray-20,
+      variables.$color-gray-60
+    );
+  }
+}
