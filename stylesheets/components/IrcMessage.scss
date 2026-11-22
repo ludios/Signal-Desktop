@@ -11,19 +11,18 @@
 @use '../mixins';
 @use '../variables';
 
-$irc-font-size: 14px;
-$irc-line-height: 20px;
-$irc-time-width: 58px;
-$irc-time-width-12-hour: 78px;
+$irc-font-size: 15px;
+// Rows have no padding, so a message starts a line height below the last
+// line of the one before it, like a wrapped line
+$irc-line-height: 22px;
+$irc-time-width: 73px;
+$irc-time-width-12-hour: 98px;
 $irc-author-width: 148px;
 $irc-author-width-medium: 120px;
 $irc-author-width-narrow: 92px;
 // Padding on both sides of the sender column, and between the rule and the
 // content
 $irc-gap: 8px;
-// Padding above and below every row, whoever sent the row before (bubbles
-// were further apart where the sender changed)
-$irc-row-padding: 1px;
 
 .module-message--irc {
   flex-direction: row;
@@ -37,7 +36,8 @@ $irc-row-padding: 1px;
   // A minimum, for locales with longer times ("priešpiet" in Lithuanian)
   min-width: $irc-time-width;
   text-align: end;
-  font-size: 12px;
+  // Also in notification rows, which don't set a font size
+  font-size: $irc-font-size;
   line-height: $irc-line-height;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -65,6 +65,9 @@ $irc-row-padding: 1px;
   flex: none;
   width: var(--irc-author-width, $irc-author-width);
   padding-inline: $irc-gap;
+  // A thin rule separates the sender column from the content, unbroken from
+  // row to row like in TheLounge, as rows have no margins or padding and
+  // their columns stretch to the row's height
   border-inline-end: 1px solid var(--axo-color-border-secondary);
   white-space: nowrap;
   text-align: end;
@@ -377,9 +380,9 @@ $irc-row-padding: 1px;
   order: 1;
   align-self: stretch;
 
-  // On the first line, below the row's padding
+  // Centered on the first line
   .module-message__error {
-    top: $irc-row-padding;
+    top: 1px;
     bottom: auto;
   }
 }
@@ -438,21 +441,6 @@ $irc-row-padding: 1px;
 // universal timer), which must not leave a bare time
 .module-irc-notification:has(> .module-irc-notification__contents:empty) {
   display: none;
-}
-
-// A thin rule separates the sender column from the content, unbroken from
-// row to row like in TheLounge: rows have no margins, and the spacing
-// between them is in their columns, which stretch to the row's height.
-.module-message--irc,
-.module-irc-notification {
-  > :is(
-    .module-message__irc-time,
-    .module-message__irc-author,
-    .module-message__container-outer,
-    .module-irc-notification__contents
-  ) {
-    padding-block: $irc-row-padding;
-  }
 }
 
 .module-message--irc > .module-message__container-outer,
