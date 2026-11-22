@@ -970,9 +970,13 @@ export class Message extends PureComponent<Props, State> {
     return isMessageRequestAccepted && !isBlocked;
   }
 
-  // This fork lays out messages like an IRC client instead of as bubbles
+  // This fork lays out messages like an IRC client instead of as bubbles,
+  // except for story replies and the official Signal chat's centered notes
   #isIrcLayout(): boolean {
-    return this.props.renderingContext !== 'StoryViewsNRepliesModal';
+    const { isSignalConversation, renderingContext } = this.props;
+    return (
+      renderingContext !== 'StoryViewsNRepliesModal' && !isSignalConversation
+    );
   }
 
   // Widgets made for a bubble (polls, payments, voice messages, ...) get a
