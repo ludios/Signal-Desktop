@@ -324,8 +324,8 @@ const JOB_REPORTING_THRESHOLD_MS = 25;
 const SEND_REPORTING_THRESHOLD_MS = 25;
 
 const MESSAGE_LOAD_CHUNK_SIZE = 30;
-// How many messages to load at once when scrolling up
-const OLDER_MESSAGES_LOAD_CHUNK_SIZE = 120;
+// How many messages to load at once when scrolling up or down
+const SCROLL_LOAD_CHUNK_SIZE = 120;
 
 const MAX_EXPIRE_TIMER_VERSION = 0xffffffff;
 
@@ -1980,7 +1980,7 @@ export class ConversationModel {
       const models = await getOlderMessagesByConversation({
         conversationId,
         includeStoryReplies: !isGroup(this.attributes),
-        limit: OLDER_MESSAGES_LOAD_CHUNK_SIZE,
+        limit: SCROLL_LOAD_CHUNK_SIZE,
         messageId: oldestMessageId,
         receivedAt,
         sentAt,
@@ -2040,7 +2040,7 @@ export class ConversationModel {
       const models = await getNewerMessagesByConversation({
         conversationId,
         includeStoryReplies: !isGroup(this.attributes),
-        limit: MESSAGE_LOAD_CHUNK_SIZE,
+        limit: SCROLL_LOAD_CHUNK_SIZE,
         receivedAt,
         sentAt,
         storyId: undefined,
