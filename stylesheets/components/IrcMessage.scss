@@ -505,12 +505,21 @@ $irc-row-gap: 1px;
   top: -14px + $irc-run-gap - $irc-row-gap;
 }
 
-.module-message--irc:hover .module-message__buttons,
-.module-message--irc:is(:focus-visible, :has(:focus-visible))
-  .module-message__buttons,
-.module-message--irc
-  .module-message__buttons:has([data-axo-dropdownmenu-state='open']) {
-  pointer-events: auto;
+// While the buttons show (when upstream shows them), they take clicks, and
+// the row's time brightens to tell which row they belong to
+.module-message--irc:is(
+  :hover,
+  :focus-visible,
+  :has(:focus-visible),
+  :has(.module-message__buttons [data-axo-dropdownmenu-state='open'])
+) {
+  .module-message__buttons {
+    pointer-events: auto;
+  }
+
+  > .module-message__irc-time {
+    color: var(--axo-color-label-primary);
+  }
 }
 
 // Widgets made for a bubble keep a bubble's geometry, as a card in the
