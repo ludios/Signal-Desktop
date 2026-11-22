@@ -161,6 +161,11 @@ $irc-gap: 8px;
       text-decoration: underline;
     }
   }
+
+  // An inline-block with 1px borders, which would make its line taller
+  .MessageBody__at-mention {
+    line-height: $irc-line-height - 2px;
+  }
 }
 
 // Status, edited, timer, and so on follow the text on its last line. The
