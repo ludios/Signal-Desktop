@@ -50,7 +50,7 @@ const MEDIA_QUALITY_LEVEL_DATA = new Map([
   ],
 ]);
 
-const SCALABLE_DIMENSIONS = [3072, 2048, 1600, 1024, 768];
+const SCALABLE_DIMENSIONS = [4096, 3072, 2048, 1600, 1024, 768];
 const MIN_DIMENSIONS = 512;
 
 function parseCountryValues(values: string): Map<string, MediaQualityLevels> {
