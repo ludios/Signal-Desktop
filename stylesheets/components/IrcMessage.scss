@@ -357,7 +357,6 @@ $irc-gap: 8px;
   // block, as text-overflow doesn't apply to Quote.scss's inline-flex.
   .module-quote__primary__author {
     display: block;
-    flex-shrink: 0;
     max-width: 16em;
     font-size: $irc-font-size;
     font-weight: normal;
