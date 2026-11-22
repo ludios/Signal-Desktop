@@ -2,15 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 const MESSAGE = '.module-message--irc';
+const EVENT = '.module-irc-notification';
+const ROW = `${MESSAGE}, ${EVENT}`;
 const TIME = ':scope > .module-message__irc-time';
 const AUTHOR = ':scope > .module-message__irc-author';
-const CONTENT = ':scope > .module-message__container-outer';
+const CONTENT =
+  ':scope > :is(.module-message__container-outer, .module-irc-notification__contents)';
 
 /**
  * What a copy of rows of the IRC-style timeline puts on the clipboard: a line
  * per row, like TheLounge's
  *
  *     19:48:12 <Alice> Anyone up for the gym tomorrow?
+ *     19:53:12 *** Alice set the disappearing message time to 8 hours.
  *
  * Of each column, it has the text that the selection shows. Undefined when
  * that text is all in one column, which copies as usual, so that a message's
@@ -28,12 +32,7 @@ export function getIrcTranscript(selection: Selection): string | undefined {
 
   const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
   try {
-    const lines = rows.map(row => {
-      const [time, author, content] = [TIME, AUTHOR, CONTENT].map(column =>
-        getSelectedText(selection, range, row.querySelector(column))
-      );
-      return [time, author && `<${author}>`, content].filter(Boolean);
-    });
+    const lines = rows.map(row => getLine(selection, range, row));
     if (lines.flat().length <= 1) {
       return undefined;
     }
@@ -63,13 +62,35 @@ function getRowsInRange(range: Range): Array<Element> {
     return [];
   }
 
-  const row = ancestor.closest(MESSAGE);
+  const row = ancestor.closest(ROW);
   if (row != null) {
     return [row];
   }
-  return Array.from(ancestor.querySelectorAll(MESSAGE)).filter(element =>
+  return Array.from(ancestor.querySelectorAll(ROW)).filter(element =>
     range.intersectsNode(element)
   );
+}
+
+function getLine(
+  selection: Selection,
+  range: Range,
+  row: Element
+): Array<string> {
+  const getText = (column: string) =>
+    getSelectedText(selection, range, row.querySelector(column));
+  const time = getText(TIME);
+  const author = getText(AUTHOR);
+  const content = getText(CONTENT);
+  if (row.matches(MESSAGE)) {
+    return [time, author && `<${author}>`, content].filter(Boolean);
+  }
+
+  // Events have stars in the sender column, like TheLounge's status lines.
+  // Without text (the button of collapsed events), there's no line.
+  const authorColumn = row.querySelector(AUTHOR);
+  const stars =
+    authorColumn != null && range.intersectsNode(authorColumn) ? '***' : '';
+  return content ? [time, stars, content].filter(Boolean) : [];
 }
 
 // The selection's text, without what can't be selected and with breaks

@@ -637,8 +637,19 @@ span.module-message__irc-label {
   }
 }
 
+// So are rows of events, except for their buttons
+.module-irc-notification {
+  user-select: text;
+
+  button {
+    user-select: none;
+  }
+}
+
 // Where clicks select messages, shift-clicks must not also select text
-.module-message__wrapper--select-mode .module-message--irc {
+.module-message__wrapper--select-mode .module-message--irc,
+.module-inline-notification-wrapper:has(> .module-message__select-checkbox)
+  .module-irc-notification {
   user-select: none;
 }
 

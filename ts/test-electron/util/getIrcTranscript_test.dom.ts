@@ -6,13 +6,18 @@ import { assert } from 'chai';
 import { getIrcTranscript } from '../../util/getIrcTranscript.dom.ts';
 
 // What getIrcTranscript relies on from the app's styles: rows are selectable,
-// the sender's name for screen readers and quotes aren't, and text keeps its
-// line breaks
+// the sender's name for screen readers, quotes and buttons in events aren't,
+// and text keeps its line breaks
 const STYLES = `
   .test-timeline { user-select: none; }
-  .module-message--irc { display: flex; user-select: text; }
+  .module-message--irc, .module-irc-notification {
+    display: flex;
+    user-select: text;
+  }
   .module-message__text { white-space: pre-wrap; }
-  .module-message__author, .test-quote { user-select: none; }
+  .module-message__author, .test-quote, .module-irc-notification button {
+    user-select: none;
+  }
 `;
 
 function element(
@@ -57,6 +62,16 @@ function text(value: string): HTMLElement {
   return element('div', 'module-message__text', value);
 }
 
+function event(time: string, ...content: Array<Node | string>): HTMLElement {
+  return element(
+    'div',
+    'module-irc-notification',
+    element('span', 'module-message__irc-time', element('time', '', time)),
+    element('div', 'module-message__irc-author'),
+    element('div', 'module-irc-notification__contents', ...content)
+  );
+}
+
 describe('getIrcTranscript', () => {
   let style: HTMLStyleElement;
   let timeline: HTMLElement;
@@ -74,6 +89,14 @@ describe('getIrcTranscript', () => {
         element('div', 'test-quote', 'Alice: Anyone up for the gym tomorrow?'),
         text('Yes, after work')
       ),
+      event(
+        '19:49:00',
+        element('div', 'test-event-text', 'Alice updated the group.'),
+        element('div', '', "Group name is now 'Climbing'."),
+        element('button', '', 'Undo')
+      ),
+      // Like the button of collapsed events
+      event('', element('button', '', '3 events')),
       message('19:49:15', 'Chen', text('Me too\nbut later'))
     );
     document.head.append(style);
@@ -122,6 +145,8 @@ describe('getIrcTranscript', () => {
       [
         '19:48:12 <Alice> Anyone up for the gym tomorrow?',
         '19:48:52 <Sam> Yes, after work',
+        '19:49:00 *** Alice updated the group.',
+        "Group name is now 'Climbing'.",
         '19:49:15 <Chen> Me too',
         'but later',
       ].join('\n')
@@ -136,6 +161,23 @@ describe('getIrcTranscript', () => {
       [
         'up for the gym tomorrow?',
         '19:48:52 <Sam> Yes, after work',
+        '19:49:00 *** Alice updated the group.',
+        "Group name is now 'Climbing'.",
+        '19:49:15 <Chen> Me',
+      ].join('\n')
+    );
+  });
+
+  it('puts stars before an event only with its sender column', () => {
+    const eventText = timeline.querySelector('.test-event-text')?.firstChild;
+    assert.instanceOf(eventText, Text);
+    const selection = select(eventText, 6, textNode(2), 2);
+
+    assert.strictEqual(
+      getIrcTranscript(selection),
+      [
+        'updated the group.',
+        "Group name is now 'Climbing'.",
         '19:49:15 <Chen> Me',
       ].join('\n')
     );
