@@ -63,8 +63,8 @@ $irc-gap: 8px;
   }
 }
 
-// The sender column narrows with the timeline. Elsewhere (the edit history,
-// a member label's preview), the default applies.
+// The sender column narrows with the timeline. Elsewhere (a member label's
+// preview), the default applies.
 .module-timeline--width-medium {
   --irc-author-width: #{$irc-author-width-medium};
 }
@@ -596,6 +596,12 @@ $irc-gap: 8px;
   > .module-message__container-outer {
     padding-inline-start: 0;
   }
+}
+
+// The edit history has no sender column, so the rule follows the time
+.EditHistoryMessagesModal .module-message--irc > .module-message__irc-time {
+  padding-inline-end: $irc-gap;
+  border-inline-end: 1px solid var(--axo-color-border-secondary);
 }
 
 // While its context menu or reaction picker is open, the row's time takes

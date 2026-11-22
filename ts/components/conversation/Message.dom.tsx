@@ -48,6 +48,7 @@ import {
   IrcAttachmentsText,
   IrcMemberLabel,
   IrcMessageGutter,
+  IrcTime,
 } from './IrcMessageGutter.dom.tsx';
 import { I18n } from '../I18n.dom.tsx';
 import type { QuotedAttachmentForUIType } from './Quote.dom.tsx';
@@ -2432,6 +2433,10 @@ export class Message extends PureComponent<Props, State> {
     // The details list the message's times and its sender below it
     if (renderingContext === 'conversation/MessageDetail') {
       return null;
+    }
+    // Every version in the edit history has the same sender
+    if (renderingContext === 'EditHistoryMessagesModal') {
+      return <IrcTime timestamp={timestamp} />;
     }
 
     return (

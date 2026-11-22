@@ -76,3 +76,31 @@ export function Default(): ReactNode {
     />
   );
 }
+
+export function LongText(): ReactNode {
+  const author = getDefaultConversation({ title: 'Alice', isMe: true });
+  const sent = new Date(2026, 10, 22, 13, 7, 43).getTime();
+  const versions = [
+    'Meet at the station at 6:30 then, and I will bring the tickets for all of us',
+    'The earlier train still has seats, so we could have dinner near the venue before the show\n\nOr we could skip dinner and...',
+    'The earlier train still has seats',
+  ];
+  return (
+    <EditHistoryMessagesModal
+      i18n={i18n}
+      getPreferredBadge={() => undefined}
+      editHistoryMessages={versions.map((text, index) => ({
+        ...getMockMessageProps(),
+        author,
+        status: 'read',
+        text,
+        timestamp: sent + (versions.length - 1 - index) * 61_000,
+      }))}
+      cancelAttachmentDownload={action('cancelAttachmentDownload')}
+      closeEditHistoryModal={action('closeEditHistoryModal')}
+      kickOffAttachmentDownload={action('kickOffAttachmentDownload')}
+      platform="darwin"
+      showLightbox={action('showLightbox')}
+    />
+  );
+}
