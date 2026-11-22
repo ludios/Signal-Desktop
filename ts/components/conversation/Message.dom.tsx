@@ -2424,9 +2424,15 @@ export class Message extends PureComponent<Props, State> {
       author,
       contactNameColor,
       isSelectMode,
+      renderingContext,
       shouldCollapseAbove,
       timestamp,
     } = this.props;
+
+    // The details list the message's times and its sender below it
+    if (renderingContext === 'conversation/MessageDetail') {
+      return null;
+    }
 
     return (
       <IrcMessageGutter

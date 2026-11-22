@@ -63,8 +63,8 @@ $irc-gap: 8px;
   }
 }
 
-// The sender column narrows with the timeline. Elsewhere (message details,
-// edit history), the default applies.
+// The sender column narrows with the timeline. Elsewhere (the edit history,
+// a member label's preview), the default applies.
 .module-timeline--width-medium {
   --irc-author-width: #{$irc-author-width-medium};
 }
@@ -585,6 +585,17 @@ $irc-gap: 8px;
 .module-message--irc-typing > .module-message__container-outer,
 .module-irc-notification__contents {
   padding-inline-start: $irc-gap;
+}
+
+// A message's details have no time or sender column. Their content is inset
+// like the items of the lists below it.
+.module-message--irc:not(:has(> .module-message__irc-time)) {
+  padding-block: 8px;
+  padding-inline: 12px;
+
+  > .module-message__container-outer {
+    padding-inline-start: 0;
+  }
 }
 
 // While its context menu or reaction picker is open, the row's time takes
