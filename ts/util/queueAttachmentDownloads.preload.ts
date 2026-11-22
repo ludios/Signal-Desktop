@@ -29,7 +29,10 @@ import {
   getUndownloadedAttachmentSignature,
 } from './Attachment.std.ts';
 import { AttachmentDownloadUrgency } from '../types/AttachmentDownload.std.ts';
-import { isAttachmentTooLarge } from '../types/AttachmentSize.std.ts';
+import {
+  getMaximumAutoDownloadSize,
+  isAttachmentTooLarge,
+} from '../types/AttachmentSize.std.ts';
 import type { LinkPreviewType } from '../types/message/LinkPreviews.std.ts';
 import { strictAssert } from './assert.std.ts';
 import { isNotNil } from './isNotNil.std.ts';
@@ -50,6 +53,7 @@ import {
   itemStorage,
   DEFAULT_AUTO_DOWNLOAD_ATTACHMENT,
 } from '../textsecure/Storage.dom.ts';
+import * as RemoteConfig from '../RemoteConfig.std.ts';
 
 const defaultLogger = createLogger('queueAttachmentDownloads');
 
@@ -112,7 +116,8 @@ export async function queueAttachmentDownloadsAndMaybeSaveMessage(
 function isAutoDownloadEnabled(
   attachment: Pick<AttachmentType, 'size'>,
   disposition: keyof AutoDownloadAttachmentType,
-  maxAutoDownloadCiphertextSize?: number
+  maxAutoDownloadCiphertextSize?: number,
+  source?: AttachmentDownloadSource
 ): boolean {
   if (
     maxAutoDownloadCiphertextSize != null &&
@@ -129,11 +134,27 @@ function isAutoDownloadEnabled(
     DEFAULT_AUTO_DOWNLOAD_ATTACHMENT
   );
 
-  // Unlike upstream, ignore the server's maximum auto-download size: an
-  // attachment that waits for a click is lost once it expires from the
-  // transit tier. The download job still refuses anything over the maximum
-  // incoming size.
-  return autoDownloadAttachment[disposition];
+  if (!autoDownloadAttachment[disposition]) {
+    return false;
+  }
+
+  // Unlike upstream, ignore the server's maximum auto-download size for the
+  // messages that come in: an attachment that waits for a click is lost once
+  // it expires from the transit tier. The download job still refuses anything
+  // over the maximum incoming size. Backup imports keep it, since most of
+  // their media can't expire like that, and the sweep queues the rest again
+  // as messages that came in (see attachmentDownloadSweep).
+  if (
+    source !== AttachmentDownloadSource.STANDARD &&
+    isAttachmentTooLarge({
+      plaintextSize: attachment.size,
+      ciphertextLimit: getMaximumAutoDownloadSize(RemoteConfig.getValue),
+    })
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 // Receive logic
@@ -600,7 +621,7 @@ async function queueNormalAttachments({
 
         if (
           disposition != null &&
-          !isAutoDownloadEnabled(attachment, disposition)
+          !isAutoDownloadEnabled(attachment, disposition, undefined, source)
         ) {
           return attachment;
         }

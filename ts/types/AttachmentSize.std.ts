@@ -65,6 +65,19 @@ export const getMaximumIncomingAttachmentSize = (
   }
 };
 
+export const getMaximumAutoDownloadSize = (
+  getValue: typeof RemoteConfig.getValue
+): number => {
+  try {
+    return parseIntOrThrow(
+      getValue('global.attachments.maxAutoDownloadSizeBytes'),
+      'getMaximumAutoDownloadSize'
+    );
+  } catch (error) {
+    return 200 * MEBIBYTE;
+  }
+};
+
 export function getRenderDetailsForLimit(limitBytes: number): {
   limit: number;
   units: string;
