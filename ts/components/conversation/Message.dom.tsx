@@ -2393,10 +2393,11 @@ export class Message extends PureComponent<Props, State> {
   }
 
   // The member label starts the text of a run's first message (only: on every
-  // message, it would push the start of every message's text over)
+  // message, it would push the start of every message's text over), where
+  // the row names the sender
   #renderIrcLabel(): ReactNode {
     const { contactLabel, contactNameColor, shouldCollapseAbove } = this.props;
-    if (!contactLabel || shouldCollapseAbove) {
+    if (!contactLabel || shouldCollapseAbove || !this.#isIrcSenderNamed()) {
       return null;
     }
     return (
@@ -2420,6 +2421,16 @@ export class Message extends PureComponent<Props, State> {
     };
   }
 
+  // Not in a message's details, which list its sender or recipients below
+  // it, nor in the edit history, where every version has the same sender
+  #isIrcSenderNamed(): boolean {
+    const { renderingContext } = this.props;
+    return (
+      renderingContext !== 'conversation/MessageDetail' &&
+      renderingContext !== 'EditHistoryMessagesModal'
+    );
+  }
+
   #renderIrcGutter(): ReactNode {
     const {
       author,
@@ -2430,13 +2441,11 @@ export class Message extends PureComponent<Props, State> {
       timestamp,
     } = this.props;
 
-    // The details list the message's times and its sender below it
-    if (renderingContext === 'conversation/MessageDetail') {
-      return null;
-    }
-    // Every version in the edit history has the same sender
-    if (renderingContext === 'EditHistoryMessagesModal') {
-      return <IrcTime timestamp={timestamp} />;
+    // The details list the message's times below it too
+    if (!this.#isIrcSenderNamed()) {
+      return renderingContext === 'EditHistoryMessagesModal' ? (
+        <IrcTime timestamp={timestamp} />
+      ) : null;
     }
 
     return (
