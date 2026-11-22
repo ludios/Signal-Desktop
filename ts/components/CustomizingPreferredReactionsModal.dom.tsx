@@ -116,7 +116,7 @@ export function CustomizingPreferredReactionsModal({
           <AxoDialog.Actions>
             <AxoDialog.Action
               variant="subtle-secondary"
-              disabled={!isDefaults || isSaving}
+              disabled={isDefaults || isSaving}
               onClick={resetDraftEmoji}
             >
               {i18n('icu:reset')}
