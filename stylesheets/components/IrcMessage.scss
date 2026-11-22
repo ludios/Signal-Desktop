@@ -388,7 +388,7 @@ $irc-gap: 8px;
 
   // Centered on the first line
   .module-message__error {
-    top: 1px;
+    top: ($irc-line-height - 20px) * 0.5;
     bottom: auto;
   }
 }
