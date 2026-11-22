@@ -321,10 +321,21 @@ $irc-gap: 10px;
   border-color: transparent;
 }
 
-// The bubble layout's error icon beside the bubble; the metadata says "Send
-// failed" and so on instead.
-.module-message--irc .module-message__error-container {
+// The bubble layout's error icon beside the bubble. For our messages, the
+// metadata says "Send failed" and so on instead; for incoming ones (which
+// failed to process), it is at the end of the row.
+.module-message--irc.module-message--outgoing .module-message__error-container {
   display: none;
+}
+
+.module-message--irc .module-message__error-container {
+  order: 1;
+  align-self: stretch;
+
+  .module-message__error {
+    top: 0;
+    bottom: auto;
+  }
 }
 
 .module-message--irc .module-message__metadata .module-message__metadata__date {
