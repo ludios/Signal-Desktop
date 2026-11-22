@@ -111,6 +111,8 @@ export function MessageContextMenu({
                 )}
                 side="top"
                 align="start"
+                // Centers the first emoji over the menu's icons
+                alignOffset={-8}
                 sideOffset={6}
                 collisionPadding={6}
                 // While a modal menu is open, Radix lets only layers mounted
