@@ -271,9 +271,18 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       return;
     }
 
-    this.#messagesRef.current
-      ?.querySelector(`[data-item-index="${itemIndex}"]`)
-      ?.scrollIntoView({ block: 'center' });
+    const row = this.#messagesRef.current?.querySelector(
+      `[data-item-index="${itemIndex}"]`
+    );
+    const containerEl = this.#containerRef.current;
+    if (!row || !containerEl) {
+      return;
+    }
+
+    // Centering a row taller than the timeline would hide its start.
+    row.scrollIntoView({
+      block: row.clientHeight > containerEl.clientHeight ? 'start' : 'center',
+    });
   }
 
   readonly #scrollToBottom = (setFocus?: boolean): void => {
