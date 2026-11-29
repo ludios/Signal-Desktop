@@ -143,15 +143,16 @@ async function processMegaphone(
     return 'not-shown';
   }
 
-  if (isMegaphoneShowable(megaphone)) {
-    if (
-      megaphone.primaryCtaId === 'donate' ||
-      megaphone.secondaryCtaId === 'donate'
-    ) {
-      log.info(`processMegaphone: Not showing donation megaphone ${id}`);
-      return 'not-shown';
-    }
+  if (
+    megaphone.primaryCtaId === 'donate' ||
+    megaphone.secondaryCtaId === 'donate' ||
+    megaphone.conditionalId === 'standard_donate'
+  ) {
+    log.info(`processMegaphone: Not showing donation megaphone ${id}`);
+    return 'not-shown';
+  }
 
+  if (isMegaphoneShowable(megaphone)) {
     log.info(`processMegaphone: Showing ${id}`);
     window.reduxActions.megaphones.addVisibleMegaphone(megaphone);
     return 'shown';
