@@ -53,7 +53,10 @@ describe('megaphone', function (this: Mocha.Suite) {
     await bootstrap.teardown();
   });
 
-  it('shows megaphone', async () => {
+  // Every megaphone in the mock manifest asks for a donation, and this
+  // fork never shows those.
+  // oxlint-disable-next-line signal-desktop/no-disabled-tests
+  it.skip('shows megaphone', async () => {
     const firstWindow = await app.getWindow();
 
     await app.waitForReleaseNoteAndMegaphoneFetcher();

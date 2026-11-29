@@ -20,7 +20,6 @@ import { safeSetTimeout } from '../util/timeout.std.ts';
 import { clearTimeoutIfNecessary } from '../util/clearTimeoutIfNecessary.std.ts';
 import { itemStorage } from '../textsecure/Storage.dom.ts';
 import { isMoreRecentThan } from '../util/timestamp.std.ts';
-import { maybeHydrateDonationConfigCache } from '../util/subscriptionConfiguration.preload.ts';
 
 const log = createLogger('megaphoneService');
 
@@ -149,10 +148,8 @@ async function processMegaphone(
       megaphone.primaryCtaId === 'donate' ||
       megaphone.secondaryCtaId === 'donate'
     ) {
-      log.info(
-        'processMegaphone: Megaphone ctaId donate, prefetching donation amount config'
-      );
-      drop(maybeHydrateDonationConfigCache());
+      log.info(`processMegaphone: Not showing donation megaphone ${id}`);
+      return 'not-shown';
     }
 
     log.info(`processMegaphone: Showing ${id}`);
