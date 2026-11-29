@@ -25,6 +25,7 @@ UI changes:
 - Time format setting: system, 12-hour, or 24-hour.
 - No keyboard shortcuts that start calls.
 - Long messages show in full, without "Read more".
+- No "Donate Today" popup in the chat list.
 
 Behavioral changes:
 
