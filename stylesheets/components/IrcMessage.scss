@@ -272,6 +272,18 @@ $irc-gap: 8px;
   }
 }
 
+// Images set the corners of a bubble on themselves and on the border over them,
+// as inline styles. Here, the container rounds them, or in link previews
+// nothing does.
+.module-message--irc
+  :is(
+    .module-message__attachment-container,
+    .module-message__link-preview > .module-image-grid
+  )
+  :is(.module-image, .module-image__border-overlay) {
+  border-radius: 0 !important;
+}
+
 // Link previews look like Discord embeds: a card with a bar on the left, text
 // first and then a large image if there is one.
 .module-message--irc .module-message__link-preview {
