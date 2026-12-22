@@ -7,8 +7,6 @@ A personal fork of [Signal-Desktop](https://github.com/signalapp/Signal-Desktop)
 
 ![New settings for sendind images](README.256color.png)
 
-![Setting for time format](README.time-format.png)
-
 UI changes:
 
 - Message bubbles are replaced with IRC-like rendering: `HH:MM:SS  sender | message`.
@@ -22,7 +20,6 @@ UI changes:
 - Chat header
     - No call buttons (Join still appears for an ongoing call)
     - Moved 'search' and '...' close to the name.
-- Time format setting: system, 12-hour, or 24-hour.
 - No keyboard shortcuts that start calls.
 - Long messages show in full, without "Read more".
 - No "Donate Today" popup in the chat list.
