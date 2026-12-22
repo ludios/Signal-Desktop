@@ -1014,6 +1014,22 @@ export class Message extends PureComponent<Props, State> {
     );
   }
 
+  // In the IRC layout, the text comes before the attachments, and the author
+  // has a column of their own
+  #hasContentAboveAttachment(): boolean {
+    const { quote, text } = this.props;
+    return Boolean(
+      quote || (this.#isIrcLayout() ? text : this.#shouldRenderAuthor())
+    );
+  }
+
+  #hasContentBelowAttachment(): boolean {
+    const { attachmentDroppedDueToSize, text } = this.props;
+    return Boolean(
+      attachmentDroppedDueToSize || (!this.#isIrcLayout() && text)
+    );
+  }
+
   // Widgets made for a bubble (polls, payments, voice messages, ...) get a
   // small bubble-like card in the IRC layout
   #isIrcCard(): boolean {
@@ -1272,9 +1288,9 @@ export class Message extends PureComponent<Props, State> {
 
     // For attachments which aren't full-frame
     const isStickerReply = Boolean(isSticker && quote);
-    const withContentBelow = Boolean(text || attachmentDroppedDueToSize);
+    const withContentBelow = this.#hasContentBelowAttachment();
     const withContentAbove =
-      !isStickerReply && (Boolean(quote) || this.#shouldRenderAuthor());
+      !isStickerReply && this.#hasContentAboveAttachment();
 
     // attachmentDroppedDueToSize is handled in renderAttachmentTooBig
     const isAttachmentNotAvailable =
@@ -1380,7 +1396,8 @@ export class Message extends PureComponent<Props, State> {
         buttonRef: this.#audioButtonRef,
         renderingContext,
         attachment: firstAttachment,
-        collapseMetadata,
+        // With text, the metadata follows the text instead
+        collapseMetadata: collapseMetadata || Boolean(text),
         withContentAbove,
         withContentBelow,
 
@@ -1534,7 +1551,6 @@ export class Message extends PureComponent<Props, State> {
 
   #renderSimpleAttachmentNotAvailable(): ReactNode {
     const {
-      attachmentDroppedDueToSize,
       attachments,
       author,
       i18n,
@@ -1544,13 +1560,11 @@ export class Message extends PureComponent<Props, State> {
       isTapToViewExpired,
       readStatus,
       showTapToViewNotAvailableModal,
-      text,
-      quote,
     } = this.props;
 
     const isAttachmentAudio = isAudio(attachments);
-    const withContentBelow = Boolean(text || attachmentDroppedDueToSize);
-    const withContentAbove = Boolean(quote) || this.#shouldRenderAuthor();
+    const withContentBelow = this.#hasContentBelowAttachment();
+    const withContentAbove = this.#hasContentAboveAttachment();
     const isViewed = readStatus === ReadStatus.Viewed;
 
     let attachmentClassName: string;
@@ -1873,8 +1887,9 @@ export class Message extends PureComponent<Props, State> {
       ? i18n('icu:message--attachmentTooBig--multiple')
       : i18n('icu:message--attachmentTooBig--one');
 
-    const isContentAbove = quote || attachments?.length;
-    const isContentBelow = Boolean(text);
+    const isTextAbove = Boolean(text) && this.#isIrcLayout();
+    const isContentAbove = quote || attachments?.length || isTextAbove;
+    const isContentBelow = Boolean(text) && !isTextAbove;
     const willCollapseAbove = shouldCollapseAbove && !isContentAbove;
     const willCollapseBelow = shouldCollapseBelow && !isContentBelow;
 
