@@ -37,6 +37,8 @@ export type Props = {
   bottomOverlay?: boolean;
   direction: DirectionType;
   isSticker?: boolean;
+  /** Of the whole grid, instead of corners that fit into a bubble */
+  outerCurve?: CurveType;
   shouldCollapseAbove?: boolean;
   shouldCollapseBelow?: boolean;
   stickerSize?: number;
@@ -68,12 +70,14 @@ function getDisplayThumbnailUrl(
 
 function getCurves({
   direction,
+  outerCurve,
   shouldCollapseAbove,
   shouldCollapseBelow,
   withContentAbove,
   withContentBelow,
 }: {
   direction: DirectionType;
+  outerCurve?: CurveType;
   shouldCollapseAbove?: boolean;
   shouldCollapseBelow?: boolean;
   withContentAbove?: boolean;
@@ -84,6 +88,15 @@ function getCurves({
   curveBottomLeft: CurveType;
   curveBottomRight: CurveType;
 } {
+  if (outerCurve != null) {
+    return {
+      curveTopLeft: outerCurve,
+      curveTopRight: outerCurve,
+      curveBottomLeft: outerCurve,
+      curveBottomRight: outerCurve,
+    };
+  }
+
   let curveTopLeft = CurveType.None;
   let curveTopRight = CurveType.None;
   let curveBottomLeft = CurveType.None;
@@ -133,6 +146,7 @@ export function ImageGrid({
   showVisualAttachment,
   cancelDownload,
   startDownload,
+  outerCurve,
   shouldCollapseAbove,
   shouldCollapseBelow,
   theme,
@@ -142,6 +156,7 @@ export function ImageGrid({
   const { curveTopLeft, curveTopRight, curveBottomLeft, curveBottomRight } =
     getCurves({
       direction,
+      outerCurve,
       shouldCollapseAbove,
       shouldCollapseBelow,
       withContentAbove,

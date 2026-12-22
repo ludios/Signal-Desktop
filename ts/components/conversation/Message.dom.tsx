@@ -1353,6 +1353,7 @@ export class Message extends PureComponent<Props, State> {
         // The gradient is for metadata on the image, which IRC rows put beside
         const bottomOverlay =
           !isSticker && !collapseMetadata && !this.#isIrcLayout();
+        const ircCurve = isSticker ? CurveType.None : CurveType.Irc;
 
         return (
           <div className={containerClassName}>
@@ -1364,6 +1365,7 @@ export class Message extends PureComponent<Props, State> {
               isSticker={isSticker}
               stickerSize={STICKER_SIZE}
               bottomOverlay={bottomOverlay}
+              outerCurve={this.#isIrcLayout() ? ircCurve : undefined}
               i18n={i18n}
               theme={theme}
               shouldCollapseAbove={shouldCollapseAbove}
@@ -1724,6 +1726,7 @@ export class Message extends PureComponent<Props, State> {
             direction={direction}
             shouldCollapseAbove={shouldCollapseAbove}
             withContentBelow
+            outerCurve={this.#isIrcLayout() ? CurveType.None : undefined}
             i18n={i18n}
             theme={theme}
             showVisualAttachment={() => {

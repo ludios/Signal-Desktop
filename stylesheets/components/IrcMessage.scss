@@ -247,6 +247,7 @@ $irc-gap: 8px;
     // Matching the margin above it after text; without it, the next line's
     // capitals come within 5px of its edge
     margin-bottom: 4px;
+    // The same as CurveType.Irc, which rounds the images inside
     border-radius: 8px;
   }
 
@@ -270,18 +271,6 @@ $irc-gap: 8px;
       vertical-align: bottom;
     }
   }
-}
-
-// Images set the corners of a bubble on themselves and on the border over them,
-// as inline styles. Here, the container rounds them, or in link previews
-// nothing does.
-.module-message--irc
-  :is(
-    .module-message__attachment-container,
-    .module-message__link-preview > .module-image-grid
-  )
-  :is(.module-image, .module-image__border-overlay) {
-  border-radius: 0 !important;
 }
 
 // Link previews look like Discord embeds: a card with a bar on the left, text

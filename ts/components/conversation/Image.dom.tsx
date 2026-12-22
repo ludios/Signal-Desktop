@@ -19,6 +19,7 @@ import { useUndownloadableMediaHandler } from '../../hooks/useUndownloadableMedi
 export enum CurveType {
   None = 0,
   Tiny = 4,
+  Irc = 8,
   Small = 10,
   Normal = 18,
 }
