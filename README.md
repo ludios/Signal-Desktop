@@ -38,7 +38,7 @@ Behavioral changes:
 - No update checks.
 - No build expiry.
 - The uninstaller doesn't [wipe your profile data](https://github.com/signalapp/Signal-Desktop/issues/6923).
-- Disabled buggy orphaned-attachment cleanup at startup, due to [bug #3917](https://github.com/signalapp/Signal-Desktop/issues/3917).
+- Disabled the buggy orphaned-attachment cleanup, which deletes the attachments of a profile that moved from Linux to Windows ([bug #3917](https://github.com/signalapp/Signal-Desktop/issues/3917)). The official app still runs it, so don't open such a profile with that.
 - The database key is stored in plaintext in `config.json` rather than encrypted with the OS keystore, so a profile survives a move to another OS install.
 
 Other bug fixes:

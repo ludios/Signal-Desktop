@@ -631,6 +631,15 @@ export function initialize({
   ipcMain.handle(
     CLEANUP_ORPHANED_ATTACHMENTS_KEY,
     async (_event, { _block }) => {
+      // On Windows, this would delete every attachment that the profile got
+      // while it was on Linux: the database has their paths with '/', but we
+      // look for the paths of the files on disk, which have '\'. Only tests
+      // pass _block.
+      if (!_block) {
+        log.warn('cleanupOrphanedAttachments: disabled');
+        return;
+      }
+
       const start = Date.now();
       await cleanupOrphanedAttachments({
         sql,
