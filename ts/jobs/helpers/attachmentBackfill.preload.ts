@@ -213,6 +213,14 @@ export class AttachmentBackfill {
 
     const attachmentSignaturesToDownload = new Set<string>();
 
+    // The primary sends a terminal error even if only its upload failed. A click
+    // shows the failure and won't ask again. After a quiet request, leave the
+    // attachment as it is, so that a click can still ask.
+    const markAsFailed = (attachment: AttachmentType) =>
+      isQuiet
+        ? attachment
+        : markAttachmentAsErrored(attachment, 'backfill-terminal-error');
+
     // Track number of pending attachments to decide when the request is
     // fully processed by the phone.
     let pendingCount = 0;
@@ -236,7 +244,7 @@ export class AttachmentBackfill {
           changeCount += 1;
           updatedSticker = {
             ...updatedSticker,
-            data: markAttachmentAsErrored(existing, 'backfill-terminal-error'),
+            data: markAsFailed(existing),
           };
           showToast = true;
         } else {
@@ -286,10 +294,7 @@ export class AttachmentBackfill {
           pendingCount += 1;
         } else if (response.longText.status === Status.TERMINAL_ERROR) {
           changeCount += 1;
-          updatedBodyAttachment = markAttachmentAsErrored(
-            updatedBodyAttachment,
-            'backfill-terminal-error'
-          );
+          updatedBodyAttachment = markAsFailed(updatedBodyAttachment);
           showToast = true;
         } else {
           throw missingCaseError(response.longText.status);
@@ -322,11 +327,8 @@ export class AttachmentBackfill {
           showToast = true;
 
           changeCount += 1;
-          updatedAttachments[index] = markAttachmentAsErrored(
-            // @ts-expect-error - broken after renaming model-types
-            existing,
-            'backfill-terminal-error'
-          );
+          // @ts-expect-error - broken after renaming model-types
+          updatedAttachments[index] = markAsFailed(existing);
         } else {
           throw missingCaseError(entry.status);
         }

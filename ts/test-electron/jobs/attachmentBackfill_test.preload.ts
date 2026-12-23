@@ -9,6 +9,7 @@ import { AttachmentDownloadManager } from '../../jobs/AttachmentDownloadManager.
 import { AttachmentBackfill } from '../../jobs/helpers/attachmentBackfill.preload.ts';
 import { singleProtoJobQueue } from '../../jobs/singleProtoJobQueue.preload.ts';
 import { MessageModel } from '../../models/messages.dom.ts';
+import { SignalService as Proto } from '../../protobuf/index.std.ts';
 import { AttachmentDownloadSource } from '../../sql/Interface.std.ts';
 import { DataReader, DataWriter } from '../../sql/Client.dom.ts';
 import {
@@ -29,6 +30,8 @@ import { IMAGE_JPEG } from '../../types/MIME.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { MEBIBYTE } from '../../types/AttachmentSize.std.ts';
 import { markAttachmentAsErrored } from '../../util/attachments/markAttachmentAsErrored.std.ts';
+
+const { Status } = Proto.SyncMessage.AttachmentBackfillResponse.AttachmentData;
 
 describe('AttachmentBackfill', () => {
   let sandbox: sinon.SinonSandbox;
@@ -161,6 +164,16 @@ describe('AttachmentBackfill', () => {
           urgency: AttachmentDownloadUrgency.STANDARD,
         }))
       );
+    });
+
+    it('lets a click ask again for what the primary could not upload', async () => {
+      const expired = getExpired();
+      const message = await saveMessage([expired]);
+      await backfill.request(message.attributes, { quiet: true });
+
+      await answer(message, [{ status: Status.TERMINAL_ERROR }]);
+
+      assert.deepEqual(message.get('attachments'), [expired]);
     });
   });
 });
