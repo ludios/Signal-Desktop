@@ -1803,14 +1803,15 @@ function checkIsEncryptionAvailable(
 
 function getSQLKey(): string {
   const isLinux = OS.isLinux();
-  const legacyKeyValue = userConfig.get('key');
+  // An empty key is as good as none
+  const legacyKeyValue = userConfig.get('key') || undefined;
 
   // Our hacked-up Signal-Desktop: the key stays in the config in plaintext, so
   // that we don't lose data if moving to another OS install. Use it without
   // writing the config, since a failed write would keep us from opening the
   // database, and without looking at encryptedKey, which another OS install
   // can't decrypt.
-  if (typeof legacyKeyValue === 'string' && legacyKeyValue) {
+  if (typeof legacyKeyValue === 'string') {
     return legacyKeyValue;
   }
 
@@ -1879,15 +1880,27 @@ function getSQLKey(): string {
   } else {
     log.warn("getSQLKey: got key from config, but it wasn't a string");
     key = generateSQLKey();
+    // Before we make a database with it
+    userConfig.set('key', key);
   }
 
-  // We may have had encryptedKey instead of key. Leave encryptedKey there, in
-  // case it wasn't decrypted correctly (see handleSafeStorageDecryptionError).
-  log.info('getSQLKey: saving plaintext key in the config');
   strictAssert(key, 'getSQLKey: expected key');
-  userConfig.set('key', key);
-
   return key;
+}
+
+// If we had only encryptedKey, save the key in plaintext, too (see getSQLKey).
+// Only once it has opened the database: safeStorage can decrypt it to a wrong
+// value without an error, and we'd use that from then on. encryptedKey stays.
+function savePlaintextSQLKey(key: string): void {
+  if (userConfig.get('key') === key) {
+    return;
+  }
+  log.info('savePlaintextSQLKey: saving plaintext key in the config');
+  try {
+    userConfig.set('key', key);
+  } catch (error) {
+    log.error('savePlaintextSQLKey: failed', Errors.toLogFormat(error));
+  }
 }
 
 // In Flatpak, safeStorage encryption may appear to work on the first run but on
@@ -1981,6 +1994,8 @@ async function initializeSQL(
   } finally {
     sqlInitTimeEnd = Date.now();
   }
+
+  savePlaintextSQLKey(key);
 
   sql.startTrackingQueryStats();
 
