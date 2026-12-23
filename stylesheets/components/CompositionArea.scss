@@ -102,70 +102,57 @@
     margin-block: 0;
     margin-inline: 6px;
     min-width: 0;
+
+    // Keep the text clear of &__toggle-large
+    .module-composition-input__quill .ql-editor {
+      padding-inline-end: 32px;
+    }
   }
   $comp-area: &;
+  // Inside the input, at the end of its last line
   &__toggle-large {
-    $width: 48px;
-    $height: 24px;
+    @include mixins.button-reset;
 
-    width: $width;
-    height: $height;
-    position: absolute;
-    inset-inline-start: calc(50% - $width / 2);
+    & {
+      position: absolute;
+      bottom: 0;
+      // Clear of the input's scrollbar
+      inset-inline-end: 10px;
+      width: 24px;
+      // The height of an input with one line
+      height: 37px;
 
-    // 6px coming from padding-top of .module-composition-input__input__scroller
-    top: calc(0px - $height / 2 - 6px);
-    border-radius: 12px 12px 0 0;
-    pointer-events: none;
-
-    opacity: 0;
-    transition: opacity 200ms ease-out;
-
-    #{$comp-area}:hover & {
-      opacity: 1;
-      pointer-events: all;
+      opacity: 0;
+      transition: opacity 200ms ease-out;
     }
 
-    background-color: var(--axo-color-surface-primary);
+    #{$comp-area}:hover &,
+    &:focus-visible {
+      opacity: 1;
+    }
 
-    &__button {
-      width: 48px;
-      height: 24px;
-      border: none;
+    // Leave the end of the input to the view-once button
+    .module-composition-input__input--with-view-once + & {
+      inset-inline-end: 42px;
+    }
 
-      @include mixins.light-theme() {
-        @include mixins.color-svg(
-          '../images/icons/v3/chevron/chevron-shallow-up.svg',
-          variables.$color-gray-45,
-          false
-        );
-      }
+    &::before {
+      content: '';
+      display: block;
+      height: 100%;
+      @include mixins.color-svg(
+        '../images/icons/v3/chevron/chevron-shallow-up.svg',
+        variables.$color-gray-45,
+        false
+      );
+    }
 
-      @include mixins.dark-theme() {
-        @include mixins.color-svg(
-          '../images/icons/v3/chevron/chevron-shallow-up.svg',
-          variables.$color-gray-45,
-          false
-        );
-      }
-
-      &--large-active {
-        @include mixins.light-theme() {
-          @include mixins.color-svg(
-            '../images/icons/v3/chevron/chevron-shallow-down.svg',
-            variables.$color-gray-45,
-            false
-          );
-        }
-
-        @include mixins.dark-theme() {
-          @include mixins.color-svg(
-            '../images/icons/v3/chevron/chevron-shallow-down.svg',
-            variables.$color-gray-45,
-            false
-          );
-        }
-      }
+    &--active::before {
+      @include mixins.color-svg(
+        '../images/icons/v3/chevron/chevron-shallow-down.svg',
+        variables.$color-gray-45,
+        false
+      );
     }
   }
   &__attachment-list {

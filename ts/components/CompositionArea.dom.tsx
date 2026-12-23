@@ -1321,21 +1321,6 @@ export const CompositionArea = memo(function CompositionArea({
             sortedGroupMembers={sortedGroupMembers}
           />
         )}
-      {isViewOnceActive ? null : (
-        <div className="CompositionArea__toggle-large">
-          <button
-            type="button"
-            className={classNames(
-              'CompositionArea__toggle-large__button',
-              large
-                ? 'CompositionArea__toggle-large__button--large-active'
-                : null
-            )}
-            onClick={handleToggleLarge}
-            aria-label={i18n('icu:CompositionArea--expand')}
-          />
-        </div>
-      )}
       <div
         className={classNames(
           'CompositionArea__row',
@@ -1427,6 +1412,17 @@ export const CompositionArea = memo(function CompositionArea({
             isViewOnceActive={isViewOnceActive}
             onToggleViewOnce={handleToggleViewOnce}
           />
+          {isViewOnceActive ? null : (
+            <button
+              type="button"
+              className={classNames(
+                'CompositionArea__toggle-large',
+                large ? 'CompositionArea__toggle-large--active' : null
+              )}
+              onClick={handleToggleLarge}
+              aria-label={i18n('icu:CompositionArea--expand')}
+            />
+          )}
         </div>
         {isViewOnceActive && (
           <div className="CompositionArea__button-cell">
