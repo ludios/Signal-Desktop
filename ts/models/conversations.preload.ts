@@ -117,6 +117,7 @@ import type { DraftBodyRanges } from '../types/BodyRange.std.ts';
 import { migrateColor } from '../util/migrateColor.node.ts';
 import { isNotNil } from '../util/isNotNil.std.ts';
 import { signalProtocolStore } from '../SignalProtocolStore.preload.ts';
+import { resetLinkPreview } from '../services/LinkPreview.preload.ts';
 import { shouldSaveNotificationAvatarToDisk } from '../services/notifications.dom.ts';
 import { runStorageServiceUploadJob } from '../services/storage.preload.ts';
 import { challengeHandler } from '../services/challengeHandler.preload.ts';
@@ -5874,6 +5875,10 @@ export class ConversationModel {
     const logId = `${providedLogId}/destroyMessagesInner`;
     await safeCleanupDraftFiles(this.attributes);
     await safeCleanupAvatarDraftFiles(this.attributes);
+
+    if (this.get('draftEditMessage')) {
+      resetLinkPreview(this.id);
+    }
 
     if (source === 'super-remove') {
       this.set(GROUP_SUPER_REMOVE_CLEANUP_FIELDS);
