@@ -1802,9 +1802,18 @@ function checkIsEncryptionAvailable(
 }
 
 function getSQLKey(): string {
-  let update = false;
   const isLinux = OS.isLinux();
   const legacyKeyValue = userConfig.get('key');
+
+  // Our hacked-up Signal-Desktop: the key stays in the config in plaintext, so
+  // that we don't lose data if moving to another OS install. Use it without
+  // writing the config, since a failed write would keep us from opening the
+  // database, and without looking at encryptedKey, which another OS install
+  // can't decrypt.
+  if (typeof legacyKeyValue === 'string' && legacyKeyValue) {
+    return legacyKeyValue;
+  }
+
   const modernKeyValue = userConfig.get('encryptedKey');
   const previousBackend = isLinux
     ? userConfig.get('safeStorageBackend')
@@ -1872,15 +1881,11 @@ function getSQLKey(): string {
     key = generateSQLKey();
   }
 
-  // Our hacked-up Signal-Desktop: we may have encryptedKey instead of key. Always downgrade
-  // key from encrypted to plaintext, so we don't lose data if moving to another OS install.
-  log.info('getSQLKey: updating plaintext key in the config');
-  
-  if (!key) {
-    throw new Error("expected key");
-  }
+  // We may have had encryptedKey instead of key. Leave encryptedKey there, in
+  // case it wasn't decrypted correctly (see handleSafeStorageDecryptionError).
+  log.info('getSQLKey: saving plaintext key in the config');
+  strictAssert(key, 'getSQLKey: expected key');
   userConfig.set('key', key);
-  userConfig.set('encryptedKey', undefined);
 
   return key;
 }
