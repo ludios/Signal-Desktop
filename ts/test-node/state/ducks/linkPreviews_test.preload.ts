@@ -49,5 +49,11 @@ describe('both/state/ducks/linkPreviews', () => {
 
       assert.isUndefined(nextState.linkPreview);
     });
+
+    it("leaves the dialogs' preview alone when a composer's goes", () => {
+      const state = { ...getEmptyState(), linkPreview: getMockLinkPreview() };
+
+      assert.strictEqual(reducer(state, removeLinkPreview('abc')), state);
+    });
   });
 });

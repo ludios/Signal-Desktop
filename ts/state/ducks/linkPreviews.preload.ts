@@ -110,6 +110,15 @@ export function reducer(
   state: Readonly<LinkPreviewsStateType> = getEmptyState(),
   action: Readonly<LinkPreviewsActionType>
 ): LinkPreviewsStateType {
+  // This state is the Forward dialog's and the story creator's. The composers'
+  // previews, which come with a conversationId, are in the composer's state.
+  if (
+    (action.type === ADD_PREVIEW || action.type === REMOVE_PREVIEW) &&
+    action.payload.conversationId != null
+  ) {
+    return state;
+  }
+
   if (action.type === ADD_PREVIEW) {
     const { payload } = action;
 

@@ -1,7 +1,7 @@
 // Copyright 2022 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { memo, useMemo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { ThemeType } from '../../types/Util.std.ts';
 import { LinkPreviewSourceType } from '../../types/LinkPreview.std.ts';
@@ -46,6 +46,7 @@ import { useComposerActions } from '../ducks/composer.preload.ts';
 import { useConversationsActions } from '../ducks/conversations.preload.ts';
 import { useGlobalModalActions } from '../ducks/globalModals.preload.ts';
 import { useLinkPreviewActions } from '../ducks/linkPreviews.preload.ts';
+import { resetLinkPreview } from '../../services/LinkPreview.preload.ts';
 import { useStoriesActions } from '../ducks/stories.preload.ts';
 import { useStoryDistributionListsActions } from '../ducks/storyDistributionLists.preload.ts';
 import { useStickersActions } from '../ducks/stickers.preload.ts';
@@ -132,6 +133,9 @@ export const SmartStoryCreator = memo(function SmartStoryCreator() {
   }, [linkPreviewForSource]);
 
   const linkPreviewForUI = useHydrateDraftLinkPreview(linkPreview);
+
+  // Or the next story would get no preview for the same link
+  useEffect(() => () => resetLinkPreview(), []);
 
   const convertDraftBodyRangesIntoHydrated = useCallback(
     (
