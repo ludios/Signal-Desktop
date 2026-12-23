@@ -1499,6 +1499,67 @@ describe('both/state/ducks/conversations', () => {
       });
     });
 
+    describe('MESSAGES_ADDED', () => {
+      function getMessageAt(id: string, receivedAt: number): MessageType {
+        return {
+          ...getDefaultMessage(id),
+          received_at: receivedAt,
+          sent_at: receivedAt,
+        };
+      }
+
+      function add(
+        state: ConversationsStateType,
+        messages: ReadonlyArray<MessageType>,
+        { isNewMessage }: { isNewMessage: boolean }
+      ): ConversationsStateType {
+        return reducer(state, {
+          type: 'MESSAGES_ADDED',
+          payload: {
+            conversationId,
+            isActive: true,
+            isJustSent: false,
+            isNewMessage,
+            messages,
+          },
+        });
+      }
+
+      it('remembers a new message that it leaves out', () => {
+        const startState: ConversationsStateType = {
+          ...getEmptyState(),
+          messagesLookup: { [messageId]: getMessageAt(messageId, 1) },
+          messagesByConversation: {
+            [conversationId]: {
+              ...getDefaultConversationMessage(),
+              messageIds: [messageId],
+              metrics: {
+                newest: { id: messageIdTwo, received_at: 2, sent_at: 2 },
+                totalUnseen: 0,
+              },
+            },
+          },
+        };
+
+        // It comes in while the timeline doesn't have the newest messages
+        const newMessage = getMessageAt(messageIdThree, 3);
+        const afterNew = add(startState, [newMessage], { isNewMessage: true });
+        const conversation = afterNew.messagesByConversation[conversationId];
+        assert.deepEqual(conversation?.messageIds, [messageId]);
+        assert.isUndefined(afterNew.messagesLookup[messageIdThree]);
+        assert.strictEqual(conversation?.metrics.newest?.id, messageIdThree);
+
+        // Loading the one that was the newest before isn't the end
+        const afterLoad = add(afterNew, [getMessageAt(messageIdTwo, 2)], {
+          isNewMessage: false,
+        });
+        assert.strictEqual(
+          afterLoad.messagesByConversation[conversationId]?.metrics.newest?.id,
+          messageIdThree
+        );
+      });
+    });
+
     describe('MESSAGES_RESET', () => {
       it('drops the messages that it replaces from the lookup', () => {
         const startState: ConversationsStateType = {

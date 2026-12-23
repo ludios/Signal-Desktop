@@ -6756,7 +6756,24 @@ export function reducer(
           );
         }
 
-        return dropPreloadData(state);
+        // Remember the newest message, though, or scrolling down to the one
+        //   that used to be the newest would look like reaching the end.
+        if (!last || !newest || last.received_at < newest.received_at) {
+          return dropPreloadData(state);
+        }
+        return {
+          ...dropPreloadData(state),
+          messagesByConversation: {
+            ...messagesByConversation,
+            [conversationId]: {
+              ...existingConversation,
+              metrics: {
+                ...existingConversation.metrics,
+                newest: pick(last, ['id', 'received_at', 'sent_at']),
+              },
+            },
+          },
+        };
       }
     }
 
