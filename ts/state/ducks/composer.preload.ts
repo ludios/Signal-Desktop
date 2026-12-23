@@ -378,7 +378,7 @@ function cancelJoinRequest(conversationId: string): NoopActionType {
 }
 
 function onCloseLinkPreview(conversationId: string): NoopActionType {
-  suspendLinkPreviews();
+  suspendLinkPreviews(conversationId);
   removeLinkPreview(conversationId);
 
   return noopAction('onCloseLinkPreview');
@@ -661,7 +661,7 @@ function sendEditedMessage(
         await doSendEditedMessage(conversationId, {
           body: message,
           bodyRanges,
-          preview: await getLinkPreviewsForSend(message),
+          preview: await getLinkPreviewsForSend(message, conversationId),
           quoteAuthorAci,
           quoteGroupId,
           quoteSentAt,
@@ -773,7 +773,7 @@ function sendMultiMediaMessage(
             body: message,
             attachments,
             quote,
-            preview: await getLinkPreviewsForSend(message),
+            preview: await getLinkPreviewsForSend(message, conversationId),
             bodyRanges,
             isViewOnce,
           },
@@ -1387,7 +1387,7 @@ function processAttachments({
       return;
     }
 
-    if (hasLinkPreviewLoaded()) {
+    if (hasLinkPreviewLoaded(conversationId)) {
       removeLinkPreview(conversationId);
     }
 

@@ -68,19 +68,34 @@ const { i18n } = window.SignalContext;
 
 const LINK_PREVIEW_TIMEOUT = 60 * SECOND;
 
-let currentlyMatchedLink: string | undefined;
-let disableLinkPreviews = false;
-let excludedPreviewUrls: Array<string> = [];
-let linkPreviewAbortController: AbortController | undefined;
-let linkPreviewResult: Array<LinkPreviewDraftType> | undefined;
-let linkPreviewRestore: Promise<void> | undefined;
+type LinkPreviewStateType = {
+  currentlyMatchedLink?: string;
+  disableLinkPreviews: boolean;
+  excludedPreviewUrls: Array<string>;
+  linkPreviewAbortController?: AbortController;
+  linkPreviewResult?: Array<LinkPreviewDraftType>;
+  linkPreviewRestore?: Promise<void>;
+};
 
-export function suspendLinkPreviews(): void {
-  disableLinkPreviews = true;
+// Every conversation's composer has its own state. The Forward dialog and the
+// story creator, which pass no conversationId, share one.
+const states = new Map<string | undefined, LinkPreviewStateType>();
+
+function getState(conversationId: string | undefined): LinkPreviewStateType {
+  let state = states.get(conversationId);
+  if (!state) {
+    state = { disableLinkPreviews: false, excludedPreviewUrls: [] };
+    states.set(conversationId, state);
+  }
+  return state;
 }
 
-export function hasLinkPreviewLoaded(): boolean {
-  return Boolean(linkPreviewResult);
+export function suspendLinkPreviews(conversationId: string): void {
+  getState(conversationId).disableLinkPreviews = true;
+}
+
+export function hasLinkPreviewLoaded(conversationId: string): boolean {
+  return Boolean(getState(conversationId).linkPreviewResult);
 }
 
 export const maybeGrabLinkPreview = debounce(_maybeGrabLinkPreview, 200);
@@ -105,25 +120,26 @@ function _maybeGrabLinkPreview(
     return;
   }
 
-  if (disableLinkPreviews) {
+  const state = getState(conversationId);
+  if (state.disableLinkPreviews) {
     return;
   }
 
-  if (currentlyMatchedLink) {
+  if (state.currentlyMatchedLink) {
     const allLinks = LinkPreview.findLinks(message);
 
-    if (allLinks.includes(currentlyMatchedLink)) {
+    if (allLinks.includes(state.currentlyMatchedLink)) {
       return;
     }
   }
 
   const links = LinkPreview.findLinks(message, caretLocation);
-  currentlyMatchedLink = undefined;
-  excludedPreviewUrls ??= [];
+  state.currentlyMatchedLink = undefined;
 
   const link = links.find(
     item =>
-      LinkPreview.shouldPreviewHref(item) && !excludedPreviewUrls.includes(item)
+      LinkPreview.shouldPreviewHref(item) &&
+      !state.excludedPreviewUrls.includes(item)
   );
   if (!link) {
     removeLinkPreview(conversationId);
@@ -139,16 +155,18 @@ function _maybeGrabLinkPreview(
 }
 
 export function resetLinkPreview(conversationId?: string): void {
-  disableLinkPreviews = false;
-  excludedPreviewUrls = [];
+  const state = getState(conversationId);
+  state.disableLinkPreviews = false;
+  state.excludedPreviewUrls = [];
   removeLinkPreview(conversationId);
 }
 
 export function removeLinkPreview(conversationId?: string): void {
-  linkPreviewResult = undefined;
-  currentlyMatchedLink = undefined;
-  linkPreviewAbortController?.abort();
-  linkPreviewAbortController = undefined;
+  const state = getState(conversationId);
+  state.linkPreviewResult = undefined;
+  state.currentlyMatchedLink = undefined;
+  state.linkPreviewAbortController?.abort();
+  state.linkPreviewAbortController = undefined;
 
   window.reduxActions.linkPreviews.removeLinkPreview(conversationId);
 }
@@ -159,8 +177,9 @@ export function restoreLinkPreview(
   preview: LinkPreviewType,
   conversationId: string
 ): Promise<void> {
-  linkPreviewRestore = _restoreLinkPreview(preview, conversationId);
-  return linkPreviewRestore;
+  const restore = _restoreLinkPreview(preview, conversationId);
+  getState(conversationId).linkPreviewRestore = restore;
+  return restore;
 }
 
 async function _restoreLinkPreview(
@@ -178,9 +197,10 @@ async function _restoreLinkPreview(
   // identifies this restore: anything clearing or replacing the preview in the
   // meantime (another edit, leaving the conversation) cancels it, as it would
   // a fetch.
-  currentlyMatchedLink = preview.url;
+  const state = getState(conversationId);
+  state.currentlyMatchedLink = preview.url;
   const thisRestoreController = new AbortController();
-  linkPreviewAbortController = thisRestoreController;
+  state.linkPreviewAbortController = thisRestoreController;
 
   try {
     const image: LinkPreviewDraftImageType | undefined = preview.image && {
@@ -198,7 +218,7 @@ async function _restoreLinkPreview(
       clientUuid: generateUuid(),
       data: await readAttachmentData(preview.image),
     };
-    if (linkPreviewAbortController !== thisRestoreController) {
+    if (state.linkPreviewAbortController !== thisRestoreController) {
       return;
     }
 
@@ -209,14 +229,14 @@ async function _restoreLinkPreview(
       description: preview.description,
       date: preview.date,
     });
-    linkPreviewResult = [draft];
+    state.linkPreviewResult = [draft];
     window.reduxActions.linkPreviews.addLinkPreview(
       draft,
       LinkPreview.LinkPreviewSourceType.Composer,
       conversationId
     );
   } catch (error) {
-    if (linkPreviewAbortController !== thisRestoreController) {
+    if (state.linkPreviewAbortController !== thisRestoreController) {
       return;
     }
     log.warn(
@@ -237,30 +257,31 @@ async function addLinkPreview(
   source: LinkPreviewSourceType,
   { conversationId, disableFetch }: AddLinkPreviewOptionsType = {}
 ): Promise<void> {
-  if (currentlyMatchedLink === url) {
+  const state = getState(conversationId);
+  if (state.currentlyMatchedLink === url) {
     log.warn('addLinkPreview should not be called with the same URL like this');
     return;
   }
 
   window.reduxActions.linkPreviews.removeLinkPreview(conversationId);
-  linkPreviewResult = undefined;
+  state.linkPreviewResult = undefined;
 
   // Cancel other in-flight link preview requests.
-  if (linkPreviewAbortController) {
+  if (state.linkPreviewAbortController) {
     log.info(
       'addLinkPreview: canceling another in-flight link preview request'
     );
-    linkPreviewAbortController.abort();
+    state.linkPreviewAbortController.abort();
   }
 
   const thisRequestAbortController = new AbortController();
-  linkPreviewAbortController = thisRequestAbortController;
+  state.linkPreviewAbortController = thisRequestAbortController;
 
   const timeout = setTimeout(() => {
     thisRequestAbortController.abort();
   }, LINK_PREVIEW_TIMEOUT);
 
-  currentlyMatchedLink = url;
+  state.currentlyMatchedLink = url;
   // Adding just the URL so that we get into a "loading" state
   window.reduxActions.linkPreviews.addLinkPreview(
     {
@@ -290,7 +311,7 @@ async function addLinkPreview(
       result = await getPreview(url, thisRequestAbortController.signal);
     }
 
-    if (linkPreviewAbortController !== thisRequestAbortController) {
+    if (state.linkPreviewAbortController !== thisRequestAbortController) {
       // Superseded meanwhile, e.g. the user changed the link or a message's own
       // preview was restored; whatever took over owns the state now.
       return;
@@ -301,7 +322,7 @@ async function addLinkPreview(
 
       // A network failure, an invalid response or a timeout: don't retry this
       // link for this draft.
-      excludedPreviewUrls.push(url);
+      state.excludedPreviewUrls.push(url);
       removeLinkPreview(conversationId);
       return;
     }
@@ -320,16 +341,16 @@ async function addLinkPreview(
       source,
       conversationId
     );
-    linkPreviewResult = [hydrated];
+    state.linkPreviewResult = [hydrated];
   } catch (error) {
-    if (linkPreviewAbortController !== thisRequestAbortController) {
+    if (state.linkPreviewAbortController !== thisRequestAbortController) {
       return;
     }
     log.error(
       'Problem loading link preview, disabling.',
       Errors.toLogFormat(error)
     );
-    disableLinkPreviews = true;
+    state.disableLinkPreviews = true;
     removeLinkPreview(conversationId);
   } finally {
     clearTimeout(timeout);
@@ -337,7 +358,8 @@ async function addLinkPreview(
 }
 
 export async function getLinkPreviewsForSend(
-  message: string
+  message: string,
+  conversationId: string
 ): Promise<Array<LinkPreviewType>> {
   // Don't generate link previews if user has turned them off
   if (!itemStorage.get('linkPreviews', false)) {
@@ -346,15 +368,16 @@ export async function getLinkPreviewsForSend(
 
   // Sending an edit while its stored preview is still being read would
   // otherwise drop the preview
-  await linkPreviewRestore;
+  const state = getState(conversationId);
+  await state.linkPreviewRestore;
 
-  if (!linkPreviewResult) {
+  if (!state.linkPreviewResult) {
     return [];
   }
 
   const urlsInMessage = new Set<string>(LinkPreview.findLinks(message));
 
-  const presentPreviews = linkPreviewResult
+  const presentPreviews = state.linkPreviewResult
     // This bullet-proofs against sending link previews for URLs that are no longer in
     //   the message. This can happen if you have a link preview, then quickly delete
     //   the link and send the message.

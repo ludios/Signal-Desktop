@@ -2099,7 +2099,7 @@ function setMessageToEdit(
       drop(restoreLinkPreview(preview, conversationId));
     } else {
       removeLinkPreview(conversationId);
-      suspendLinkPreviews();
+      suspendLinkPreviews(conversationId);
       // A pending detection on the discarded draft's emptied text would undo
       // this
       maybeGrabLinkPreview.cancel();
