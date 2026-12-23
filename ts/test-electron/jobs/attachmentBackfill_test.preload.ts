@@ -147,6 +147,27 @@ describe('AttachmentBackfill', () => {
     );
   }
 
+  async function answerWithError(message: MessageModel): Promise<void> {
+    await backfill.handleResponse(
+      new AttachmentBackfillResponseSyncEvent(
+        {
+          targetConversation: { type: 'aci', aci: theirAci },
+          targetMessage: {
+            type: 'aci',
+            authorAci: theirAci,
+            sentAt: message.get('sent_at'),
+          },
+          error:
+            Proto.SyncMessage.AttachmentBackfillResponse.Error
+              .MESSAGE_NOT_FOUND,
+        },
+        Date.now(),
+        generateUuid(),
+        () => undefined
+      )
+    );
+  }
+
   describe('after a quiet request', () => {
     it('downloads what the primary uploaded, as a backfill', async () => {
       const message = await saveMessage([getExpired(), getExpired()]);
@@ -183,6 +204,32 @@ describe('AttachmentBackfill', () => {
       await answer(message, [{ status: Status.TERMINAL_ERROR }]);
 
       assert.deepEqual(message.get('attachments'), [expired]);
+      await backfill.request(message.attributes);
+      sinon.assert.calledTwice(sendRequest);
+    });
+
+    it('takes a click on one attachment as being about only that one', async () => {
+      const clicked = { ...getExpired(), pending: true };
+      const others = [getExpired(), getExpired()];
+      const message = await saveMessage([clicked, ...others]);
+      await backfill.request(message.attributes, { quiet: true });
+      await backfill.request(message.attributes);
+
+      const pointer = getPointer();
+      await answer(message, [
+        { status: Status.TERMINAL_ERROR },
+        { attachment: pointer },
+        { status: Status.TERMINAL_ERROR },
+      ]);
+
+      const [first, , third] = message.get('attachments') ?? [];
+      assert.isTrue(first?.backfillError);
+      assert.isFalse(first?.pending);
+      assert.deepEqual(third, others[1]);
+      sinon.assert.calledOnce(addJob);
+      assert.strictEqual(addJob.args[0]?.[0].attachment.cdnKey, pointer.cdnKey);
+      // For the third
+      assert.hasAllKeys(itemStorage.get('quietBackfillRequests'), [message.id]);
     });
 
     it('still knows after a restart that nobody clicked', async () => {
@@ -190,6 +237,8 @@ describe('AttachmentBackfill', () => {
       await backfill.request(message.attributes, { quiet: true });
 
       backfill = new AttachmentBackfill();
+      itemStorage.reset();
+      await itemStorage.fetch({ DataReader, DataWriter });
       await answer(message, [{ attachment: getPointer() }]);
 
       assert.isFalse(addJob.args[0]?.[0].isManualDownload);
@@ -226,6 +275,23 @@ describe('AttachmentBackfill', () => {
     });
   });
 
+  it('can ask again after the primary did not find the message', async () => {
+    await loadAllAndReinitializeRedux();
+    const showModal = sandbox.stub(
+      window.reduxActions.globalModals,
+      'showBackfillFailureModal'
+    );
+    const message = await saveMessage([{ ...getExpired(), pending: true }]);
+    await backfill.request(message.attributes);
+
+    await answerWithError(message);
+
+    sinon.assert.calledOnce(showModal);
+    assert.isFalse(message.get('attachments')?.[0]?.pending);
+    await backfill.request(message.attributes);
+    sinon.assert.calledTwice(sendRequest);
+  });
+
   describe('repeatQuietRequests', () => {
     it('asks every week until there is an answer, five times at most', async () => {
       const answered = await saveMessage([getExpired()]);
@@ -246,6 +312,20 @@ describe('AttachmentBackfill', () => {
         sinon.assert.callCount(sendRequest, expectedCount);
       }
       assert.deepEqual(itemStorage.get('quietBackfillRequests'), {});
+    });
+
+    it('does not count weeks without another device', async () => {
+      const message = await saveMessage([getExpired()]);
+      await backfill.request(message.attributes, { quiet: true });
+      const requests = itemStorage.get('quietBackfillRequests');
+
+      clock.tick(WEEK + 1);
+      sandbox.restore();
+      sandbox
+        .stub(window.ConversationController, 'doWeHaveOtherDevices')
+        .returns(false);
+      await backfill.repeatQuietRequests();
+      assert.deepEqual(itemStorage.get('quietBackfillRequests'), requests);
     });
 
     it('asks again for what the primary could not upload', async () => {

@@ -121,7 +121,10 @@ export class AttachmentBackfill {
   // A quiet request can get lost: we may have had no other device then, given
   // up sending it, or replaced the primary before it answered.
   public async repeatQuietRequests(): Promise<void> {
-    if (!isBackfillEnabled()) {
+    if (
+      !isBackfillEnabled() ||
+      !window.ConversationController.doWeHaveOtherDevices()
+    ) {
       return;
     }
     for (const [messageId, { askedAt, count }] of Object.entries(
@@ -132,6 +135,10 @@ export class AttachmentBackfill {
       }
       // oxlint-disable no-await-in-loop
       const message = await getMessageById(messageId);
+      if (getQuietRequests()[messageId] == null) {
+        // The primary answered meanwhile
+        continue;
+      }
       if (message == null || count >= MAX_QUIET_REQUESTS) {
         await forgetQuietRequest(messageId);
         continue;
@@ -250,6 +257,10 @@ export class AttachmentBackfill {
         return;
       }
 
+      // Or later clicks wouldn't ask again, and the spinners would stay
+      this.#pendingRequests.delete(message.id);
+      await this.#clearPending(message);
+
       if (response.error === ErrorEnum.MESSAGE_NOT_FOUND) {
         window.reduxActions.globalModals.showBackfillFailureModal(
           BackfillFailureModalKind.NotFound
@@ -288,16 +299,22 @@ export class AttachmentBackfill {
 
     // If `true` - show a toast at the end of the process
     let showToast = false;
+    let shouldRepeatQuietRequest = false;
 
     const attachmentSignaturesToDownload = new Set<string>();
 
     // The primary sends a terminal error even if only its upload failed. A click
-    // shows the failure and won't ask again. After a quiet request, leave the
-    // attachment as it is, so that a click or repeatQuietRequests can still ask.
-    const markAsFailed = (attachment: AttachmentType) =>
-      isQuiet
-        ? attachment
-        : markAttachmentAsErrored(attachment, 'backfill-terminal-error');
+    // shows the failure and won't ask again. If nobody clicked this attachment,
+    // but we made a quiet request, leave the attachment as it is, so that a click
+    // or repeatQuietRequests can still ask.
+    const markAsFailed = (attachment: AttachmentType) => {
+      if (hadQuietRequest && !isDownloading(attachment)) {
+        shouldRepeatQuietRequest = true;
+        return attachment;
+      }
+      showToast = true;
+      return markAttachmentAsErrored(attachment, 'backfill-terminal-error');
+    };
 
     // Track number of pending attachments to decide when the request is
     // fully processed by the phone.
@@ -324,7 +341,6 @@ export class AttachmentBackfill {
             ...updatedSticker,
             data: markAsFailed(existing),
           };
-          showToast = true;
         } else {
           throw missingCaseError(remoteSticker.status);
         }
@@ -332,7 +348,7 @@ export class AttachmentBackfill {
         // If the attachment is not in pending state and we didn't make a quiet
         // request - we got a response for other device's backfill request.
         // Update the CDN info without queueing a download.
-        if (isQuiet || isDownloading(updatedSticker.data)) {
+        if (hadQuietRequest || isDownloading(updatedSticker.data)) {
           attachmentSignaturesToDownload.add(
             getUndownloadedAttachmentSignature(remoteSticker.attachment)
           );
@@ -373,13 +389,12 @@ export class AttachmentBackfill {
         } else if (response.longText.status === Status.TERMINAL_ERROR) {
           changeCount += 1;
           updatedBodyAttachment = markAsFailed(updatedBodyAttachment);
-          showToast = true;
         } else {
           throw missingCaseError(response.longText.status);
         }
       } else {
         // See sticker handling code above for the reasoning
-        if (isQuiet || isDownloading(updatedBodyAttachment)) {
+        if (hadQuietRequest || isDownloading(updatedBodyAttachment)) {
           attachmentSignaturesToDownload.add(
             getUndownloadedAttachmentSignature(response.longText.attachment)
           );
@@ -402,8 +417,6 @@ export class AttachmentBackfill {
           // Keep attachment as is
           pendingCount += 1;
         } else if (entry.status === Status.TERMINAL_ERROR) {
-          showToast = true;
-
           changeCount += 1;
           // @ts-expect-error - broken after renaming model-types
           updatedAttachments[index] = markAsFailed(existing);
@@ -416,7 +429,7 @@ export class AttachmentBackfill {
       changeCount += 1;
 
       // See sticker handling code above for the reasoning
-      if (isQuiet || isDownloading(existing)) {
+      if (hadQuietRequest || isDownloading(existing)) {
         attachmentSignaturesToDownload.add(
           getUndownloadedAttachmentSignature(entry.attachment)
         );
@@ -424,7 +437,7 @@ export class AttachmentBackfill {
       updatedAttachments[index] = entry.attachment;
     }
 
-    if (showToast && !isQuiet) {
+    if (showToast) {
       log.warn(`${logId}: showing toast`);
       showDownloadFailedToast(message.id);
     }
@@ -432,14 +445,16 @@ export class AttachmentBackfill {
     if (pendingCount === 0) {
       log.info(`${logId}: no pending attachments, fulfilled`);
       this.#pendingRequests.delete(message.id);
-      // If the primary couldn't upload something, ask again later
-      if (hadQuietRequest && !(isQuiet && showToast)) {
-        drop(forgetQuietRequest(message.id));
-      }
     }
+    // If the primary couldn't upload something, ask again later
+    const shouldForgetQuietRequest =
+      hadQuietRequest && pendingCount === 0 && !shouldRepeatQuietRequest;
 
     if (changeCount === 0) {
       log.info(`${logId}: no changes`);
+      if (shouldForgetQuietRequest) {
+        await forgetQuietRequest(message.id);
+      }
       return;
     }
 
@@ -474,6 +489,9 @@ export class AttachmentBackfill {
 
     // Save after queueing because queuing might update attributes
     await window.MessageCache.saveMessage(message.attributes);
+    if (shouldForgetQuietRequest) {
+      await forgetQuietRequest(message.id);
+    }
   }
 
   public static canRequestForAttachment({
@@ -537,6 +555,16 @@ export class AttachmentBackfill {
       return;
     }
 
+    await this.#clearPending(message);
+
+    window.reduxActions.globalModals.showBackfillFailureModal(
+      BackfillFailureModalKind.Timeout
+    );
+  }
+
+  async #clearPending(message: MessageModel): Promise<void> {
+    const logId = `attachmentBackfill.clearPending(${message.get('sent_at')})`;
+
     const bodyAttachment = message.get('bodyAttachment');
     if (bodyAttachment != null && isDownloading(bodyAttachment)) {
       log.info(`${logId}: clearing long text download`);
@@ -587,9 +615,5 @@ export class AttachmentBackfill {
         })
       );
     }
-
-    window.reduxActions.globalModals.showBackfillFailureModal(
-      BackfillFailureModalKind.Timeout
-    );
   }
 }
