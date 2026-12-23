@@ -10,6 +10,7 @@ import { IMAGE_PNG } from '../../types/MIME.std.ts';
 import { MessageModel } from '../../models/messages.dom.ts';
 import { DurationInSeconds } from '../../util/durations/index.std.ts';
 import { ConversationModel } from '../../models/conversations.preload.ts';
+import { loadAllAndReinitializeRedux } from '../../services/allLoaders.preload.ts';
 import { itemStorage } from '../../textsecure/Storage.dom.ts';
 import { strictAssert } from '../../util/assert.std.ts';
 import {
@@ -232,5 +233,74 @@ describe('Conversations', () => {
 
     assert.strictEqual(aliceInDb.username, undefined);
     assert.strictEqual(bobInDb.username, 'username.12');
+  });
+
+  describe('loadOlderMessages and loadNewerMessages', () => {
+    async function createConversation(
+      messageCount: number
+    ): Promise<{ conversation: ConversationModel; ids: Array<string> }> {
+      await loadAllAndReinitializeRedux();
+      const conversation =
+        await window.ConversationController.getOrCreateAndWait(
+          generateAci(),
+          'private'
+        );
+      const ids = Array.from({ length: messageCount }, () => generateUuid());
+      await DataWriter.saveMessages(
+        ids.map((id, index) => ({
+          id,
+          body: `message ${index}`,
+          conversationId: conversation.id,
+          received_at: index + 1,
+          received_at_ms: index + 1,
+          sent_at: index + 1,
+          timestamp: index + 1,
+          type: 'incoming',
+        })),
+        {
+          forceSave: true,
+          ourAci: itemStorage.user.getCheckedAci(),
+          postSaveUpdates: async () => undefined,
+        }
+      );
+      return { conversation, ids };
+    }
+
+    function getLoadedIds(conversation: ConversationModel) {
+      const { messagesByConversation } =
+        window.reduxStore.getState().conversations;
+      const loaded = messagesByConversation[conversation.id];
+      strictAssert(loaded, 'conversation has no messages');
+      assert.isUndefined(loaded.messageLoadingState);
+      return loaded.messageIds;
+    }
+
+    it('add the messages next to the loaded ones', async () => {
+      const { conversation, ids } = await createConversation(400);
+
+      await conversation.loadAndScroll(ids[200] ?? '');
+      assert.deepEqual(getLoadedIds(conversation), ids.slice(170, 231));
+
+      await conversation.loadOlderMessages(ids[170] ?? '');
+      await conversation.loadNewerMessages(ids[230] ?? '');
+      assert.deepEqual(getLoadedIds(conversation), ids.slice(50, 351));
+    });
+
+    it('leave no gap when a jump replaces the messages first', async () => {
+      const { conversation, ids } = await createConversation(1000);
+
+      await conversation.loadAndScroll(ids[200] ?? '');
+      await Promise.all([
+        conversation.loadAndScroll(ids[800] ?? ''),
+        conversation.loadNewerMessages(ids[230] ?? ''),
+      ]);
+      assert.deepEqual(getLoadedIds(conversation), ids.slice(770, 831));
+
+      await Promise.all([
+        conversation.loadAndScroll(ids[200] ?? ''),
+        conversation.loadOlderMessages(ids[770] ?? ''),
+      ]);
+      assert.deepEqual(getLoadedIds(conversation), ids.slice(170, 231));
+    });
   });
 });

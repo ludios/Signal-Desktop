@@ -1956,6 +1956,18 @@ export class ConversationModel {
       finish?.();
     }
   }
+
+  // The messages that the timeline has now. While a load of older or newer ones
+  // waited for its turn or for the database, a jump or a discard can have
+  // replaced them. Adding what it loaded would then leave a gap that nothing
+  // shows or fills, and marking a message after the gap read would mark those in
+  // it read, too.
+  #getLoadedMessageIds(): ReadonlyArray<string> {
+    const { messagesByConversation } =
+      window.reduxStore.getState().conversations;
+    return messagesByConversation[this.id]?.messageIds ?? [];
+  }
+
   async loadOlderMessages(oldestMessageId: string): Promise<void> {
     const logId = `loadOlderMessages/${this.idForLogging()}`;
 
@@ -1986,15 +1998,20 @@ export class ConversationModel {
         sentAt,
         storyId: undefined,
       });
+      const cleaned = await this.cleanAttributes(models);
 
-      if (models.length < 1) {
+      if (this.#getLoadedMessageIds().at(0) !== oldestMessageId) {
+        log.warn(`${logId}: no longer the oldest message loaded, dropping`);
+        setMessageLoadingState(conversationId, undefined);
+        return;
+      }
+
+      if (cleaned.length < 1) {
         log.warn(`${logId}: requested, but loaded no messages`);
         repairOldestMessage(conversationId);
         setMessageLoadingState(conversationId, undefined);
         return;
       }
-
-      const cleaned = await this.cleanAttributes(models);
 
       log.info(
         `${logId}: loaded ${cleaned.length} messages, ` +
@@ -2045,15 +2062,23 @@ export class ConversationModel {
         sentAt,
         storyId: undefined,
       });
+      const cleaned = await this.cleanAttributes(models);
 
-      if (models.length < 1) {
+      if (this.#getLoadedMessageIds().at(-1) !== newestMessageId) {
+        log.warn(
+          'loadNewerMessages: no longer the newest message loaded, dropping'
+        );
+        setMessageLoadingState(conversationId, undefined);
+        return;
+      }
+
+      if (cleaned.length < 1) {
         log.warn('loadNewerMessages: requested, but loaded no messages');
         repairNewestMessage(conversationId);
         setMessageLoadingState(conversationId, undefined);
         return;
       }
 
-      const cleaned = await this.cleanAttributes(models);
       messagesAdded({
         conversationId,
         messages: cleaned,
