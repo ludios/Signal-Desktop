@@ -7,7 +7,6 @@ import { clearConversationDraftAttachments } from '../util/clearConversationDraf
 import { drop } from '../util/drop.std.ts';
 import { matchOrQueryFocusable } from '../util/focusableSelectors.std.ts';
 import { getQuotedMessageSelector } from '../state/selectors/composer.preload.ts';
-import { removeLinkPreview } from './LinkPreview.preload.ts';
 import { ForwardMessagesModalType } from '../components/ForwardMessagesModal.dom.tsx';
 import { getSelectedConversationId as getSelectedConversationIdSelector } from '../state/selectors/nav.std.ts';
 import { strictAssert } from '../util/assert.std.ts';
@@ -549,7 +548,7 @@ function onRemoveLinkPreview(event: KeyboardEvent): void {
   event.preventDefault();
   event.stopPropagation();
 
-  removeLinkPreview(selectedConversationId);
+  window.reduxActions.composer.onCloseLinkPreview(selectedConversationId);
 }
 
 function onClearAllDraftAttachments(event: KeyboardEvent) {
