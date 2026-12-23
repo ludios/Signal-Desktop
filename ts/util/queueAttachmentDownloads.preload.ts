@@ -139,13 +139,15 @@ function isAutoDownloadEnabled(
   }
 
   // Unlike upstream, ignore the server's maximum auto-download size for the
-  // messages that come in: an attachment that waits for a click is lost once
-  // it expires from the transit tier. The download job still refuses anything
+  // messages that come in, and for what the primary uploads again for us: an
+  // attachment that waits for a click is lost once it expires from the transit
+  // tier. The download job still refuses anything
   // over the maximum incoming size. Backup imports keep it, since most of
   // their media can't expire like that, and the sweep queues the rest again
   // as messages that came in (see attachmentDownloadSweep).
   if (
     source !== AttachmentDownloadSource.STANDARD &&
+    source !== AttachmentDownloadSource.BACKFILL &&
     isAttachmentTooLarge({
       plaintextSize: attachment.size,
       ciphertextLimit: getMaximumAutoDownloadSize(RemoteConfig.getValue),

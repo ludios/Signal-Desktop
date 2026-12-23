@@ -162,6 +162,7 @@ export class AttachmentBackfill {
     if (pendingRequest != null) {
       clearTimeout(pendingRequest.timer);
     }
+    const isQuiet = pendingRequest?.quiet === true;
 
     if ('error' in response) {
       // Don't show error if we didn't request the data or already timed out
@@ -242,10 +243,10 @@ export class AttachmentBackfill {
           throw missingCaseError(remoteSticker.status);
         }
       } else {
-        // If the attachment is not in pending state - we got a response for
-        // other device's backfill request. Update the CDN info without queueing
-        // a download.
-        if (isDownloading(updatedSticker.data)) {
+        // If the attachment is not in pending state and we didn't make a quiet
+        // request - we got a response for other device's backfill request.
+        // Update the CDN info without queueing a download.
+        if (isQuiet || isDownloading(updatedSticker.data)) {
           attachmentSignaturesToDownload.add(
             getUndownloadedAttachmentSignature(remoteSticker.attachment)
           );
@@ -295,7 +296,7 @@ export class AttachmentBackfill {
         }
       } else {
         // See sticker handling code above for the reasoning
-        if (isDownloading(updatedBodyAttachment)) {
+        if (isQuiet || isDownloading(updatedBodyAttachment)) {
           attachmentSignaturesToDownload.add(
             getUndownloadedAttachmentSignature(response.longText.attachment)
           );
@@ -335,7 +336,7 @@ export class AttachmentBackfill {
       changeCount += 1;
 
       // See sticker handling code above for the reasoning
-      if (isDownloading(existing)) {
+      if (isQuiet || isDownloading(existing)) {
         attachmentSignaturesToDownload.add(
           getUndownloadedAttachmentSignature(entry.attachment)
         );
@@ -343,7 +344,7 @@ export class AttachmentBackfill {
       updatedAttachments[index] = entry.attachment;
     }
 
-    if (showToast && !pendingRequest?.quiet) {
+    if (showToast && !isQuiet) {
       log.warn(`${logId}: showing toast`);
       showDownloadFailedToast(message.id);
     }
@@ -374,18 +375,17 @@ export class AttachmentBackfill {
       log.info(
         `${logId}: queueing ${attachmentSignaturesToDownload.size} download(s)`
       );
+      // For a quiet request, download them as if the message had just come in,
+      // except for the source: with BACKFILL, we don't ask the primary again if
+      // the new location doesn't work either, which could go on forever.
       await queueAttachmentDownloads(message, {
         source: AttachmentDownloadSource.BACKFILL,
-        urgency: AttachmentDownloadUrgency.IMMEDIATE,
+        urgency: isQuiet
+          ? AttachmentDownloadUrgency.STANDARD
+          : AttachmentDownloadUrgency.IMMEDIATE,
         signaturesToQueue: attachmentSignaturesToDownload,
-        isManualDownload: true,
+        isManualDownload: !isQuiet,
       });
-    }
-
-    // A quiet request marked nothing as pending, so download what the primary
-    // uploaded again as if the message had just come in
-    if (pendingRequest?.quiet) {
-      await queueAttachmentDownloads(message, { isManualDownload: false });
     }
 
     // Save after queueing because queuing might update attributes
