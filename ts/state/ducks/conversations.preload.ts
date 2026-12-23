@@ -5582,6 +5582,15 @@ function updateNicknameAndNote(
   };
 }
 
+// Whether `a` comes before `b` in the timeline, where the database orders
+// messages by these, too. Several messages can have the same received_at.
+function isOlder(a: MessagePointerType, b: MessagePointerType): boolean {
+  return (
+    a.received_at < b.received_at ||
+    (a.received_at === b.received_at && (a.sent_at ?? 0) < (b.sent_at ?? 0))
+  );
+}
+
 function updateMessageLookup(
   state: ConversationsStateType,
   {
@@ -5610,15 +5619,12 @@ function updateMessageLookup(
   // If our metrics are a little out of date, we'll fix them up
   if (sorted.length > 0) {
     const first = sorted[0];
-    if (first && (!oldest || first.received_at <= oldest.received_at)) {
+    if (first && (!oldest || !isOlder(oldest, first))) {
       oldest = pick(first, ['id', 'received_at', 'sent_at']);
     }
 
     const last = sorted[sorted.length - 1];
-    if (
-      last &&
-      (!newest || unboundedFetch || last.received_at >= newest.received_at)
-    ) {
+    if (last && (!newest || unboundedFetch || !isOlder(last, newest))) {
       newest = pick(last, ['id', 'received_at', 'sent_at']);
     }
   }
@@ -6758,7 +6764,7 @@ export function reducer(
 
         // Remember the newest message, though, or scrolling down to the one
         //   that used to be the newest would look like reaching the end.
-        if (!last || !newest || last.received_at < newest.received_at) {
+        if (!last || !newest || isOlder(last, newest)) {
           return dropPreloadData(state);
         }
         return {
@@ -6779,10 +6785,10 @@ export function reducer(
 
     // Update oldest and newest if we receive older/newer
     // messages (or duplicated timestamps!)
-    if (first && oldest && first.received_at <= oldest.received_at) {
+    if (first && oldest && !isOlder(oldest, first)) {
       oldest = pick(first, ['id', 'received_at', 'sent_at']);
     }
-    if (last && newest && last.received_at >= newest.received_at) {
+    if (last && newest && !isOlder(last, newest)) {
       newest = pick(last, ['id', 'received_at', 'sent_at']);
     }
 

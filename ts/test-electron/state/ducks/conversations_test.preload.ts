@@ -1558,6 +1558,36 @@ describe('both/state/ducks/conversations', () => {
           messageIdThree
         );
       });
+
+      it('orders messages with the same received_at by sent_at', () => {
+        const getNewest = (isNewMessage: boolean, sentAt: number) => {
+          const startState: ConversationsStateType = {
+            ...getEmptyState(),
+            messagesLookup: { [messageId]: getMessageAt(messageId, 1) },
+            messagesByConversation: {
+              [conversationId]: {
+                ...getDefaultConversationMessage(),
+                messageIds: [messageId],
+                metrics: {
+                  newest: { id: messageIdTwo, received_at: 2, sent_at: 2 },
+                  totalUnseen: 0,
+                },
+              },
+            },
+          };
+          const message = {
+            ...getMessageAt(messageIdThree, 2),
+            sent_at: sentAt,
+          };
+          return add(startState, [message], { isNewMessage })
+            .messagesByConversation[conversationId]?.metrics.newest?.id;
+        };
+
+        assert.strictEqual(getNewest(true, 1), messageIdTwo);
+        assert.strictEqual(getNewest(false, 1), messageIdTwo);
+        assert.strictEqual(getNewest(true, 3), messageIdThree);
+        assert.strictEqual(getNewest(false, 3), messageIdThree);
+      });
     });
 
     describe('MESSAGES_RESET', () => {
