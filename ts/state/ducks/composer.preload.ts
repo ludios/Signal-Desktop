@@ -667,6 +667,7 @@ function sendEditedMessage(
           quoteSentAt,
           targetMessageId,
         });
+        resetLinkPreview(conversationId);
         dispatch(incrementSendCounter(conversationId));
       } catch (error) {
         log.error('sendEditedMessage', Errors.toLogFormat(error));

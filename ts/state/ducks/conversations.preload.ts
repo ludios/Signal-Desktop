@@ -169,10 +169,10 @@ import { canRetrySendDeleteForEveryone } from '../../util/canDeleteForEveryone.d
 import { isNotNil } from '../../util/isNotNil.std.ts';
 import { getMessageSentTimestamp } from '../../util/getMessageSentTimestamp.std.ts';
 import {
-  maybeGrabLinkPreview,
   removeLinkPreview,
-  restoreLinkPreview,
-  suspendLinkPreviews,
+  resetLinkPreview,
+  resumeLinkPreviewForEdit,
+  startLinkPreviewForEdit,
 } from '../../services/LinkPreview.preload.ts';
 import type {
   ReplaceAttachmentsActionType,
@@ -2016,6 +2016,7 @@ function discardEditMessage(conversationId: string): SyncStateThunk {
       draft: undefined,
       quotedMessageId: undefined,
     });
+    resetLinkPreview(conversationId);
   };
 }
 
@@ -2090,20 +2091,11 @@ function setMessageToEdit(
       }
     );
 
-    // Start from the link preview state the message was sent in: its own
-    // preview, shown without fetching it again, or none at all if it was sent
-    // without one (e.g. the user closed it), exactly as closing it does. A
-    // preview can't be sent along with attachments, so it isn't restored then.
-    const [preview] = message.preview ?? [];
-    if (preview && !message.attachments?.length) {
-      drop(restoreLinkPreview(preview, conversationId));
-    } else {
-      removeLinkPreview(conversationId);
-      suspendLinkPreviews(conversationId);
-      // A pending detection on the discarded draft's emptied text would undo
-      // this
-      maybeGrabLinkPreview.cancel();
-    }
+    // A preview can't be sent along with attachments
+    const preview = message.attachments?.length
+      ? undefined
+      : message.preview?.[0];
+    startLinkPreviewForEdit(preview, conversationId);
 
     conversation.set({
       draftEditMessage: {
@@ -4911,6 +4903,11 @@ function onConversationOpened(
 
     log.info(`${logId}: Updating newly opened conversation state`);
 
+    const draftEditMessage = conversation.get('draftEditMessage');
+    if (draftEditMessage) {
+      resumeLinkPreviewForEdit(draftEditMessage.preview, conversationId);
+    }
+
     // Restore scroll position if there are no unread messages.
     let lastCenterMessageId;
     if (conversation.get('unreadCount') === 0) {
@@ -5050,7 +5047,10 @@ export function onConversationClosed(
 
     await conversation?.maybeUpdateDraftPreview();
 
-    removeLinkPreview(conversationId);
+    // Keep that of an unfinished edit, so as not to fetch it when we come back
+    if (!conversation?.get('draftEditMessage')) {
+      removeLinkPreview(conversationId);
+    }
 
     dispatch({
       type: CONVERSATION_UNLOADED,

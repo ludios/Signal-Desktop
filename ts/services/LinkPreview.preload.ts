@@ -171,9 +171,37 @@ export function removeLinkPreview(conversationId?: string): void {
   window.reduxActions.linkPreviews.removeLinkPreview(conversationId);
 }
 
-// Shows a message's own preview, e.g. when editing it, so that it's sent along
-// as is rather than fetched again. Falls back to fetching it on failure.
-export function restoreLinkPreview(
+// Starts an edit in the link preview state that the message was sent in: its own
+// preview, shown without fetching it again, or none at all if it was sent
+// without one (e.g. the user closed it), exactly as closing it does.
+export function startLinkPreviewForEdit(
+  preview: LinkPreviewType | undefined,
+  conversationId: string
+): void {
+  if (preview) {
+    drop(restoreLinkPreview(preview, conversationId));
+  } else {
+    removeLinkPreview(conversationId);
+    suspendLinkPreviews(conversationId);
+    // A pending detection on the discarded draft's emptied text would undo this
+    maybeGrabLinkPreview.cancel();
+  }
+}
+
+// An unfinished edit keeps its link preview state while other conversations are
+// open, but not across a restart. Then, start over.
+export function resumeLinkPreviewForEdit(
+  preview: LinkPreviewType | undefined,
+  conversationId: string
+): void {
+  if (!states.has(conversationId)) {
+    startLinkPreviewForEdit(preview, conversationId);
+  }
+}
+
+// Shows a message's own preview so that it's sent along as is rather than
+// fetched again. Falls back to fetching it on failure.
+function restoreLinkPreview(
   preview: LinkPreviewType,
   conversationId: string
 ): Promise<void> {
