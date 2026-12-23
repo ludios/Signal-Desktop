@@ -41,6 +41,7 @@ import {
   IMAGE_SVG,
 } from '../ts/types/MIME.std.ts';
 import * as Errors from '../ts/types/errors.std.ts';
+import { getEnvironment, isTestEnvironment } from '../ts/environment.std.ts';
 import {
   isImageTypeSupported,
   isVideoTypePlayable,
@@ -633,9 +634,8 @@ export function initialize({
     async (_event, { _block }) => {
       // On Windows, this would delete every attachment that the profile got
       // while it was on Linux: the database has their paths with '/', but we
-      // look for the paths of the files on disk, which have '\'. Only tests
-      // pass _block.
-      if (!_block) {
+      // look for the paths of the files on disk, which have '\'.
+      if (!isTestEnvironment(getEnvironment())) {
         log.warn('cleanupOrphanedAttachments: disabled');
         return;
       }
