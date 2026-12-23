@@ -1419,6 +1419,8 @@ export const CompositionArea = memo(function CompositionArea({
                 'CompositionArea__toggle-large',
                 large ? 'CompositionArea__toggle-large--active' : null
               )}
+              // Leave the focus in the input, to keep typing
+              onMouseDown={event => event.preventDefault()}
               onClick={handleToggleLarge}
               aria-label={i18n('icu:CompositionArea--expand')}
             />
