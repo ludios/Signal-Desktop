@@ -22,6 +22,7 @@ UI changes:
     - Moved 'search' and '...' close to the name.
 - No keyboard shortcuts that start calls.
 - Long messages show in full, without "Read more".
+- The arrow that expands the message box is inside it, instead of over the last message.
 - No "Donate Today" popup in the chat list.
 
 Behavioral changes:
