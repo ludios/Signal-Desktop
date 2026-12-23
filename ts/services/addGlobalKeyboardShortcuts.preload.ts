@@ -6,7 +6,10 @@ import { PanelType } from '../types/Panels.std.ts';
 import { clearConversationDraftAttachments } from '../util/clearConversationDraftAttachments.preload.ts';
 import { drop } from '../util/drop.std.ts';
 import { matchOrQueryFocusable } from '../util/focusableSelectors.std.ts';
-import { getQuotedMessageSelector } from '../state/selectors/composer.preload.ts';
+import {
+  getComposerStateForConversationIdSelector,
+  getQuotedMessageSelector,
+} from '../state/selectors/composer.preload.ts';
 import { ForwardMessagesModalType } from '../components/ForwardMessagesModal.dom.tsx';
 import { getSelectedConversationId as getSelectedConversationIdSelector } from '../state/selectors/nav.std.ts';
 import { strictAssert } from '../util/assert.std.ts';
@@ -548,7 +551,14 @@ function onRemoveLinkPreview(event: KeyboardEvent): void {
   event.preventDefault();
   event.stopPropagation();
 
-  window.reduxActions.composer.onCloseLinkPreview(selectedConversationId);
+  // Without a preview to remove, this would turn off the next link's
+  const { linkPreviewLoading, linkPreviewResult } =
+    getComposerStateForConversationIdSelector(window.reduxStore.getState())(
+      selectedConversationId
+    );
+  if (linkPreviewLoading || linkPreviewResult) {
+    window.reduxActions.composer.onCloseLinkPreview(selectedConversationId);
+  }
 }
 
 function onClearAllDraftAttachments(event: KeyboardEvent) {
