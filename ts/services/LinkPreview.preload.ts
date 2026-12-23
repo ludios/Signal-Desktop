@@ -167,6 +167,7 @@ export function removeLinkPreview(conversationId?: string): void {
   state.currentlyMatchedLink = undefined;
   state.linkPreviewAbortController?.abort();
   state.linkPreviewAbortController = undefined;
+  state.linkPreviewRestore = undefined;
 
   window.reduxActions.linkPreviews.removeLinkPreview(conversationId);
 }
@@ -200,7 +201,7 @@ export function resumeLinkPreviewForEdit(
 }
 
 // Shows a message's own preview so that it's sent along as is rather than
-// fetched again. Falls back to fetching it on failure.
+// fetched again. If we don't have its image, it's sent without one.
 function restoreLinkPreview(
   preview: LinkPreviewType,
   conversationId: string
@@ -230,8 +231,9 @@ async function _restoreLinkPreview(
   const thisRestoreController = new AbortController();
   state.linkPreviewAbortController = thisRestoreController;
 
+  let image: LinkPreviewDraftImageType | undefined;
   try {
-    const image: LinkPreviewDraftImageType | undefined = preview.image && {
+    image = preview.image && {
       // When sending, plaintextHash finds the stored file and any recent
       // upload of it
       ...pick(preview.image, [
@@ -246,38 +248,29 @@ async function _restoreLinkPreview(
       clientUuid: generateUuid(),
       data: await readAttachmentData(preview.image),
     };
-    if (state.linkPreviewAbortController !== thisRestoreController) {
-      return;
-    }
-
-    const draft = hydrateLinkPreview({
-      title: preview.title,
-      url: preview.url,
-      image,
-      description: preview.description,
-      date: preview.date,
-    });
-    state.linkPreviewResult = [draft];
-    window.reduxActions.linkPreviews.addLinkPreview(
-      draft,
-      LinkPreview.LinkPreviewSourceType.Composer,
-      conversationId
-    );
   } catch (error) {
-    if (state.linkPreviewAbortController !== thisRestoreController) {
-      return;
-    }
     log.warn(
-      'restoreLinkPreview: failed, fetching instead',
+      'restoreLinkPreview: failed to read the image',
       Errors.toLogFormat(error)
     );
-    removeLinkPreview(conversationId);
-    drop(
-      addLinkPreview(preview.url, LinkPreview.LinkPreviewSourceType.Composer, {
-        conversationId,
-      })
-    );
   }
+  if (state.linkPreviewAbortController !== thisRestoreController) {
+    return;
+  }
+
+  const draft = hydrateLinkPreview({
+    title: preview.title,
+    url: preview.url,
+    image,
+    description: preview.description,
+    date: preview.date,
+  });
+  state.linkPreviewResult = [draft];
+  window.reduxActions.linkPreviews.addLinkPreview(
+    draft,
+    LinkPreview.LinkPreviewSourceType.Composer,
+    conversationId
+  );
 }
 
 async function addLinkPreview(
