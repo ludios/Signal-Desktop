@@ -109,31 +109,33 @@
     }
   }
   $comp-area: &;
-  // Inside the input, at the end of its last line
+  // In the bottom corner of the input
   &__toggle-large {
     @include mixins.button-reset;
 
     & {
       position: absolute;
-      bottom: 0;
-      // Clear of the input's scrollbar
-      inset-inline-end: 10px;
-      width: 24px;
-      // The height of an input with one line
-      height: 37px;
+      // The last line of a full input: 7px of padding and border below 23px
+      bottom: 7px;
+      height: 23px;
+      // Clear of the scrollbar, which is 4px from the edge in a large input
+      inset-inline-end: 15px;
+      width: 20px;
 
       opacity: 0;
+      pointer-events: none;
       transition: opacity 200ms ease-out;
     }
 
     #{$comp-area}:hover &,
     &:focus-visible {
       opacity: 1;
+      pointer-events: auto;
     }
 
     // Leave the end of the input to the view-once button
     .module-composition-input__input--with-view-once + & {
-      inset-inline-end: 42px;
+      inset-inline-end: 47px;
     }
 
     &::before {
