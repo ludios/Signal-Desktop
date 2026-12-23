@@ -7,6 +7,7 @@ import { v7 as generateUuid } from 'uuid';
 
 import { AttachmentDownloadManager } from '../../jobs/AttachmentDownloadManager.preload.ts';
 import { AttachmentBackfill } from '../../jobs/helpers/attachmentBackfill.preload.ts';
+import { loadAllAndReinitializeRedux } from '../../services/allLoaders.preload.ts';
 import { singleProtoJobQueue } from '../../jobs/singleProtoJobQueue.preload.ts';
 import { MessageModel } from '../../models/messages.dom.ts';
 import { SignalService as Proto } from '../../protobuf/index.std.ts';
@@ -29,12 +30,16 @@ import type { AttachmentType } from '../../types/Attachment.std.ts';
 import { IMAGE_JPEG } from '../../types/MIME.std.ts';
 import type { AciString } from '../../types/ServiceId.std.ts';
 import { MEBIBYTE } from '../../types/AttachmentSize.std.ts';
+import { explodePromise } from '../../util/explodePromise.std.ts';
+import { DAY, MINUTE, WEEK } from '../../util/durations/index.std.ts';
 import { markAttachmentAsErrored } from '../../util/attachments/markAttachmentAsErrored.std.ts';
 
 const { Status } = Proto.SyncMessage.AttachmentBackfillResponse.AttachmentData;
 
 describe('AttachmentBackfill', () => {
   let sandbox: sinon.SinonSandbox;
+  let clock: sinon.SinonFakeTimers;
+  let sendRequest: sinon.SinonStub;
   let addJob: sinon.SinonStub;
   let theirAci: AciString;
   let conversationId: string;
@@ -59,7 +64,11 @@ describe('AttachmentBackfill', () => {
     sandbox
       .stub(window.ConversationController, 'doWeHaveOtherDevices')
       .returns(true);
-    sandbox.stub(singleProtoJobQueue, 'add').resolves();
+    clock = sandbox.useFakeTimers({
+      now: Date.now(),
+      toFake: ['setTimeout', 'clearTimeout', 'Date'],
+    });
+    sendRequest = sandbox.stub(singleProtoJobQueue, 'add').resolves();
     addJob = sandbox
       .stub(AttachmentDownloadManager, 'addJob')
       .callsFake(async ({ attachment }) => ({ ...attachment, pending: true }));
@@ -174,6 +183,79 @@ describe('AttachmentBackfill', () => {
       await answer(message, [{ status: Status.TERMINAL_ERROR }]);
 
       assert.deepEqual(message.get('attachments'), [expired]);
+    });
+
+    it('still knows after a restart that nobody clicked', async () => {
+      const message = await saveMessage([getExpired()]);
+      await backfill.request(message.attributes, { quiet: true });
+
+      backfill = new AttachmentBackfill();
+      await answer(message, [{ attachment: getPointer() }]);
+
+      assert.isFalse(addJob.args[0]?.[0].isManualDownload);
+    });
+
+    it('asks once for all of the attachments', async () => {
+      const message = await saveMessage([getExpired(), getExpired()]);
+      await backfill.request(message.attributes, { quiet: true });
+      await backfill.request(message.attributes, { quiet: true });
+
+      sinon.assert.calledOnce(sendRequest);
+    });
+
+    it('asks again right away on a click, which has its own timeout', async () => {
+      await loadAllAndReinitializeRedux();
+      const { promise: modalShown, resolve } = explodePromise<void>();
+      sandbox
+        .stub(window.reduxActions.globalModals, 'showBackfillFailureModal')
+        .callsFake(payload => {
+          resolve();
+          return { type: 'globalModals/SHOW_BACKFILL_FAILURE_MODAL', payload };
+        });
+      const message = await saveMessage([getExpired()]);
+      await backfill.request(message.attributes, { quiet: true });
+      await backfill.request(message.attributes);
+      sinon.assert.calledTwice(sendRequest);
+
+      await clock.tickAsync(MINUTE);
+      await modalShown;
+
+      // The primary answers after the timeout
+      await answer(message, [{ attachment: getPointer() }]);
+      sinon.assert.calledOnce(addJob);
+    });
+  });
+
+  describe('repeatQuietRequests', () => {
+    it('asks every week until there is an answer, five times at most', async () => {
+      const answered = await saveMessage([getExpired()]);
+      const unanswered = await saveMessage([getExpired()]);
+      await backfill.request(answered.attributes, { quiet: true });
+      await backfill.request(unanswered.attributes, { quiet: true });
+      await answer(answered, [{ attachment: getPointer() }]);
+      sinon.assert.callCount(sendRequest, 2);
+
+      clock.tick(6 * DAY);
+      await backfill.repeatQuietRequests();
+      sinon.assert.callCount(sendRequest, 2);
+
+      for (const expectedCount of [3, 4, 5, 6, 6, 6]) {
+        clock.tick(WEEK + 1);
+        // oxlint-disable-next-line no-await-in-loop
+        await backfill.repeatQuietRequests();
+        sinon.assert.callCount(sendRequest, expectedCount);
+      }
+      assert.deepEqual(itemStorage.get('quietBackfillRequests'), {});
+    });
+
+    it('asks again for what the primary could not upload', async () => {
+      const message = await saveMessage([getExpired()]);
+      await backfill.request(message.attributes, { quiet: true });
+      await answer(message, [{ status: Status.TERMINAL_ERROR }]);
+
+      clock.tick(WEEK + 1);
+      await backfill.repeatQuietRequests();
+      sinon.assert.calledTwice(sendRequest);
     });
   });
 });

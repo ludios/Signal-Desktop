@@ -230,6 +230,9 @@ export type StorageAccessType = {
   };
   serverAlerts: ServerAlertsType;
   needOrphanedAttachmentCheck: boolean;
+  // Our own requests to the primary to upload a message's attachments again
+  // (see AttachmentBackfill), by message id
+  quietBackfillRequests: Record<string, { askedAt: number; count: number }>;
   notificationProfileOverride: NotificationProfileOverride | undefined;
   notificationProfileOverrideFromPrimary:
     | NotificationProfileOverride
@@ -473,6 +476,7 @@ export const STORAGE_KEYS_TO_PRESERVE_AFTER_UNLINK = [
   'defaultDimWallpaperInDarkMode',
   'defaultAutoBubbleColor',
   'restoredBackupFirstAppVersion',
+  'quietBackfillRequests',
 ] as const satisfies ReadonlyArray<keyof StorageAccessType>;
 
 export const STORAGE_KEYS_TO_PRESERVE_WHEN_PRIMARY = [

@@ -1,10 +1,15 @@
 // Copyright 2025 Signal Messenger, LLC
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import lodash from 'lodash';
+
 import type { AttachmentBackfillResponseSyncEvent } from '../../textsecure/messageReceiverEvents.std.ts';
 import { MessageSender } from '../../textsecure/SendMessage.preload.ts';
 import { createLogger } from '../../logging/log.std.ts';
+import * as Errors from '../../types/errors.std.ts';
 import type { ReadonlyMessageAttributesType } from '../../model-types.std.ts';
+import { itemStorage } from '../../textsecure/Storage.dom.ts';
+import type { StorageAccessType } from '../../types/StorageKeys.std.ts';
 import type { AttachmentType } from '../../types/Attachment.std.ts';
 import {
   isDownloading,
@@ -30,7 +35,7 @@ import {
   ensureBodyAttachmentsAreSeparated,
   queueAttachmentDownloads,
 } from '../../util/queueAttachmentDownloads.preload.ts';
-import { SECOND } from '../../util/durations/index.std.ts';
+import { SECOND, WEEK } from '../../util/durations/index.std.ts';
 import { showDownloadFailedToast } from '../../util/showDownloadFailedToast.dom.ts';
 import { singleProtoJobQueue } from '../singleProtoJobQueue.preload.ts';
 import { MessageModel } from '../../models/messages.dom.ts';
@@ -41,11 +46,19 @@ import * as RemoteConfig from '../../RemoteConfig.std.ts';
 import { isTestOrMockEnvironment } from '../../environment.std.ts';
 import { BackfillFailureModalKind } from '../../components/BackfillFailureModal.dom.tsx';
 import { markAttachmentAsErrored } from '../../util/attachments/markAttachmentAsErrored.std.ts';
+import { isOlderThan } from '../../util/timestamp.std.ts';
 import { isReservedConversation } from '../../util/isReservedConversation.dom.ts';
+
+const { omit } = lodash;
 
 const log = createLogger('attachmentBackfill');
 
 const REQUEST_TIMEOUT = isTestOrMockEnvironment() ? 5 * SECOND : 10 * SECOND;
+
+// How long to wait for an answer before repeating a quiet request, and how often
+// to send one at most
+const QUIET_REQUEST_INTERVAL = WEEK;
+const MAX_QUIET_REQUESTS = 5;
 
 const PLACEHOLDER_ATTACHMENT: AttachmentType = {
   error: true,
@@ -74,19 +87,91 @@ function isBackfillEnabled(): boolean {
   return ourConversation?.get('capabilities')?.attachmentBackfill === true;
 }
 
+// We make `quiet` requests on our own rather than for a click. They show no
+// failures and mark no attachment as pending. The primary may be offline for
+// days, so we remember them across restarts until it answers.
+function getQuietRequests(): StorageAccessType['quietBackfillRequests'] {
+  return itemStorage.get('quietBackfillRequests', {});
+}
+
+async function setQuietRequest(
+  messageId: string,
+  request: { askedAt: number; count: number }
+): Promise<void> {
+  await itemStorage.put('quietBackfillRequests', {
+    ...getQuietRequests(),
+    [messageId]: request,
+  });
+}
+
+async function forgetQuietRequest(messageId: string): Promise<void> {
+  await itemStorage.put(
+    'quietBackfillRequests',
+    omit(getQuietRequests(), messageId)
+  );
+}
+
 export class AttachmentBackfill {
+  // The requests made for a click
   readonly #pendingRequests = new Map<
     ReadonlyMessageAttributesType['id'],
-    // We make `quiet` requests on our own rather than for a click. They have
-    // no timeout, show no failures and mark no attachment as pending, and they
-    // stay here until the primary answers, so that we know its answer when it
-    // comes late.
-    { timer: NodeJS.Timeout | undefined; quiet: boolean }
+    NodeJS.Timeout
   >();
+
+  // A quiet request can get lost: we may have had no other device then, given
+  // up sending it, or replaced the primary before it answered.
+  public async repeatQuietRequests(): Promise<void> {
+    if (!isBackfillEnabled()) {
+      return;
+    }
+    for (const [messageId, { askedAt, count }] of Object.entries(
+      getQuietRequests()
+    )) {
+      if (!isOlderThan(askedAt, QUIET_REQUEST_INTERVAL)) {
+        continue;
+      }
+      // oxlint-disable no-await-in-loop
+      const message = await getMessageById(messageId);
+      if (message == null || count >= MAX_QUIET_REQUESTS) {
+        await forgetQuietRequest(messageId);
+        continue;
+      }
+      await setQuietRequest(messageId, {
+        askedAt: Date.now(),
+        count: count + 1,
+      });
+      try {
+        await this.#send(message.attributes, { quiet: true });
+      } catch (error) {
+        log.error(
+          `repeatQuietRequests: failed for ${messageId}`,
+          Errors.toLogFormat(error)
+        );
+      }
+      // oxlint-enable no-await-in-loop
+    }
+  }
 
   public async request(
     message: ReadonlyMessageAttributesType,
     { quiet = false }: { quiet?: boolean } = {}
+  ): Promise<void> {
+    if (quiet) {
+      // The answer will be about all of the message's attachments
+      if (getQuietRequests()[message.id] != null) {
+        return;
+      }
+      await setQuietRequest(message.id, { askedAt: Date.now(), count: 1 });
+    }
+    if (this.#pendingRequests.has(message.id)) {
+      return;
+    }
+    await this.#send(message, { quiet });
+  }
+
+  async #send(
+    message: ReadonlyMessageAttributesType,
+    { quiet }: { quiet: boolean }
   ): Promise<void> {
     if (!window.ConversationController.doWeHaveOtherDevices()) {
       log.info(
@@ -105,24 +190,14 @@ export class AttachmentBackfill {
       return;
     }
 
-    const existingRequest = this.#pendingRequests.get(message.id);
-    if (existingRequest != null) {
-      if (existingRequest.quiet && !quiet) {
-        existingRequest.quiet = false;
-        existingRequest.timer = this.#startTimeout(message.id);
-      }
-      return;
-    }
-
     const addr = getAddressableMessage(message);
     if (addr == null) {
       throw new Error('No address for message');
     }
 
-    this.#pendingRequests.set(message.id, {
-      timer: quiet ? undefined : this.#startTimeout(message.id),
-      quiet,
-    });
+    if (!quiet) {
+      this.#pendingRequests.set(message.id, this.#startTimeout(message.id));
+    }
 
     await singleProtoJobQueue.add(
       MessageSender.getAttachmentBackfillSyncMessage(
@@ -160,18 +235,18 @@ export class AttachmentBackfill {
 
     const pendingRequest = this.#pendingRequests.get(message.id);
     if (pendingRequest != null) {
-      clearTimeout(pendingRequest.timer);
+      clearTimeout(pendingRequest);
     }
-    const isQuiet = pendingRequest?.quiet === true;
+    const hadQuietRequest = getQuietRequests()[message.id] != null;
+    const isQuiet = hadQuietRequest && pendingRequest == null;
 
     if ('error' in response) {
-      // Don't show error if we didn't request the data or already timed out
-      if (pendingRequest == null) {
-        return;
+      if (hadQuietRequest) {
+        await forgetQuietRequest(message.id);
       }
 
-      if (pendingRequest.quiet) {
-        this.#pendingRequests.delete(message.id);
+      // Don't show error if we didn't request the data or already timed out
+      if (pendingRequest == null) {
         return;
       }
 
@@ -188,6 +263,9 @@ export class AttachmentBackfill {
     if (isMessageErased(message)) {
       log.warn(`${logId}: message was erased, ignoring response`);
       this.#pendingRequests.delete(message.id);
+      if (hadQuietRequest) {
+        await forgetQuietRequest(message.id);
+      }
       return;
     }
 
@@ -215,7 +293,7 @@ export class AttachmentBackfill {
 
     // The primary sends a terminal error even if only its upload failed. A click
     // shows the failure and won't ask again. After a quiet request, leave the
-    // attachment as it is, so that a click can still ask.
+    // attachment as it is, so that a click or repeatQuietRequests can still ask.
     const markAsFailed = (attachment: AttachmentType) =>
       isQuiet
         ? attachment
@@ -354,6 +432,10 @@ export class AttachmentBackfill {
     if (pendingCount === 0) {
       log.info(`${logId}: no pending attachments, fulfilled`);
       this.#pendingRequests.delete(message.id);
+      // If the primary couldn't upload something, ask again later
+      if (hadQuietRequest && !(isQuiet && showToast)) {
+        drop(forgetQuietRequest(message.id));
+      }
     }
 
     if (changeCount === 0) {

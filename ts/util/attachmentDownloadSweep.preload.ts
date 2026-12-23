@@ -65,4 +65,11 @@ async function sweep(): Promise<void> {
       log.error(`failed for message ${messageId}`, Errors.toLogFormat(error));
     }
   }
+
+  // The query leaves out what the transit tier no longer has
+  try {
+    await AttachmentDownloadManager.repeatQuietBackfillRequests();
+  } catch (error) {
+    log.error('failed to repeat requests', Errors.toLogFormat(error));
+  }
 }

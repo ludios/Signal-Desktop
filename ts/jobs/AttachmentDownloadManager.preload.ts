@@ -523,6 +523,10 @@ export class AttachmentDownloadManager extends JobManager<CoreAttachmentDownload
     return this.instance.#attachmentBackfill.request(message, options);
   }
 
+  static async repeatQuietBackfillRequests(): Promise<void> {
+    return this.instance.#attachmentBackfill.repeatQuietRequests();
+  }
+
   static async handleBackfillResponse(
     event: AttachmentBackfillResponseSyncEvent
   ): Promise<void> {
