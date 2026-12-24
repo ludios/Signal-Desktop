@@ -837,6 +837,8 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
   ): void {
     const {
       conversationType: previousConversationType,
+      haveNewest: previousHaveNewest,
+      haveOldest: previousHaveOldest,
       isInFullScreenCall: previousIsInFullScreenCall,
       items: oldItems,
       messageChangeCounter: previousMessageChangeCounter,
@@ -845,6 +847,8 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
     const {
       conversationType,
       discardMessages,
+      haveNewest,
+      haveOldest,
       id,
       isInFullScreenCall,
       isUnderMemoryPressure,
@@ -888,9 +892,16 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       oldItems.at(0) !== newItems.at(0) ||
       oldItems.at(-1) !== newItems.at(-1);
 
-    if (haveItemsChanged) {
+    // A load that comes back empty changes only `haveNewest` or `haveOldest`
+    if (
+      haveItemsChanged ||
+      haveNewest !== previousHaveNewest ||
+      haveOldest !== previousHaveOldest
+    ) {
       this.#updateIntersectionObserver();
+    }
 
+    if (haveItemsChanged) {
       const minRowsToKeep = isUnderMemoryPressure()
         ? 0
         : ROWS_TO_KEEP_WITHOUT_MEMORY_PRESSURE;
