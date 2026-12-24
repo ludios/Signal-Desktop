@@ -490,10 +490,10 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
         setIsNearBottom(id, newIsNearBottom);
 
         // Read the loading state from `this.props`, not from the props captured
-        //   above: this observer is only remade when items change, so they miss a
-        //   load that we started, and scrolling on during it would request it
-        //   again. And start one load at most, because `this.props` won't show it
-        //   until the next render.
+        //   above: this observer isn't remade when only the loading state changes,
+        //   so they miss a load that we started, and scrolling on during it would
+        //   request it again. And start one load at most, because `this.props`
+        //   won't show it until the next render.
         let isLoading = Boolean(this.props.messageLoadingState);
 
         if (newestBottomVisibleMessageId) {
@@ -892,7 +892,8 @@ export class Timeline extends Component<PropsType, StateType, SnapshotType> {
       oldItems.at(0) !== newItems.at(0) ||
       oldItems.at(-1) !== newItems.at(-1);
 
-    // A load that comes back empty changes only `haveNewest` or `haveOldest`
+    // A load that comes back empty changes `haveNewest` or `haveOldest`, but not the
+    // items. The new observer calls back even if there's nothing to scroll.
     if (
       haveItemsChanged ||
       haveNewest !== previousHaveNewest ||
